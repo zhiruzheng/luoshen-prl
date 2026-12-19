@@ -983,6 +983,132 @@ def make_fig_s4_interaction_check():
     save_prl(fig, "figS4_interaction_check")
 
 
+# =============================================================================
+# FIG. S5: INDEPENDENT QCD REFERENCE 3-STREAM EXCLUSION STUDY (Sec. S5.6)
+# =============================================================================
+def make_fig_s5_indep_ref():
+    json_path = BASE / "results" / "independent_qcd_ref" / "summary.json"
+    if not json_path.exists():
+        return
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    bc = data["by_combo"]
+
+    fig = plt.figure(figsize=(7.0, 2.68))
+    gs = GridSpec(1, 3, figure=fig, wspace=0.35, width_ratios=[1.12, 1.16, 0.96])
+
+    # --- Panel (a): Margin distributions (q10-q90 whiskers, IQR box, mean diamond) on PF m_SD alt_py8 ---
+    ax1 = fig.add_subplot(gs[0, 0])
+    strat_order = [
+        ("k1_24k",   r"$k\!=\!1$ (24k)", C_RED),
+        ("flci_24k", r"FLCI (24k)",      "#F59E0B"),
+        ("pu_12k",   r"PU 12k",          C_PURPLE),
+        ("pu_eqcpu", r"PU eq.CPU",       C_BLUE),
+        ("full_12k", r"Full 12k",        C_TEAL),
+    ]
+    ax1.axhline(0.0, color=C_BLK, ls="--", lw=0.75, zorder=1)
+    y_centers = []
+    for g_idx, (ckey, glabel) in enumerate((("pf_mu140", r"$\langle\mu\rangle\!=\!140$"), ("pf_mu200", r"$\langle\mu\rangle\!=\!200$"))):
+        blk = bc[ckey]["by_obs"]["mean_mSD"]["alt_py8"]
+        x_base = g_idx * 5.8
+        for s_idx, (sk, _, col) in enumerate(strat_order):
+            x = x_base + s_idx * 0.92
+            u = blk[sk]
+            q10, q25, q50, q75, q90 = u["q10_q25_q50_q75_q90_margin_1s"]
+            mu_v = u["mean_margin_1s"]
+            ax1.plot([x, x], [q10, q90], color=col, lw=0.95, zorder=2)
+            ax1.bar(x, q75 - q25, width=0.58, bottom=q25, color=col, alpha=0.78, edgecolor=C_BLK, lw=0.45, zorder=3)
+            ax1.plot([x - 0.28, x + 0.28], [q50, q50], color="white", lw=0.9, zorder=4)
+            ax1.plot(x, mu_v, "D", color=C_NAVY, markeredgecolor="white", ms=2.6, mew=0.35, zorder=5)
+        y_centers.append((x_base + 1.84, glabel))
+    ax1.axvline(4.78, color="#CBD5E1", ls=":", lw=0.8)
+    ax1.set_xlim(-0.65, 10.15)
+    ax1.set_ylim(-4.15, 1.85)
+    ax1.set_xticks([c[0] for c in y_centers])
+    ax1.set_xticklabels([c[1] for c in y_centers], fontsize=6.8)
+    ax1.set_ylabel(r"One-sided margin $L_{\Delta}^{\mathrm{1s}}$ [GeV]")
+    ax1.set_xlabel(r"PF $m_{\mathrm{SD}}$ (disjoint Py8 ref., $n_{\mathrm{ref}}\!=\!3{,}329$)")
+    ax1.text(0.03, 0.91, "(a)", transform=ax1.transAxes, fontsize=8.8, fontweight="bold")
+    ax1.text(0.97, 0.91, r"$L_{\Delta}^{\mathrm{1s}}>0$: 95% excl.", transform=ax1.transAxes,
+             ha="right", fontsize=5.3, color=C_NAVY)
+    ax1.text(0.97, 0.03, "3-stream vs. modular:\n+1.14 to +1.21 GeV", transform=ax1.transAxes,
+             ha="right", va="bottom", fontsize=5.0, color=C_NAVY,
+             bbox=dict(facecolor="white", edgecolor="#CBD5E1", pad=0.9, alpha=0.94))
+    ax1.minorticks_on()
+    ax1.tick_params(axis="x", which="minor", bottom=False, top=False)
+
+    # --- Panel (b): 100-split exclusion counts across Null, Disjoint Py8, and Separate-file A14 ---
+    ax2 = fig.add_subplot(gs[0, 1])
+    cats = [
+        ("Null Py8\n(0% W)",        bc["pf_mu140"]["by_obs"]["mean_mSD"]["null_py8"]),
+        (r"Py8 ref." "\n" r"$\mu\!=\!140$", bc["pf_mu140"]["by_obs"]["mean_mSD"]["alt_py8"]),
+        (r"A14 ref." "\n" r"$\mu\!=\!140$", bc["pf_mu140"]["by_obs"]["mean_mSD"]["alt_a14"]),
+        (r"Py8 ref." "\n" r"$\mu\!=\!200$", bc["pf_mu200"]["by_obs"]["mean_mSD"]["alt_py8"]),
+        (r"A14 ref." "\n" r"$\mu\!=\!200$", bc["pf_mu200"]["by_obs"]["mean_mSD"]["alt_a14"]),
+    ]
+    x_c = np.arange(len(cats))
+    bw = 0.155
+    offs = np.linspace(-2 * bw, 2 * bw, len(strat_order))
+    for off, (sk, slb, col) in zip(offs, strat_order):
+        v1 = [c[sk]["excl_1s"] for _, c in cats]
+        v2 = [c[sk]["excl_2s"] for _, c in cats]
+        ax2.bar(x_c + off, v1, bw, color=col, alpha=0.86, edgecolor=C_BLK, lw=0.4, label=slb)
+        ax2.plot(x_c + off, v2, "o", color="white", markeredgecolor=C_BLK, ms=2.1, mew=0.5, zorder=5)
+    ax2.text(0.0, 4.5, "0/100\nall", ha="center", va="bottom", fontsize=5.15, fontweight="bold", color=C_NAVY)
+    ax2.axvline(0.5, color="#CBD5E1", ls=":", lw=0.8)
+    ax2.set_xlim(-0.55, len(cats) - 0.45)
+    ax2.set_ylim(0, 128)
+    ax2.set_xticks(x_c)
+    ax2.set_xticklabels([lb for lb, _ in cats], fontsize=5.7)
+    ax2.set_yticks([0, 25, 50, 75, 100])
+    ax2.set_ylabel(r"95% CL exclusions / 100 splits")
+    ax2.set_xlabel(r"PF $m_{\mathrm{SD}}$ (dot: 2-sided 95% CL)")
+    ax2.legend(loc="upper right", bbox_to_anchor=(1.0, 0.99), ncol=2, frameon=False,
+               handlelength=0.85, columnspacing=0.55, labelspacing=0.14, borderpad=0.05, fontsize=4.85)
+    ax2.text(0.03, 0.91, "(b)", transform=ax2.transAxes, fontsize=8.8, fontweight="bold")
+    ax2.minorticks_on()
+    ax2.tick_params(axis="x", which="minor", bottom=False, top=False)
+
+    # --- Panel (c): Margin gain over Single 24k vs detector CPU cost ---
+    ax3 = fig.add_subplot(gs[0, 2])
+    series = [
+        ("pf_mu140",   r"PF $\mu\!=\!140$",   C_TEAL,   "o", "-"),
+        ("pf_mu200",   r"PF $\mu\!=\!200$",   C_NAVY,   "D", "-"),
+        ("calo_mu140", r"Calo $\mu\!=\!140$", C_AMBER,  "s", "--"),
+        ("calo_mu200", r"Calo $\mu\!=\!200$", C_RED,    "^", "--"),
+    ]
+    for ckey, lbl, col, mk, ls in series:
+        led = bc[ckey]["cost_ledger"]
+        blk = bc[ckey]["by_obs"]["mean_mSD"]["alt_py8"]
+        xs = [led["pu_12k"]["det_cpu_rel_to_full"], led["pu_eqcpu"]["det_cpu_rel_to_full"], 1.0]
+        ys = [
+            blk["pu_12k"]["paired_margin_minus_k1"]["mean"],
+            blk["pu_eqcpu"]["paired_margin_minus_k1"]["mean"],
+            blk["full_12k"]["paired_margin_minus_k1"]["mean"],
+        ]
+        # Slightly offset x for pu_eqcpu vs full_12k at x=1.0 for visibility
+        xs_plot = [xs[0], 0.975, 1.025]
+        ax3.plot(xs_plot, ys, ls=ls, color=col, lw=1.0, alpha=0.85, zorder=2)
+        ax3.scatter(xs_plot[:2], ys[:2], marker=mk, s=22, color=col, edgecolor=C_BLK, lw=0.4, zorder=4, label=lbl)
+        ax3.scatter([xs_plot[2]], [ys[2]], marker=mk, s=26, facecolors="white", edgecolors=col, lw=0.95, zorder=5)
+
+    ax3.axvline(0.51, color=C_SLATE, ls=":", lw=0.7)
+    ax3.axvline(1.00, color=C_SLATE, ls=":", lw=0.7)
+    ax3.text(0.518, 0.16, "PU 12k\n(50% G4)", ha="left", va="bottom", fontsize=5.0, color=C_PURPLE, fontweight="bold")
+    ax3.text(0.955, 0.16, "eq.CPU / Full\n(open: Full)", ha="right", va="bottom", fontsize=4.95, color=C_NAVY)
+    ax3.set_xlim(0.42, 1.12)
+    ax3.set_ylim(0.0, 3.65)
+    ax3.set_xticks([0.5, 0.75, 1.0])
+    ax3.set_xticklabels(["0.5×", "0.75×", "1.0×"], fontsize=6.4)
+    ax3.set_xlabel(r"Detector CPU vs. Full 12k")
+    ax3.set_ylabel(r"Margin gain vs. $k\!=\!1$ [GeV]")
+    ax3.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), ncol=2, frameon=False,
+               handlelength=0.85, columnspacing=0.45, labelspacing=0.16, borderpad=0.05, fontsize=4.75)
+    ax3.text(0.03, 0.91, "(c)", transform=ax3.transAxes, fontsize=8.8, fontweight="bold")
+    ax3.minorticks_on()
+
+    save_prl(fig, "figS5_independent_ref_exclusion")
+
+
 def main():
     s5, p0, v3, q4, fc, pl, ult, st1, aut, hl, v7, g4, v10 = load_all()
     make_fig1(s5, q4, pl, ult, st1, aut)
@@ -993,6 +1119,7 @@ def main():
     make_fig_s2_geant4(g4)
     make_fig_s3_selective_pu(v10)
     make_fig_s4_interaction_check()
+    make_fig_s5_indep_ref()
     print("ALL PRL + SM FIGURES GENERATED SUCCESSFULLY!")
 
 

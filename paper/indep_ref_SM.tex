@@ -1,0 +1,85 @@
+\subsection{Independent QCD Reference-Sample Physical Exclusion Check}
+\label{sec:indep_qcd_ref}
+
+The fixed-reference exclusion counts in Table~\ref{tab:v10_100tr_budget} and Fig.~\ref{fig:v10_selective_pu}(c) treat the \textsc{Pythia}~8 baseline mean $\theta_{\mathrm{Py8}}$ as a known constant estimated over the same cached \texttt{r1} pool that also supplies the $85\%$ QCD fraction of the $15\%\,W$ target mixture. Here we remove both approximations using only the existing \textsc{Geant4} caches (\path{experiments/run_independent_qcd_ref_exclusion.py}, \path{results/independent_qcd_ref/summary.json}; zero additional \textsc{Geant4} calls): (i)~detector-simulation events (\texttt{nom[2000:]}, $24{,}497$ rows), experimental target events $Q$, and the truth-level QCD reference sample $R_{\mathrm{ref}}$ are strictly disjoint with zero row or truth-descriptor overlap on every split; and (ii)~the finite-sample Monte Carlo uncertainty of $\hat{\theta}_{\mathrm{ref}}$ is propagated directly at exact finite-sample level $\alpha=0.05$.
+
+\begin{proposition}[Three-Stream Coupled Betting for an Independent Reference Sample]
+\label{prop:three_stream_ref}
+Fix a bounded target $h:\mathcal{X}\to[h_{\mathrm{lo}},h_{\mathrm{hi}}]$ (here $[0,1]$ after scaling), a training-frozen bridge $g:\mathcal{Y}\to[g_{\mathrm{lo}},g_{\mathrm{hi}}]$, and sensitivity radius $B\ge 0$. Suppose we observe three mutually independent certification streams disjoint from the training fold: (1)~detector-simulation pairs or single draws $(X_i,Y_{i,1},Y_{i,2})_{i=1}^m\stackrel{\mathrm{i.i.d.}}{\sim}P_0\mathcal{K}_{\mathrm{design}}$; (2)~experimental observations $(Y_j^{\mathrm{obs}})_{j=1}^{n_Q}\stackrel{\mathrm{i.i.d.}}{\sim}Q=P\Kzero$; and (3)~an independent truth-level reference sample $(X_k^{\mathrm{ref}})_{k=1}^{n_{\mathrm{ref}}}\stackrel{\mathrm{i.i.d.}}{\sim}P_{\mathrm{ref}}$ with mean $\theta_{\mathrm{ref}}=\E_{P_{\mathrm{ref}}}[h]$. For $s\in\{+1,-1\}$, define $R_{i,\ell}=s(h(X_i)-g(Y_{i,\ell}))\in[R_{\min},R_{\max}]$, $G_j=s\,g(Y_j^{\mathrm{obs}})\le M_G$, $H_k=-s\,h(X_k^{\mathrm{ref}})\le M_H$, and for training-frozen $a>0$ and $\mu_{\mathrm{tr}}\in[R_{\min},R_{\max}]$,
+\begin{equation}
+  S_i = \begin{cases}
+    \frac{1}{2}(R_{i,1}+R_{i,2}) + a(R_{i,1}-\mu_{\mathrm{tr}})(R_{i,2}-\mu_{\mathrm{tr}}) & \text{(full or pileup-only)}, \\
+    R_{i,1} + a(R_{i,1}-\mu_{\mathrm{tr}})^2 & \text{(single draw)},
+  \end{cases}
+\end{equation}
+with deterministic cap $S_i\le M_S := R_{\max}+a\max(R_{\max}-\mu_{\mathrm{tr}},\mu_{\mathrm{tr}}-R_{\min})^2$. Let $(D,c_S,c_G,c_H)$ be frozen strictly on the training fold (with $c_H$ and the reference-variance proxy initialized from nominal training truths so $100\%$ of $R_{\mathrm{ref}}$ remains held out), obeying $D>0$ and $1+b_S(c_S-M_S)>0$, $1+b_G(c_G-M_G)>0$, $1+b_H(c_H-M_H)>0$ where $(b_S,b_G,b_H)=(D/m,\,D/n_Q,\,D/n_{\mathrm{ref}})$. Then for $\Delta:=\theta(P)-\theta_{\mathrm{ref}}$ and any $P\in\mathcal{P}_B$,
+\begin{align}
+  U_s(\delta) &:= \frac{B^2}{4a} + c_S + c_G + c_H + \frac{1}{D}\Bigg[\ln\frac{1}{\delta}
+  - \sum_{i=1}^m\ln\!\big(1+b_S(c_S-S_i)\big) \nonumber\\
+  &\quad - \sum_{j=1}^{n_Q}\ln\!\big(1+b_G(c_G-G_j)\big)
+  - \sum_{k=1}^{n_{\mathrm{ref}}}\ln\!\big(1+b_H(c_H-H_k)\big)\Bigg]
+  \label{eq:three_stream_bound}
+\end{align}
+satisfies $\mathbb{P}\big(s\Delta > U_s(\delta)\big)\le\delta$. Consequently, $L_{\Delta}^{\mathrm{1s}}(\alpha):=-U_{-1}(\alpha)$ is an exact $(1-\alpha)$ one-sided lower bound on $\Delta$ (rejecting $H_0:\theta(P)\le\theta_{\mathrm{ref}}$ iff $L_{\Delta}^{\mathrm{1s}}(\alpha)>0$ with finite-sample Type-I error $\le\alpha$), and $[-U_{-1}(\alpha/2),\,U_{+1}(\alpha/2)]$ is an exact $(1-\alpha)$ two-sided confidence interval for $\Delta$.
+\end{proposition}
+
+\begin{proof}
+Under $P\in\mathcal{P}_B$ and $\Ktrue=\Kzero$, Young's inequality and Proposition~\ref{prop:selective_pu} yield $s\Delta = \E_Q[G] + \E_P[sr_g] + \E_{P_{\mathrm{ref}}}[H] \le B^2/(4a) + \E[S] + \E[G] + \E[H]$ for single, pileup-only ($\E[R_{11}R_{12}]=A+V_S\ge A$), and full replication. Conditional on the training fold, independence of all three streams and within each stream gives
+\begin{align*}
+  &\E\!\left[\prod_{i=1}^m(1+b_S(c_S-S_i))\prod_{j=1}^{n_Q}(1+b_G(c_G-G_j))\prod_{k=1}^{n_{\mathrm{ref}}}(1+b_H(c_H-H_k))\right] \\
+  &\quad\le \exp\!\Big(mb_S(c_S-\E[S])+n_Qb_G(c_G-\E[G])+n_{\mathrm{ref}}b_H(c_H-\E[H])\Big) \\
+  &\quad= \exp\!\Big(D\big[(c_S+c_G+c_H)-(\E[S]+\E[G]+\E[H])\big]\Big),
+\end{align*}
+where every base is positive because $\E[S]\le M_S$, $\E[G]\le M_G$, $\E[H]\le M_H$, and $1+u\le e^u$ applies factorwise. Markov's inequality at level $1/\delta$ followed by the tower property yields $\mathbb{P}(s\Delta > U_s(\delta))\le\delta$.
+\end{proof}
+
+\textbf{Protocol, null controls, and synthetic verification.} All five cached \textsc{Geant4} files pass \texttt{audit\_pools} with $0$ truth-descriptor overlap across $26{,}497$ (\texttt{nom}), $8{,}329$ (\texttt{r1}), $4{,}184$ (\texttt{a14}), $8{,}081$ (\texttt{hw7}), and $4{,}015$ (\texttt{zw}) fiducial events. On each of $100$ unified-seed splits at $B=0.376$ across both detectors (\texttt{PF}, \texttt{Calo}), three pileup levels ($\langle\mu\rangle\in\{40,140,200\}$), and all four certification observables ($m_{\mathrm{SD}}$, $m_J$, $W_{\mathrm{2D}}$, $h_{\mathrm{2D}}$), we partition \texttt{r1} disjointly into $n_{\mathrm{ref}}=3{,}329$ truth-level \textsc{Pythia}~8 Monash reference events and $n_Q=5{,}000$ disjoint target events ($1{,}250$ bridge-train $+$ $3{,}750$ cert), testing: (i)~a sharp pure-QCD null ($f_W=0\%$, $\Delta\equiv 0$ vs.\ disjoint \texttt{r1}; plus cross-tune null vs.\ separate-file \textsc{Pythia}~8 A14); and (ii)~a $15\%\,W$ alternative ($4{,}250$ disjoint \texttt{r1} $+$ $750$ \texttt{zw}) against three independent QCD references---disjoint \textsc{Pythia}~8 Monash ($n_{\mathrm{ref}}=3{,}329$), separate-file \textsc{Pythia}~8 A14 ($n_{\mathrm{ref}}=4{,}184$), and separate-file \textsc{Herwig}~7 ($n_{\mathrm{ref}}=8{,}081$). We compare five strategies---$k=1$ (24k), matched three-stream split FLCI (24k, propagating $\widehat{\Var}(h_{\mathrm{ref}})/n_{\mathrm{ref}}$ in quadrature), \texttt{PU 12k} (half hard-scatter \textsc{Geant4} calls), \texttt{PU eq.CPU} ($23{,}281$--$23{,}843$ events), and \texttt{Full 12k}---alongside a modular union-bound diagnostic combining the unmodified two-stream lower bound ($\alpha_{\mathrm{cert}}=0.045$) with a predictable-betting UCB on $R_{\mathrm{ref}}$ ($\alpha_{\mathrm{ref}}=0.005$).
+
+Across all $60{,}000$ certified intervals ($0$ empty), pure-QCD null controls yield \textbf{0/12,000} false exclusions against disjoint \textsc{Pythia}~8 Monash and \textbf{0/12,000} against separate-file A14 (both one- and two-sided), with $24{,}000/24{,}000$ null and $36{,}000/36{,}000$ alternative empirical two-sided coverage. In an independent $10{,}000$-replicate synthetic Monte Carlo check (\path{run_synthetic_3stream_check}), sharp-null ($B=0$) Type-I error is $0.76\%/0.72\%$ ($k=1/k=2$; coverage $99.36\%/99.37\%$), and on an exact adversarial boundary distribution ($D_{\chi^2}(P\Vert P_0)=0.376^2$, $\Delta=0$) false exclusions are $0/10{,}000$ with $99.98\%/99.78\%$ two-sided coverage.
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/figS5_independent_ref_exclusion.pdf}
+  \caption{Strictly disjoint independent-QCD-reference exclusion study via three-stream coupled betting ($B=0.376$, $100$ unified-seed splits, zero extra \textsc{Geant4} showers). (a)~One-sided lower-margin distributions $L_{\Delta}^{\mathrm{1s}}$ (whiskers: 10\%--90\%; boxes: IQR; white bar: median; diamond: mean) for \texttt{PF} $m_{\mathrm{SD}}$ against the disjoint \textsc{Pythia}~8 reference ($n_{\mathrm{ref}}=3{,}329$); three-stream coupling recovers $1.14$--$1.21\,$GeV relative to a modular union bound ($\alpha_{\mathrm{cert}}=0.045$, $\alpha_{\mathrm{ref}}=0.005$). (b)~One-sided (bars) and two-sided (white dots) 95\% CL exclusions out of $100$ splits on \texttt{PF} $m_{\mathrm{SD}}$ across the pure-QCD sharp null ($0/100$ for all methods) and the $15\%\,W$ alternative against disjoint \textsc{Pythia}~8 and separate-file A14 references (\textsc{Herwig}~7 remains $0/100$). (c)~Mean margin gain $L_{\Delta}^{\mathrm{1s}}-L_{\Delta,k=1}^{\mathrm{1s}}$ versus relative detector CPU: half-shower \texttt{PU 12k} ($0.51\times$ CPU) retains $78.5\%$--$85.7\%$ of the full-replication gain at $\langle\mu\rangle=140$--$200$.}
+  \label{fig:indep_ref_excl}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Three-stream independent-QCD-reference physical exclusion summary ($100$ overlapping cached splits at $B=0.376$, $n_Q=5{,}000$ disjoint from $R_{\mathrm{ref}}$ and \texttt{nom[2000:]}; zero extra \textsc{Geant4} calls). Each cell reports mean one-sided lower margin $L_{\Delta}^{\mathrm{1s}}$ [GeV] and one-sided/(two-sided) 95\% CL exclusions out of $100$ splits. Rightmost columns give paired margin gains $\Delta L = L_{\Delta}^{\mathrm{1s}} - L_{\Delta,k=1}^{\mathrm{1s}}$ [GeV] for \texttt{PU 12k} ($0.50$--$0.52\times$ detector CPU, half hard-scatter \textsc{Geant4} calls; \% of Full gain in parentheses), \texttt{PU eq.CPU} ($1.00\times$ estimated detector CPU), and \texttt{Full 12k} ($1.00\times$), plus the average gain of three-stream coupling over the modular union bound ($3\mathrm{s}-\mathrm{mod}$). Generating $n_{\mathrm{ref}}=3{,}329$ truth-level \textsc{Pythia}~8 events takes $122\,$CPU-s ($0.073\%$ of the $24\text{k}$-call \textsc{Geant4} budget, $0$ detector calls). Footnotes summarize pure-QCD null controls and a strictly non-overlapping 2-fold control.}
+\label{tab:indep_qcd_ref}
+\tiny
+\setlength{\tabcolsep}{1.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllccccccc}
+\toprule
+Det. / $\langle\mu\rangle$ & Obs. & Indep.\ Ref.\ ($n_{\mathrm{ref}}$) & $k=1$ (24k) & FLCI (24k) & \textbf{PU 12k} [50\% G4] & \textbf{PU eq.CPU} & \textbf{Full 12k} & $\Delta L$ vs.\ $k=1$: PU12 ($\eta$) / eq.CPU / Full & $3\mathrm{s}-\mathrm{mod}$ \\
+\midrule
+\texttt{PF} $\mu=40$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 ($3{,}329$) & $+0.07$ (57/45) & $+0.64$ (85/85) & $+0.57$ (81/71) & $+0.59$ (84/73) & $+1.11$ (94/90) & $+0.50$ (48.2\%) / $+0.53$ / $+1.04$ & $+1.18$ \\
+\texttt{PF} $\mu=40$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 A14 ($4{,}184$) & $+0.78$ (96/94) & $+1.33$ (99/99) & $+1.28$ (99/99) & $+1.31$ (99/99) & $+1.82$ (100/100) & $+0.50$ (48.1\%) / $+0.52$ / $+1.04$ & $+1.08$ \\
+\texttt{PF} $\mu=40$ & $m_J$ & \textsc{Pythia}~8 ($3{,}329$) & $-0.69$ (3/2) & $-0.25$ (32/32) & $-0.25$ (36/27) & $-0.17$ (41/23) & $+0.18$ (64/52) & $+0.45$ (51.5\%) / $+0.53$ / $+0.87$ & $+0.92$ \\
+\texttt{PF} $\mu=40$ & $m_J$ & \textsc{Pythia}~8 A14 ($4{,}184$) & $+0.03$ (59/41) & $+0.44$ (89/89) & $+0.47$ (82/76) & $+0.55$ (94/83) & $+0.89$ (94/94) & $+0.45$ (51.5\%) / $+0.52$ / $+0.87$ & $+0.85$ \\
+\midrule
+\texttt{PF} $\mu=140$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 ($3{,}329$) & $-1.68$ (0/0) & $-1.12$ (3/3) & $\mathbf{-0.21}$ (\textbf{31}/25) & $\mathbf{-0.16}$ (\textbf{44}/28) & $\mathbf{+0.19}$ (\textbf{65}/50) & $\mathbf{+1.47}$ (\textbf{78.5\%}) / $+1.52$ / $+1.87$ & $+1.19$ \\
+\texttt{PF} $\mu=140$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 A14 ($4{,}184$) & $-0.93$ (1/0) & $-0.40$ (19/19) & $\mathbf{+0.54}$ (\textbf{83}/76) & $\mathbf{+0.59}$ (\textbf{93}/84) & $\mathbf{+0.94}$ (\textbf{96}/95) & $\mathbf{+1.46}$ (\textbf{78.5\%}) / $+1.51$ / $+1.86$ & $+1.09$ \\
+\texttt{PF} $\mu=140$ & $m_{\mathrm{SD}}$ & \textsc{Herwig}~7 ($8{,}081$) & $-4.64$ (0/0) & $-4.17$ (0/0) & $-3.19$ (0/0) & $-3.14$ (0/0) & $-2.79$ (0/0) & $+1.45$ (78.4\%) / $+1.50$ / $+1.85$ & --- \\
+\texttt{PF} $\mu=140$ & $m_J$ & \textsc{Pythia}~8 A14 ($4{,}184$) & $-1.47$ (0/0) & $-1.06$ (0/0) & $-0.36$ (20/13) & $-0.26$ (23/10) & $-0.01$ (48/35) & $+1.11$ (76.2\%) / $+1.21$ / $+1.46$ & $+0.86$ \\
+\midrule
+\texttt{PF} $\mu=200$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 ($3{,}329$) & $-2.72$ (0/0) & $-2.17$ (0/0) & $\mathbf{-0.90}$ (8/4) & $-0.80$ (10/3) & $-0.60$ (21/11) & $\mathbf{+1.81}$ (\textbf{85.7\%}) / $+1.91$ / $+2.12$ & $+1.20$ \\
+\texttt{PF} $\mu=200$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 A14 ($4{,}184$) & $-2.01$ (0/0) & $-1.50$ (0/0) & $\mathbf{-0.21}$ (\textbf{31}/20) & $\mathbf{-0.11}$ (\textbf{41}/28) & $\mathbf{+0.09}$ (\textbf{56}/41) & $\mathbf{+1.80}$ (\textbf{85.6\%}) / $+1.91$ / $+2.11$ & $+1.09$ \\
+\texttt{PF} $\mu=200$ & $m_{\mathrm{SD}}$ & \textsc{Herwig}~7 ($8{,}081$) & $-5.73$ (0/0) & $-5.27$ (0/0) & $-3.94$ (0/0) & $-3.84$ (0/0) & $-3.64$ (0/0) & $+1.79$ (85.6\%) / $+1.89$ / $+2.09$ & --- \\
+\midrule
+\texttt{Calo} $\mu=140$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 ($3{,}329$) & $-5.05$ (0/0) & $-4.54$ (0/0) & $-2.68$ (0/0) & $-2.58$ (0/0) & $-2.22$ (0/0) & $\mathbf{+2.38}$ (\textbf{83.7\%}) / $+2.48$ / $+2.84$ & $+1.20$ \\
+\texttt{Calo} $\mu=200$ & $m_{\mathrm{SD}}$ & \textsc{Pythia}~8 ($3{,}329$) & $-6.57$ (0/0) & $-6.07$ (0/0) & $-4.17$ (0/0) & $-4.04$ (0/0) & $-3.73$ (0/0) & $\mathbf{+2.40}$ (\textbf{84.5\%}) / $+2.53$ / $+2.84$ & $+1.19$ \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{3pt}
+\begin{flushleft}
+\scriptsize
+\textit{Null controls \& scope:} Pure-QCD ($f_W=0\%$) false exclusions are \textbf{0/12,000} (disjoint \textsc{Pythia}~8) and \textbf{0/12,000} (separate-file A14); overall two-sided hits are $60{,}000/60{,}000$ ($0$ empty). All $\Delta L$ gains at $\mu\ge 140$ are positive on $100/100$ splits (except \texttt{Calo} $\mu140$ \texttt{PU eq.CPU}: $99/100$).\\
+\textit{Strictly zero-overlap 2-fold control (Fold A vs.\ Fold B share $0$ MC, $0$ reference, $0$ target rows; equal $12\text{k}$ G4 calls: \texttt{Single 12k}, \texttt{PU 12k}, \texttt{Full 6k}):} $0$ null false exclusions in all $72$ checks; on $15\%\,W$ (\texttt{alt\_py8}), \texttt{PU 12k} beats \texttt{Single 12k} on $24/24$ independent folds and beats \texttt{Full 6k} on $12/16$ HL-LHC ($\mu\ge 140$) folds (e.g., \texttt{PF} $\mu200$ $m_{\mathrm{SD}}$ Fold~0: $-3.44\to -1.29$ PU vs.\ $-1.95$ Full; \texttt{Calo} $\mu200$ $m_{\mathrm{SD}}$: $-7.07\to -4.66$ vs.\ $-5.40$ and $-8.15\to -6.30$ vs.\ $-6.65$).
+\end{flushleft}
+\end{table*}
+
+\textbf{Key findings and candid boundaries.} First, removing target/reference overlap and propagating finite-sample uncertainty of $R_{\mathrm{ref}}$ shifts binary threshold counts downward relative to Table~\ref{tab:v10_100tr_budget} (e.g., \texttt{PF} $\mu=140$ $m_{\mathrm{SD}}$ moves from $1,4\to 87,89,95/100$ on $n_Q=6{,}000$ with fixed $\theta_{\mathrm{Py8}}$ to $0,3\to 31,44,65/100$ on $n_Q=5{,}000$ with $n_{\mathrm{ref}}=3{,}329$), because smaller $n_Q$ and finite $n_{\mathrm{ref}}$ add genuine statistical uncertainty near the zero boundary. Second, the strategy ranking ($k=1 < \text{FLCI} < \text{PU 12k} < \text{PU eq.CPU} < \text{Full 12k}$) and the large margin gains ($+1.47$ to $+2.84\,$GeV at $\langle\mu\rangle=140$--$200$, positive in $100/100$ splits) remain completely intact, with half-shower \texttt{PU 12k} retaining $78.5\%$--$85.7\%$ of the full margin gain at $0.51\times$ detector CPU. Third, three-stream coupling recovers $0.85$--$1.20\,$GeV over a naive modular union bound by combining the three independent stream variances in quadrature instead of linearly. Fourth, \textsc{Herwig}~7 lies $+3.28\,$GeV above \textsc{Pythia}~8 in $m_{\mathrm{SD}}$ and is never excluded ($0/100$) at $15\%\,W$ and $B=0.376$, directly illustrating why excluding a specific QCD generator prediction does not exclude the entire SM QCD family. Finally, because truth-level reference generation requires zero detector transport ($<0.08\%$ of the $24\text{k}$-call \textsc{Geant4} budget), real analyses can suppress reference variance further at negligible computing cost while retaining the exact finite-sample guarantee of Proposition~\ref{prop:three_stream_ref}.

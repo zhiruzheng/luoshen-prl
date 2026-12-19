@@ -34,12 +34,13 @@ luoshen-prl/
 ├── requirements.txt                       # Python dependencies
 ├── paper/
 │   ├── main_prl.tex / main_prl.pdf        # Official APS revtex4-2 PRL manuscript (5 pages, ~3,080 APS word-equiv., pure vector)
-│   ├── supplement.tex / supplement.pdf    # Supplemental Material (25 pages: proofs, Figs. S1–S4, Tables S1–S22)
+│   ├── supplement.tex / supplement.pdf    # Supplemental Material (28 pages: proofs, Figs. S1–S5, Tables S1–S23)
 │   ├── r5_audit.tex                       # Revised R5 response-uncertainty & finite-template calibration section (Sec. S5.3)
 │   ├── interaction_SM.tex                 # Retrospective shower–pileup interaction prediction check (Sec. S5.5)
+│   ├── indep_ref_SM.tex                   # Strictly disjoint 3-stream independent QCD reference exclusion study (Sec. S5.6)
 │   ├── refs.bib                           # BibTeX bibliography
-│   ├── make_prl_figures.py                # Generates all 4 PRL + SM Figs. S1–S4 vector figures from results/
-│   └── figures/                           # Pure vector PDF & PNG figures (fig1..fig4, figS1..figS4)
+│   ├── make_prl_figures.py                # Generates all 4 PRL + SM Figs. S1–S5 vector figures from results/
+│   └── figures/                           # Pure vector PDF & PNG figures (fig1..fig4, figS1..figS5)
 ├── simulation/
 │   ├── run2_cms/                          # Native C++ Pythia 8 / Herwig 7 configs, Delphes Run-2 CMS cards, shard extractors
 │   ├── hllhc_phase2_puppi/                # Native 14 TeV MinBias generator, Phase-II PUPPI card builder & HTCondor pipeline
@@ -50,7 +51,7 @@ luoshen-prl/
 │   └── patch_cert_continuous_h.py         # Continuous-observable certification patch
 ├── experiments/                           # All standalone scripts reproducing every figure & table (+ r5_audit/)
 ├── results/                               # Verified JSON summary artifacts produced on INPAC (+ r5_audit/)
-├── tests/                                 # 34 automated protocol & R5 mathematical regression tests
+├── tests/                                 # 40 automated protocol, R5 & 3-stream independent-reference regression tests
 └── scripts/
     ├── verify_paper_consistency.py        # One-command independent audit (syntax, hygiene, AST, JSON-to-paper checks)
     └── audit_evidence.py                  # SHA-256 & algebraic replay audit across all 19 archived JSONs
@@ -89,6 +90,7 @@ python paper/make_prl_figures.py
 | **Sec. S5.3 (`r5_audit.tex`)** (Geant4 R5 exception-budget transport, constant-bridge guard, finite-template joint calibration & synthetic non-monotone counterexample) | `experiments/r5_audit/*.py`, `scripts/remeasure_v9_guard.py` | `results/r5_audit/*` |
 | **Fig. 2(c)**, **Sec. S5.4**, **Fig. S3**, **Tables S18–S20** (Selective pileup re-overlay, isolated $C_B(\mu)$ timing, 100-trial equal-CPU showdown, $\mu=0$ negative control & prior-art distinction) | `run_inpac_v10_selective_pu.py` | `real_cpp_v10_selective_resimulation.json` |
 | **Sec. S5.5 (`interaction_SM.tex`)**, **Fig. S4**, **Table S21** (Held-out `Pythia 8` / `Herwig 7` shower–pileup interaction prediction check) | `run_interaction_check.py` | `results/interaction_check/*` |
+| **Sec. S5.6 (`indep_ref_SM.tex`)**, **Fig. S5**, **Table S22** (Strictly disjoint 3-stream independent QCD reference exclusion study, null controls & 2-fold check) | `run_independent_qcd_ref_exclusion.py` | `results/independent_qcd_ref/*` |
 
 ---
 

@@ -196,6 +196,11 @@ def check_results_and_paper() -> list[str]:
     supp_tex = (PAPER / "supplement.tex").read_text(encoding="utf-8")
     r5_tex = (PAPER / "r5_audit.tex").read_text(encoding="utf-8")
     int_tex = (PAPER / "interaction_SM.tex").read_text(encoding="utf-8")
+    indep_tex = (PAPER / "indep_ref_SM.tex").read_text(encoding="utf-8")
+    indep_json = json.loads((RES / "independent_qcd_ref" / "summary.json").read_text(encoding="utf-8"))
+    indep_led = indep_json["global_ledger"]
+    indep_pf140 = indep_json["by_combo"]["pf_mu140"]["by_obs"]["mean_mSD"]["alt_py8"]
+    indep_pf200 = indep_json["by_combo"]["pf_mu200"]["by_obs"]["mean_mSD"]["alt_py8"]
 
     # Abstract length <= 600 chars
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", main_tex, re.S)
@@ -289,10 +294,18 @@ def check_results_and_paper() -> list[str]:
         (f"\\textbf{{{m_b376_s3}}}", supp_tex, "Simultaneous B=0.376 frontier m_J Both excl (17/20) in Table S13"),
         ("\\input{r5_audit.tex}", supp_tex, "R5 audit section included in supplement.tex"),
         ("\\input{interaction_SM.tex}", supp_tex, "Interaction check section included in supplement.tex"),
+        ("\\input{indep_ref_SM.tex}", supp_tex, "Independent QCD reference section included in supplement.tex"),
         ("13.79", r5_tex, "Unified 95% CL PF R5 template width (13.79 GeV) in r5_audit.tex"),
         ("17.86", r5_tex, "Unified 95% CL Calo R5 template width (17.86 GeV) in r5_audit.tex"),
         ("2.36", int_tex, "Held-out Pythia 8 interaction-included MAE (2.36 pp) in interaction_SM.tex"),
         ("1.49", int_tex, "Held-out Herwig 7 interaction-included MAE (1.49 pp) in interaction_SM.tex"),
+        (f"{indep_pf140['pu_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu140 PU12k margin gain (+1.47 GeV) in main_prl.tex"),
+        (f"{indep_pf140['full_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu140 Full margin gain (+1.87 GeV) in main_prl.tex"),
+        (f"{indep_pf140['pu_12k']['excl_1s']}$--${indep_pf140['full_12k']['excl_1s']}", main_tex, "Indep-ref PF mu140 1s excl range (31--65) in main_prl.tex"),
+        (f"{indep_led['null_total_checks']:,}".replace(",", "{,}"), main_tex, "Indep-ref pure-QCD null check count (24,000) in main_prl.tex"),
+        (f"{indep_pf200['pu_12k']['paired_margin_minus_k1']['mean']:.2f}", indep_tex, "Indep-ref PF mu200 PU12k margin gain (+1.81 GeV) in indep_ref_SM.tex"),
+        (f"{indep_pf200['full_12k']['paired_margin_minus_k1']['mean']:.2f}", indep_tex, "Indep-ref PF mu200 Full margin gain (+2.12 GeV) in indep_ref_SM.tex"),
+        ("0/12,000", indep_tex, "Indep-ref zero false null exclusions in indep_ref_SM.tex"),
         ("118/118 volumes", supp_tex, "Geant4 zero-overlap geometry verification in supplement.tex"),
         (f"{g4_cpu_ratio:.1f}\\times", supp_tex, "Geant4 CPU ratio (185.2x) in Table S15"),
         (f"{g4_wb_pf:.2f}\\text{{ GeV}}", supp_tex, "Geant4 PF-CHS Witness B (4.35 GeV) in Table S15"),
@@ -335,6 +348,7 @@ def check_results_and_paper() -> list[str]:
         "figS2_geant4_anova_and_scaling.pdf",
         "figS3_selective_pu_reoverlay.pdf",
         "figS4_interaction_check.pdf",
+        "figS5_independent_ref_exclusion.pdf",
     ]
     for f in figs:
         if not (PAPER / "figures" / f).exists():
