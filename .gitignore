@@ -1,0 +1,33 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*Notes.bib
+
+# Large raw collider simulation outputs (generated via simulation/ scripts)
+*.hepmc
+*.root
+*.pileup
+*.npz
+prod_data/
+condor_prod/
+condor_test/
+smoke/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

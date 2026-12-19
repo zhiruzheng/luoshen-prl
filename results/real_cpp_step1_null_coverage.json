@@ -1,0 +1,37 @@
+{
+  "mean_mass": {
+    "B": 0.376,
+    "R1_cov_k2": 20,
+    "R1_cov_k1": 20,
+    "R3_cov_k2": 20,
+    "R3_cov_k1": 20
+  },
+  "mean_mSD": {
+    "B": 0.376,
+    "R1_cov_k2": 20,
+    "R1_cov_k1": 20,
+    "R3_cov_k2": 20,
+    "R3_cov_k1": 20
+  },
+  "W_1D_mSD_smooth": {
+    "B": 0.376,
+    "R1_cov_k2": 20,
+    "R1_cov_k1": 20,
+    "R3_cov_k2": 20,
+    "R3_cov_k1": 20
+  },
+  "W_2D_smooth": {
+    "B": 0.376,
+    "R1_cov_k2": 20,
+    "R1_cov_k1": 20,
+    "R3_cov_k2": 20,
+    "R3_cov_k1": 20
+  },
+  "W_2D_mSD_smooth": {
+    "B": 0.376,
+    "R1_cov_k2": 20,
+    "R1_cov_k1": 20,
+    "R3_cov_k2": 20,
+    "R3_cov_k1": 20
+  }
+}

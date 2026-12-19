@@ -1,0 +1,17 @@
+read snippets/PPCollider.in
+cd /Herwig/EventHandlers
+set EventHandler:LuminosityFunction:Energy 14000.0*GeV
+cd /Herwig/Cuts
+set JetKtCut:MinKT 180.0*GeV
+cd /Herwig/MatrixElements
+insert SubProcess:MatrixElements[0] MEZJet
+set MEZJet:ZDecay Neutrinos
+set MEZJet:GammaZ Z
+read snippets/HepMC.in
+set /Herwig/Analysis/HepMC:PrintEvent 2000
+set /Herwig/Analysis/HepMC:Filename hw_events.hepmc
+cd /Herwig/Generators
+set EventGenerator:NumberOfEvents 1000
+set EventGenerator:RandomNumberGenerator:Seed 31122001
+set EventGenerator:PrintEvent 1000
+saverun hw_prod EventGenerator

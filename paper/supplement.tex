@@ -1,0 +1,977 @@
+\documentclass[aps,prd,onecolumn,superscriptaddress,amsmath,10pt,tightenlines,notitlepage]{revtex4-2}
+
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\makeatletter
+\renewcommand{\p@subsection}{}
+\makeatother
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Kzero}{\mathcal{K}_0}
+\newcommand{\Ktrue}{\mathcal{K}_{\mathrm{true}}}
+\newcommand{\R}{\mathbb{R}}
+
+\begin{document}
+
+\title{Supplemental Material for ``Information Limits of Particle-Level Measurements and the Role of Repeated Detector Simulation''}
+
+\author{Zhiru Zheng}
+\affiliation{School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China}
+\affiliation{Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China}
+
+\author{Yulei Zhang}
+\thanks{Co-corresponding author.}
+\affiliation{Department of Physics, University of Washington, Seattle, WA 98195, USA}
+
+\author{Liang Li}
+\email[Corresponding author: ]{liangliphy@sjtu.edu.cn}
+\affiliation{School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China}
+\affiliation{Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China}
+
+\date{\today}
+\maketitle
+
+\tableofcontents
+\vspace{1em}
+
+% =============================================================================
+\section{C++-Based Particle-Physics Simulation Setup and Evaluation Protocol}
+\label{sec:sim_setup}
+% =============================================================================
+
+All collider benchmarks use a native C++ event-generation and parameterized fast-detector simulation pipeline deployed on the INPAC cluster at Shanghai Jiao Tong University:
+\begin{itemize}
+  \item \textbf{Nominal prior $P_0$}: Boosted $pp \to Z(\to \nu\bar{\nu}) + \text{jets}$ at $\sqrt{s}=14\text{ TeV}$ (\texttt{Beams:eCM = 14000.}) generated with \textsc{Pythia}~8.310~\cite{Pythia8} (Monash~2013 tune, invisible-$Z$ decay \texttt{23:onIfAny = 12 14 16} avoiding prompt-lepton jet overlap, parton-level phase-space cut $\hat{p}_T \ge 180\text{ GeV}$), yielding $47{,}999$ retained particle-level HepMC event records out of $48{,}000$ generated events ($99.998\%$ baseline leading-jet retention).
+  \item \textbf{Parameterized fast detector simulation $\Kzero$}: \textsc{Delphes}~3.5.1~\cite{Delphes3} using the CMS parameterized fast-simulation card (\texttt{card\_cms\_prod.tcl}), clustering particle-level and particle-flow (PF) jets with the anti-$k_t$ algorithm ($R=0.8$, leading-jet threshold $p_T > 20\text{ GeV}$)~\cite{Cacciari2008AntiKt}. Because $\hat{p}_T\ge 180\text{ GeV}$ ensures a hard recoil jet in essentially every event, baseline datasets are near-inclusive ($47{,}999/48{,}000$ nominal pairs with $\max_i\|X_{i,1}-X_{i,2}\|_\infty = 0$; $16{,}000/16{,}000$ for R1; $15{,}999/16{,}000$ for R2, R3, R5; $6{,}000/6{,}000$ for $Z+W$); downstream tight kinematic selection cuts ($\mathcal{A}=\{p_{T,\mathrm{rec}}>250\text{ GeV},|\eta_{\mathrm{rec}}|<2.0\}$, $28.2\%$ pass rate) are verified directly using our augmented absorbing-state bridge in Remark~\ref{rem:acceptance}. For repeated ($k=2$) simulation, each HepMC record $X_i$ is passed twice through \textsc{Delphes} with independent pseudorandom seeds to obtain conditionally independent realizations $(Y_i^{(1)}, Y_i^{(2)})$ satisfying $Y_i^{(1)}\perp Y_i^{(2)}\mid X_i$ (over $160{,}000$ total \textsc{Delphes} calls across nominal, shifted, and CRN pools; full master-seed ledger in \texttt{REPRODUCIBILITY.md}).
+  \item \textbf{Six-dimensional macro-kinematic vector}: $Z(X)$ and $Y$ comprise jet mass $m$, transverse momentum $p_T$, $N$-subjettiness ratio $\tau_{21}$~\cite{Thaler2011Nsubjettiness}, Soft Drop groomed mass $m_{\mathrm{SD}}$ ($z_{\mathrm{cut}}=0.1$, $\beta=0$)~\cite{Larkoski2014SoftDrop}, constituent multiplicity $N_{\mathrm{const}}$, and $|\eta|$.
+  \item \textbf{Five physical benchmark regimes ($N=32\text{k}$ detector calls, $n_Q=12\text{k}$ data events per trial)}:
+  \begin{enumerate}
+    \item \textbf{R1 (Closure)}: Target $P = P_0$ (\textsc{Pythia}~8 Monash, $16\text{k}$ pool), $\Ktrue=\Kzero$, prior radius $B=0.376$.
+    \item \textbf{R2 (ATLAS A14)}: Target $P$ from \textsc{Pythia}~8 ATLAS A14 tune (Tune~21, $16\text{k}$ pool), $\Ktrue=\Kzero$, $B=0.376$.
+    \item \textbf{R3 (\textsc{Herwig}~7)}: Target $P$ from \textsc{Herwig}~7.2.3~\cite{Herwig7} (cluster hadronization, $16\text{k}$ pool), $\Ktrue=\Kzero$, $B=0.376$. Switching from \textsc{Pythia}~8 to \textsc{Herwig}~7 shifts particle-level mean jet mass by $\Delta m_{\mathrm{gen}}=-0.14\text{ GeV}$ while shifting reconstructed jet mass in the opposite direction by $\Delta m_{\mathrm{rec}}=+0.63\text{ GeV}$.
+    \item \textbf{R4 (Hadronic $W$ resonance)}: Mixture $P = (1-f_W)P_{\mathrm{QCD}} + f_W P_{W\to q\bar{q}}$ using native $pp\to Z(\to\nu\bar{\nu})+W(\to q\bar{q}')$ events ($\sqrt{s}=14\text{ TeV}$, $\hat{p}_T\ge 210\text{ GeV}$, $6\text{k}$ pool), $\Ktrue=\Kzero$. Two distinct prespecified sensitivity radii serve distinct statistical roles: $B=0.465$ (anchored to the $15\%$ $W$-induced 6D kinematic shift relative to \textsc{Pythia}~8) serves as the R4 parameter-estimation sensitivity radius, whereas $B=0.376$ (anchored to the pure-QCD \textsc{Pythia}~8--\textsc{Herwig}~7 6D spread) defines the prespecified QCD reference neighborhood $\mathcal{P}_{\mathrm{SM}}$ for hadronic-$W$ exclusion tests (Section~\ref{sec:protocols}). Consistent with Corollary~\ref{cor:projection}, 6D kinematic divergence does not formally upper-bound full HepMC or $U(X)$ divergence, so all finite-sample theoretical guarantees hold strictly \emph{conditional on the true distribution belonging to the specified uncertainty set} $P\in\mathcal{P}_B$. Section~\ref{sec:tables} additionally scans $f_W\in\{0\%,1\%,2\%,5\%,10\%,15\%\}$.
+    \item \textbf{R5 (\textsc{Herwig}~7 + $2.5\%$ JES)}: Target $P$ from \textsc{Herwig}~7 combined with a $+2.5\%$ jet-energy-scale (JES) shift in the \textsc{Delphes} card ($\Ktrue\neq\Kzero$, $B=0.376$, $16\text{k}$ pool). We evaluate both plug-in CRN calibration (R5) and non-asymptotic $P_0\to P$ CRN transfer (R5-CRN).
+  \end{enumerate}
+  \item \textbf{Resampling and trial-protocol note}: Across the 20-trial certification benchmarks, each trial draws a fresh random subsample of size $N=32\text{k}$ (from the $47{,}999$-pair nominal pool) and $n_Q=12\text{k}$ (from the $16\text{k}$ target pool), with strictly disjoint train/evaluation splits inside every trial. Because repeated trials share the underlying finite MC pools, empirical $20/20$ ($120/120$ across six groups) coverage serves as finite-sample implementation verification complementing the formal $95\%$ theoretical guarantee of Theorem~\ref{thm:betting}, rather than $120$ independent Bernoulli experiments. Similarly, across separate point-estimation suites, 6-iteration \textsc{OmniFold} ($32\text{k}\times 1$) on R4 ($f_W=15\%$) yields $W_1 = 1.48\text{ GeV}$ on the 5-trial fixed-target benchmark (Table~\ref{tab:modern_baselines}, Fig.~1a, where all $1{,}800$ $Z+W$ events in the fixed R4 target mixture are held fixed while MC splits vary), $1.44\text{ GeV}$ on the 6-trial $f_W$ scan (Table~\ref{tab:fw_scan}), $1.27\text{ GeV}$ on the 6-trial Pareto sweep (Table~\ref{tab:pareto_r4_ablation}), and $1.25\pm 0.32\text{ GeV}$ on the 8-trial independent-subsampling $2\times 2$ ablation (Table~\ref{tab:bias_var_2x2}, where both QCD and $Z+W$ pools are freshly subsampled each trial); all four lie within one trial standard deviation and remain $>3\times$ larger than \textsc{SingleMM-KL}/\textsc{PairedMM-KL} ($0.34$--$0.43\text{ GeV}$).
+  \item \textbf{Independent 15D microscopic-feature and truth \texttt{GenParticle} autopsy datasets}: A disjoint $12{,}000$-pair Run-2 CMS dataset ($6\text{k}/6\text{k}$ split) stores nine additional reconstructed PF/tracking/MET observables (10D and 15D), and a second disjoint $12{,}000$-pair Run-2 CMS dataset stores all stable truth \texttt{GenParticle} constituents inside $\Delta R<0.8$ of the leading \texttt{GenJet} to construct 14 particle-level composition observables (Table~\ref{tab:witness_autopsy}).
+  \item \textbf{HL-LHC CMS Phase-II \textsc{PUPPI} pileup suite ($256{,}000$ \textsc{Delphes} calls across $\langle\mu\rangle\in\{0,60,140,200\}$)}: To test high-pileup conditions with state-of-the-art pileup mitigation, we generate $50{,}000$ native $\sqrt{s}=14\text{ TeV}$ \textsc{Pythia}~8.310 non-diffractive minimum-bias events (\texttt{MinBias\_50k.pileup}) and pass $47{,}000$ shared hard-scatter HepMC events ($32\text{k}$ nominal \textsc{Pythia}~8 Monash [$16\text{k}$ paired $k=2$ + $16\text{k}$ single $k=1$], $6\text{k}$ target \textsc{Pythia}~8, $2\text{k}$ target $Z+W$, $6\text{k}$ target \textsc{Herwig}~7, and $1\text{k}$ paired unmitigated raw-AK8 reference) identically through the official \textsc{Delphes} CMS Phase-II substructure card (\texttt{CMS\_PhaseII\_Substructure\_200PU.tcl} with \texttt{RunPUPPI}~\cite{Bertolini2014PUPPI}, anti-$k_t$ $R=0.8$ \texttt{FastJetFinderPUPPIAK8}, Soft Drop, and $\tau_{21}$) at $\langle\mu\rangle\in\{0,60,140,200\}$. Unused downstream lepton/photon isolation modules are removed (verified to produce $0.00$ difference on Event~0 \texttt{JetPUPPIAK8} kinematics), and a sibling \texttt{JetEnergyScalePUPPIAK8JES25} module (\texttt{ScaleFormula \{1.025\}}) provides exact zero-extra-cost common-random-number $+2.5\%$ JES shifts on all $16{,}000$ nominal pairs and all targets at every $\langle\mu\rangle$.
+\end{itemize}
+
+% =============================================================================
+\section{Mathematical Proofs of the \texorpdfstring{\textsc{Luoshen}}{Luoshen} Framework}
+\label{sec:proofs}
+% =============================================================================
+
+Let $(\mathcal{X},\mathcal{F}_X)$ denote the particle-level HepMC state space and $(\mathcal{Y},\mathcal{F}_Y)$ the detector-level observation space. Denote the nominal prior by $P_0$, the unknown physical distribution by $P$, the nominal detector kernel by $\Kzero:\mathcal{X}\to\mathcal{M}_1(\mathcal{Y})$, the true detector kernel by $\Ktrue$, and the detector-level target distribution by $Q = P\Ktrue$. For a bounded target functional $h:\mathcal{X}\to [h_{\min}, h_{\max}]$ and a bounded bridge function $g:\mathcal{Y}\to [g_{\mathrm{lo}}, g_{\mathrm{hi}}]$ (where $[g_{\mathrm{lo}},g_{\mathrm{hi}}]$ are exact analytic extrema of the bounded spline basis over the compact detector feature box, not empirical sample extrema), define
+\begin{equation}
+  r_g(X) := h(X) - (\Kzero g)(X), \qquad R_j := h(X) - g(Y^{(j)}), \quad j\in\{1,2\}.
+\end{equation}
+
+\begin{theorem}[Paired Cross-Moment Denoising Identity]
+\label{thm:paired_identity}
+Suppose $(X, Y^{(1)}, Y^{(2)})$ satisfies $X\sim P_0$ and $Y^{(1)}\perp Y^{(2)}\mid X$ with marginal transition kernel $\Kzero(\cdot\mid X)$. Assume $h\in L_2(P_0)$ and $g\in L_2(P_0\Kzero)$. Then
+\begin{equation}
+  \E[R_1 R_2] = \E_{P_0}[r_g(X)^2], \qquad \text{whereas} \qquad \E[R_1^2] = \E_{P_0}[r_g(X)^2] + \E_{P_0}[\Var(g(Y)\mid X)].
+\end{equation}
+\end{theorem}
+\begin{proof}
+By conditional independence $Y^{(1)}\perp Y^{(2)}\mid X$ and $\E[g(Y^{(j)})\mid X] = (\Kzero g)(X)$,
+\[
+  \E[R_1 R_2 \mid X] = \E[R_1\mid X]\,\E[R_2\mid X] = \big(h(X)-(\Kzero g)(X)\big)^2 = r_g(X)^2.
+\]
+Taking expectation over $X\sim P_0$ gives $\E[R_1 R_2]=\E_{P_0}[r_g(X)^2]$. For a single draw, writing $R_1 = r_g(X) - (g(Y^{(1)}) - (\Kzero g)(X))$ and using conditional orthogonality gives $\E[R_1^2\mid X] = r_g(X)^2 + \Var(g(Y^{(1)})\mid X)$. Hence direct single-draw residual-square certification retains a persistent detector-variance contribution $\E[\Var(g(Y)\mid X)]$ even in the infinite-simulation limit (whereas single-draw estimators can only subtract it by imposing additional smoothness or conditional-noise modeling assumptions). Paired sampling unbiasedly estimates the conditional residual second moment $\E[r_g^2]$ without extra structural assumptions; it does not eliminate per-event Monte Carlo noise.
+\end{proof}
+
+\begin{theorem}[Conditional-Range Local Quadratic Majorizer (\textsc{LQM-KL})]
+\label{thm:lqm}
+Let $f_{\mathrm{KL}}(w) = w\log w - w + 1$ ($w\ge 0$) with scaled convex conjugate $(\eta f_{\mathrm{KL}})^*(z) = \eta(e^{z/\eta}-1) = \psi_\eta(z) - \eta$, where $\psi_\eta(z):=\eta e^{z/\eta}$ ($\eta>0$), and assume $D_{\mathrm{KL}}(P\Vert P_0)\le B_{\mathrm{KL}}$. Fix sign $s\in\{-1,+1\}$ and shift $t\in\R$ (determined strictly on the training split). For any frozen deterministic proposal $\hat{m}:\mathcal{X}\to [m_a, m_b]\subseteq [g_{\mathrm{lo}}, g_{\mathrm{hi}}]$ clipped deterministically to $[m_a,m_b]$ (so that $\hat{z}(X):=s(h(X)-\hat{m}(X))-t$ is guaranteed to satisfy $\hat{z}(X)\in [a_{\mathrm{prop}}, b_{\mathrm{prop}}]\subseteq [z_{\min}, z_{\max}]$, where $z_{\min}, z_{\max}$ are the exact deterministic bounds of $Z_j:=s(h(X)-g(Y^{(j)}))-t$ derived from $[h_{\min},h_{\max}]$ and $[g_{\mathrm{lo}},g_{\mathrm{hi}}]$), define the exact local secant curvature
+\begin{equation}
+  L_\eta(\hat{z}, z_{\max}) := \frac{e^{\hat{z}/\eta}}{\eta}\cdot \frac{2\big(e^u - 1 - u\big)}{u^2}, \qquad u := \frac{z_{\max}-\hat{z}}{\eta} \ge 0
+  \label{eq:lqm_secant}
+\end{equation}
+(understood by its continuous limit $e^{\hat{z}/\eta}/\eta$ as $u\to 0$, and bounded above by the uniform curvature $\eta^{-1}e^{z_{\max}/\eta}$ with equality at $u=0$, i.e., $\hat{z}=z_{\max}$). Define the paired \textsc{LQM-KL} score
+\begin{equation}
+  S_{\mathrm{LQM}}(X,Y^{(1)},Y^{(2)}) := \psi_\eta(\hat{z}) + \psi_\eta'(\hat{z})\!\left(\frac{Z_1+Z_2}{2}-\hat{z}\right) + \frac{L_\eta(\hat{z}, z_{\max})}{2}(Z_1-\hat{z})(Z_2-\hat{z}).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item \textbf{Valid dual upper bound}: $\E_P[s\,r_g(X)] \le t + \eta(B_{\mathrm{KL}} - 1) + \E_{P_0}[S_{\mathrm{LQM}}(X,Y^{(1)},Y^{(2)})]$ (equivalently, replacing $\psi_\eta$ with $\Phi_\eta=\psi_\eta-\eta$ yields constant $t + \eta B_{\mathrm{KL}}$).
+  \item \textbf{Exact deterministic score upper bound via separate affinity}: Because $Z_1,Z_2\in [z_{\min}, z_{\max}]$ and $\hat{z}\in [a_{\mathrm{prop}}, b_{\mathrm{prop}}]\subseteq [z_{\min}, z_{\max}]$ hold deterministically on the certification split, for each fixed $\hat{z}$ the map $(Z_1,Z_2)\mapsto S_{\mathrm{LQM}}$ is \emph{separately affine} (bilinear, with indefinite Hessian eigenvalues $\pm L_\eta/2$, not jointly convex) on the rectangle $[z_{\min},z_{\max}]^2$. Its maximum over $[z_{\min},z_{\max}]^2$ is therefore attained at the four corners $\{z_{\min},z_{\max}\}^2$, and maximizing analytically over $\hat{z}\in[a_{\mathrm{prop}},b_{\mathrm{prop}}]$ yields the exact deterministic upper bound $M_S := \max\{\psi_\eta(z_{\max}),\, \psi_\eta(b_{\mathrm{prop}}) + \psi_\eta'(b_{\mathrm{prop}})(z_{\min}-b_{\mathrm{prop}}) + \frac{1}{2}L_\eta(b_{\mathrm{prop}},z_{\max})(z_{\min}-b_{\mathrm{prop}})^2\}$ satisfying $S_{\mathrm{LQM}}\le M_S$ almost surely (the off-diagonal corner bound $\psi_\eta(\frac{z_{\min}+z_{\max}}{2})$ is automatically dominated by $\psi_\eta(z_{\max})$ since $\psi_\eta$ is increasing).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Fenchel--Young for $\eta f_{\mathrm{KL}}$, for any $w=dP/dP_0\ge 0$ and $z(X):=s\,r_g(X)-t \in [z_{\min},z_{\max}]$, $w\,z \le \eta f_{\mathrm{KL}}(w) + \psi_\eta(z) - \eta$, whence integrating under $P_0$ gives $\E_P[s\,r_g] \le t + \eta(B_{\mathrm{KL}}-1) + \E_{P_0}[\psi_\eta(z(X))]$. For fixed $\hat{z}\in[z_{\min},z_{\max}]$, consider the ratio $q(z) := 2[\psi_\eta(z)-\psi_\eta(\hat{z})-\psi_\eta'(\hat{z})(z-\hat{z})]/(z-\hat{z})^2 = 2\int_0^1 (1-v)\psi_\eta''(\hat{z}+v(z-\hat{z}))\,dv$. Since $\psi_\eta''(x)=\eta^{-1}e^{x/\eta}$ is strictly increasing in $x$, $q(z)$ is strictly increasing in $z$ on $[z_{\min},z_{\max}]$ and attains its supremum at $z=z_{\max}$, where $q(z_{\max})=L_\eta(\hat{z},z_{\max})$ by direct evaluation of Eq.~\eqref{eq:lqm_secant}. Hence $\psi_\eta(z) \le \psi_\eta(\hat{z}) + \psi_\eta'(\hat{z})(z-\hat{z}) + \frac{1}{2}L_\eta(\hat{z},z_{\max})(z-\hat{z})^2$ holds identically for all $z,\hat{z}\in[z_{\min},z_{\max}]$. Conditional independence $Z_1\perp Z_2\mid X$ with $\E[Z_j\mid X]=z(X)$ yields $\E[S_{\mathrm{LQM}}\mid X]\ge \psi_\eta(z(X))$, proving Part~1.
+
+For Part~2, fix $\hat{z}\in[a_{\mathrm{prop}},b_{\mathrm{prop}}]\subseteq [z_{\min},z_{\max}]$. Because $(Z_1,Z_2)\mapsto S_{\mathrm{LQM}}$ is affine in $Z_1$ for fixed $Z_2$ and affine in $Z_2$ for fixed $Z_1$, its maximum on $[z_{\min},z_{\max}]^2$ is attained at one of the four corners:
+(i)~At $(z_{\max},z_{\max})$, $S_{\mathrm{LQM}} = \psi_\eta(\hat{z}) + \psi_\eta'(\hat{z})(z_{\max}-\hat{z}) + \frac{1}{2}L_\eta(\hat{z},z_{\max})(z_{\max}-\hat{z})^2 \equiv \psi_\eta(z_{\max})$ identically by Eq.~\eqref{eq:lqm_secant}.
+(ii)~At the off-diagonal corners $(z_{\max},z_{\min})$ and $(z_{\min},z_{\max})$, letting $\bar{z}:=\frac{1}{2}(z_{\min}+z_{\max})$, we have $(z_{\max}-\hat{z})(z_{\min}-\hat{z})\le 0$ and $L_\eta(\hat{z},z_{\max})>0$, while convexity and monotonicity of $\psi_\eta$ give $\psi_\eta(\hat{z})+\psi_\eta'(\hat{z})(\bar{z}-\hat{z})\le \psi_\eta(\bar{z})\le \psi_\eta(z_{\max})$, so $S_{\mathrm{LQM}}\le \psi_\eta(\bar{z})\le \psi_\eta(z_{\max})$.
+(iii)~At $(z_{\min},z_{\min})$, define $f_{\min}(\hat{z}) := \psi_\eta(\hat{z}) + \psi_\eta'(\hat{z})(z_{\min}-\hat{z}) + \frac{1}{2}L_\eta(\hat{z},z_{\max})(\hat{z}-z_{\min})^2$. Differentiating with respect to $\hat{z}$ yields $f_{\min}'(\hat{z}) = (\hat{z}-z_{\min})[L_\eta(\hat{z},z_{\max}) - \psi_\eta''(\hat{z})] + \frac{1}{2}\partial_{\hat{z}}L_\eta(\hat{z},z_{\max})(\hat{z}-z_{\min})^2$. From $L_\eta(\hat{z},z_{\max}) = 2\int_0^1(1-v)\psi_\eta''(\hat{z}+v(z_{\max}-\hat{z}))\,dv$, strict monotonicity of $\psi_\eta''$ implies $L_\eta(\hat{z},z_{\max})\ge 2\psi_\eta''(\hat{z})\int_0^1(1-v)\,dv = \psi_\eta''(\hat{z})$, and differentiating under the integral sign gives $\partial_{\hat{z}}L_\eta(\hat{z},z_{\max}) = 2\int_0^1(1-v)^2\psi_\eta'''(\hat{z}+v(z_{\max}-\hat{z}))\,dv > 0$. Since $\hat{z}-z_{\min}\ge 0$, $f_{\min}'(\hat{z})\ge 0$ on $[z_{\min},z_{\max}]$, so $\sup_{\hat{z}\in[a_{\mathrm{prop}},b_{\mathrm{prop}}]} f_{\min}(\hat{z}) = f_{\min}(b_{\mathrm{prop}})$. Combining (i)--(iii) proves $S_{\mathrm{LQM}}\le \max\{\psi_\eta(z_{\max}),f_{\min}(b_{\mathrm{prop}})\} = M_S$ almost surely. (For discrete binary $h\in\{0,1\}$, conditioning $[z_{\min}(h),z_{\max}(h)]$ and $[m_a(h),m_b(h)]$ on $h\in\{0,1\}$ tightens $M_S$ further without altering validity.)
+\end{proof}
+
+\begin{corollary}[Low-Dimensional Projection Exemption and Empirical Audit Scope]
+\label{cor:projection}
+Define the two-dimensional projection $U(X):=(h(X),(\Kzero g)(X))\in\R^2$. When $\Ktrue=\Kzero$, the proof of Theorem~\ref{thm:lqm} depends on $P,P_0$ exclusively through the pushforward laws $P_U,P_{0,U}$, so the dual bound holds under $D_{\mathrm{KL}}(P_U\Vert P_{0,U})\le B_{\mathrm{KL}}$ (or $D_{\chi^2}(P_U\Vert P_{0,U})\le B_{2\mathrm{D}}^2$) without requiring $P\ll P_0$ on full HepMC space. When $\Ktrue\neq\Kzero$ is simultaneously certified via Corollary~\ref{cor:crn_transfer}, both bounds unify on the 3D projection $V(X):=(h(X),(\Kzero g)(X),a(X))$, where $a(X):=\E[\|\Delta\|_S^2\mid X]$. We do \emph{not} bound $D_f(P_U\Vert P_{0,U})$ by kinematic 6D divergence via the data-processing inequality because $(\Kzero g)(X)$ depends on microscopic degrees of freedom outside $Z(X)$.
+
+\textbf{Distinction between theoretical $U(X)$ and heuristic empirical $B_{2\mathrm{D}}$:} Note carefully that $U(X)=(h(X),(\Kzero g)(X))$ depends on the noiseless conditional expectation $(\Kzero g)(X)=\E[g(Y)\mid X]$. In Table~\ref{tab:exclusion}, the reference radii $B_{2\mathrm{D}}\in\{0.180,0.185,0.215\}$ are obtained via a sample-split 100-tree gradient-boosted density-ratio classifier (\texttt{HistGradientBoostingClassifier}, max depth 4, probability clipping $[0.005,0.995]$) comparing nominal \textsc{Pythia}~8 and \textsc{Herwig}~7 samples on the \emph{noisy single-draw} observable-bridge pair $(h(X), g(Y))$ (with a safety padding above the raw classifier estimates $0.057$--$0.159$; e.g., for $h_{\mathrm{2D}}$, the 1D truth marginal divergence is $0.137$ and the raw 2D noisy $(h(X),g(Y))$ estimate is $0.138$, padded to $B_{2\mathrm{D}}=0.185$, vs.\ $0.379$ on 6D truth kinematics). Because single-draw detector noise in $g(Y)$ and regularized finite-sample probability clipping can attenuate continuous divergence estimates, $B_{2\mathrm{D}}$ is \emph{not} a formal upper bound on $D_{\chi^2}(P_U\Vert P_{0,U})^{1/2}$ and is reported strictly as a \emph{heuristic empirical sensitivity reference radius}. All primary main-text claims rely on the conservative reference benchmark radius $B=0.376$ (note that by the data-processing inequality, 6D kinematic divergence---$0.379$ on the full evaluation split---is a lower bound on full HepMC divergence rather than an upper bound on $D_{\chi^2}(P_U\Vert P_{0,U})^{1/2}$, so $B=0.376$ acts as a prespecified QCD reference anchor complemented by our simultaneous $\forall B\ge 0$ frontier in Table~\ref{tab:b_frontier}), and all finite-sample coverage guarantees in Theorem~\ref{thm:betting} hold \emph{conditional on the specified uncertainty set}.
+\end{corollary}
+
+\begin{theorem}[Local Gradient-Weighted Wasserstein-2 Transport ($\text{Local-}W_2$)]
+\label{thm:local_w2}
+Let $\mathcal{Y}\subset\R^d$ be equipped with standardized Mahalanobis norm $\|y\|_S := \|S^{-1/2} y\|_2$, and assume $g$ admits a $C^2$ extension on an open convex neighborhood $\mathcal{U}\supset \operatorname{conv}(\operatorname{supp}(P\Kzero)\cup\operatorname{supp}(P\Ktrue))$ satisfying $\sup_{y\in\mathcal{U}}\|\nabla_S^2 g(y)\|_{\mathrm{op}}\le \beta_g$. Suppose $\E_{X\sim P}[W_{2,S}^2(\Ktrue(\cdot\mid X),\Kzero(\cdot\mid X))]\le \epsilon_{2,P}^2$. Then for any $s\in\{-1,+1\}$ and $\alpha_Q>0$,
+\begin{equation}
+  s\,\E_{P\Kzero}[g] \le \E_Q\!\left[s\,g(Y) + \frac{\alpha_Q}{2}\|\nabla_S g(Y)\|_2^2\right] + \left(\frac{1}{2\alpha_Q} + \frac{\beta_g}{2}\right)\epsilon_{2,P}^2.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For each $X\in\mathcal{X}$, let $(Y_0, Y')$ be an optimal $W_{2,S}$ coupling of $\Kzero(\cdot\mid X)$ and $\Ktrue(\cdot\mid X)$ with $\Delta := Y_0 - Y'$. Because the line segment $\{Y'+v\Delta : v\in[0,1]\}$ lies in $\mathcal{U}$, second-order Taylor expansion around $Y'$ gives $s(g(Y_0)-g(Y')) \le s\,\nabla_S g(Y')^\top (S^{-1/2}\Delta) + \frac{\beta_g}{2}\|\Delta\|_S^2$. Applying Young's inequality $s\,\nabla_S g(Y')^\top(S^{-1/2}\Delta) \le \frac{\alpha_Q}{2}\|\nabla_S g(Y')\|_2^2 + \frac{1}{2\alpha_Q}\|\Delta\|_S^2$ pointwise and taking expectation over $X\sim P$ yields the stated inequality. Optimizing over $\alpha_Q>0$ yields the local-gradient bound $\epsilon_{2,P}\sqrt{\E_Q[\|\nabla_S g\|_2^2]} + \frac{\beta_g}{2}\epsilon_{2,P}^2$.
+\end{proof}
+
+\begin{remark}[Event Selection, Absorbing State, Real-Data Acceptance, and Live \textsc{Delphes} Verification]
+\label{rem:acceptance}
+Under a detector acceptance cut $\mathcal{A}\subset\mathcal{Y}$, filtering simulated pairs on $Y^{(1)}\in\mathcal{A}$ or discarding discordant pairs $(Y^{(1)}\in\mathcal{A},Y^{(2)}\notin\mathcal{A})$ induces selection bias: even retaining only concordant pairs $(Y^{(1)},Y^{(2)}\in\mathcal{A})$ alters both the conditional response kernel and the effective marginal distribution of $X$. Augmenting the observation space with an explicit absorbing failure state $\tilde{\mathcal{Y}} := \mathcal{A}\cup\{\varnothing\}$ and setting $g(\varnothing)\equiv 0$, $\nabla_S g(\varnothing)\equiv 0$ preserves $Y^{(1)}\perp Y^{(2)}\mid X$ under the unaltered full kernel $\Kzero$. In real collider data where untriggered events are not recorded, observed events follow $Q_{\mathrm{obs}} = Q(\cdot\mid Y\in\mathcal{A})$, so $\E_Q[g(Y)] = Q(\mathcal{A})\,\E_{Q_{\mathrm{obs}}}[g(Y)]$; deploying the absorbing-state formulation on full inclusive cross sections therefore requires a known or calibrated fiducial trigger efficiency $Q(\mathcal{A})$ (or conditioning the target functional on fiducial acceptance). Under JES shifts ($\epsilon_{2,P}>0$), boundary jumps across $\partial\mathcal{A}$ are handled either by multiplying $g$ by a quintic $C^2$ tapering window whose value, first derivative, and second derivative simultaneously vanish on $\partial\mathcal{A}$ (ensuring global $C^2$ continuity under zero extension to $\varnothing$ and keeping $\beta_g<\infty$ globally) or by adding the explicit boundary-flip term $\operatorname{osc}(g)\,\mathbb{P}_P(\mathbf{1}_{Y'\in\mathcal{A}}\neq\mathbf{1}_{Y_0\in\mathcal{A}})$, whose probability is likewise transferred from $P_0$ to $P$ via Cauchy--Schwarz using the CRN pairs.
+
+\textbf{Live downstream acceptance-cut verification:} Imposing a tight reconstructed fiducial cut $\mathcal{A}=\{p_{T,\mathrm{rec}}>250\text{ GeV},\; |\eta_{\mathrm{rec}}|<2.0\}$ on our $47{,}999$-pair \textsc{Pythia}~8+\textsc{Delphes} pool yields a single-seed pass rate of $28.2\%$ and a seed-discordance rate $\mathbb{P}(\mathbf{1}_{Y^{(1)}\in\mathcal{A}}\neq\mathbf{1}_{Y^{(2)}\in\mathcal{A}})=7.49\%$ ($26.5\%$ of passing events). Naive concordant-pair filtering ($Y^{(1)},Y^{(2)}\in\mathcal{A}$) shifts the particle-level mean jet mass by $+1.58\text{ GeV}$ ($58.58$ vs.\ $57.01\text{ GeV}$ for single-seed pass). By contrast, our quintic $C^2$-tapered absorbing-state bridge ($g(\varnothing)\equiv 0$, $N=32\text{k}$ calls, 20 trials on R3 \textsc{Herwig}~7 fiducial jet mass $h(X)=m_{\mathrm{gen}}\mathbf{1}_{p_{T,\mathrm{gen}}>250\text{ GeV},|\eta_{\mathrm{gen}}|<2.0}$ at $B=0.376$) maintains $20/20$ observed coverage while reallocating $32\text{k}\times 1\to 16\text{k}\times 2$ narrows certified 95\% intervals by $-17.0\%$ ($13.35\to 11.09\text{ GeV}$, $20/20$ paired wins).
+\end{remark}
+
+\begin{corollary}[Non-Asymptotic CRN Transfer from $P_0$ to Unknown $P$]
+\label{cor:crn_transfer}
+Let $D(X,\omega):=\|Y_{\mathrm{shifted}}(X,\omega)-Y_0(X,\omega)\|_S^2$ denote the squared standardized displacement under a common-random-number (CRN) detector variation (e.g., $+2.5\%$ JES), and suppose the certified detector-perturbation class satisfies the prespecified bounded-displacement envelope $D(X,\omega)\in[0, D_{\max}]$ almost surely (motivated physically by bounded fractional energy-scale shifts on finite-kinematics jets, where empirical $+2.5\%$ JES satisfies $\E_{P_0}[D]=0.0083$ and $\max D = 0.2414$ across $12{,}000$ CRN pairs). With $a(X):=\E_\omega[D\mid X]\ge W_{2,S}^2(\Ktrue(\cdot\mid X),\Kzero(\cdot\mid X))$ and $D_{\chi^2}(P_V\Vert P_{0,V})\le B^2$, Cauchy--Schwarz and the law of total variance ($\Var_{P_0}(a)\le\Var_{P_0}(D)$) imply
+\begin{equation}
+  \epsilon_{2,P}^2 := \E_P[W_{2,S}^2] \le \E_P[a] \le \E_{P_0}[D] + B\sqrt{\Var_{P_0}(D)}.
+\end{equation}
+Given $n_{\mathrm{crn}}$ i.i.d.\ CRN draws $D_1,\dots,D_{n_{\mathrm{crn}}}\in[0,D_{\max}]$ at budget $\delta_{\mathrm{crn}}$ ($\delta_{\mathrm{crn}}/2$ each for mean and centered second moment $(D-c_0)^2$), non-asymptotic upper confidence bounds $\widehat{\mu}_D^{\mathrm{UCB}}$ and $\widehat{\sigma}_D^{\mathrm{UCB}}$ yield $\epsilon_{2,P}^{\mathrm{cert}} := \sqrt{\widehat{\mu}_D^{\mathrm{UCB}} + B\,\widehat{\sigma}_D^{\mathrm{UCB}}}$. On $n_{\mathrm{crn}}=12{,}000$ \textsc{Delphes} $+2.5\%$ JES pairs ($B=0.376$, $\delta_{\mathrm{crn}}=0.005$, raw $\epsilon_{2,P_0}=0.0911$), scanning $D_{\max}$ over an eightfold range $D_{\max}\in\{0.50,0.75,1.00,1.50,2.00,4.00\}$ yields predictable-betting bounds~\cite{WaudbySmithRamdas2024} $\epsilon_{2,P}^{\mathrm{bet}} = 0.1201, 0.1292, 0.1383, 0.1553, 0.1710, 0.2233$ (vs.\ closed-form Maurer--Pontil Empirical Bernstein~\cite{MaurerPontil2009} $0.1298, 0.1423, 0.1543, 0.1763, 0.1960, 0.2608$). Thus the bound depends gently on $D_{\max}$ and holds strictly conditional on the prespecified envelope $D\le D_{\max}$ and the calibrated JES variation family (unmodeled hardware pathologies outside the CRN family remain an external physics modeling assumption).
+\end{corollary}
+
+\begin{theorem}[Fixed-Sample Coupled Betting Confidence Bounds]
+\label{thm:betting}
+Fix deterministic held-out sample sizes $m$ (paired MC draws $(X_i,Y_i^{(1)},Y_i^{(2)})\sim P_0\Kzero^{\otimes 2}$) and $n_Q$ (observed collider events $Y_j^{\mathrm{obs}}\sim Q=P\Ktrue$), strictly independent of all training splits used to select $(g,\eta,t,\hat{m},\alpha_Q)$ and independent of the CRN calibration sample. For a fixed sign $s\in\{-1,+1\}$, let $S_i \le M_S$ ($i=1,\dots,m$) and $G_j \le M_G$ ($j=1,\dots,n_Q$) denote bounded i.i.d.\ certification scores with deterministic upper bounds $M_S,M_G$ such that, conditional on the specified uncertainty set $(\mathcal{P}_B,\epsilon_{2,P})$ (and on the $1-\delta_{\mathrm{crn}}$ CRN event of Corollary~\ref{cor:crn_transfer}), Theorems~\ref{thm:lqm} and \ref{thm:local_w2} guarantee
+\begin{equation}
+  s\,\theta(P) \le C_{\mathrm{const}} + \E[S_1] + \E[G_1],
+  \label{eq:sum_bound_assumption}
+\end{equation}
+where $C_{\mathrm{const}}$ is a deterministic training-frozen constant (e.g., $C_{\mathrm{const}} = t + \eta(B_{\mathrm{KL}}-1) + (\frac{1}{2\alpha_Q}+\frac{\beta_g}{2})\epsilon_{2,P}^2$ for \textsc{LQM-KL}+$\text{Local-}W_2$, or $B^2/(4a) + \text{det}_c$ for $\chi^2$). Fix any training-chosen centering constants $c_S < M_S$, $c_Q < M_G$ and any coupled positive rate $b > 0$ with $D := m b > 0$ satisfying $b(M_S - c_S) < 1$ and $\frac{D}{n_Q}(M_G - c_Q) < 1$. Define the strictly positive coupled product
+\begin{equation}
+  Z := \prod_{i=1}^{m}\!\Big(1 + b(c_S - S_i)\Big)\;\prod_{j=1}^{n_Q}\!\Big(1 + \frac{D}{n_Q}(c_Q - G_j)\Big) > 0.
+  \label{eq:coupled_Z}
+\end{equation}
+Then for any $\delta\in(0,1)$, with probability at least $1-\delta$ over the joint held-out sample (conditional on $(\mathcal{P}_B,\epsilon_{2,P})$),
+\begin{equation}
+  s\,\theta(P) \le C_{\mathrm{const}} + c_S + c_Q + \frac{\log(1/\delta) - \sum_{i=1}^{m}\log\!\big(1 + b(c_S - S_i)\big) - \sum_{j=1}^{n_Q}\log\!\big(1 + \frac{D}{n_Q}(c_Q - G_j)\big)}{D}.
+  \label{eq:coupled_ucb}
+\end{equation}
+Combining $s=+1$ and $s=-1$ at $\delta = (\alpha - \delta_{\mathrm{crn,tot}})/2$ yields a fixed-sample two-sided confidence interval with coverage probability at least $1-\alpha$ (with Bonferroni allocation $\alpha/K$ for $K$-bin simultaneous bands; note $M_G<\infty$ under $\text{Local-}W_2$ holds automatically for our $C^2$ flat-tail spline since $\sup_y\|\nabla_S g(y)\|_2^2<\infty$, whereas general bridge classes require explicit gradient boundedness; for CRN significance accounting, Run-2 Table~\ref{tab:paired_decomp} bounds both $\epsilon_{1,P}$ and $\epsilon_{2,P}$ at $0.005$ each so $\alpha-\delta_{\mathrm{crn,tot}}=0.04$, whereas Phase-II Table~\ref{tab:hllhc_puppi} certifies fixed $\text{Local-}W_2$ $\epsilon_{2,P}$ only so $\alpha-\delta_{\mathrm{crn,tot}}=0.045$).
+\end{theorem}
+\begin{proof}
+Because $S_i\le M_S$ and $G_j\le M_G$ deterministically with $b(M_S-c_S)<1$ and $(D/n_Q)(M_G-c_Q)<1$, every factor in Eq.~\eqref{eq:coupled_Z} is strictly positive almost surely. By mutual independence of $\{S_i\}_{i=1}^m$ and $\{G_j\}_{j=1}^{n_Q}$ (all parameters $b,c_S,c_Q,D$ being frozen from the disjoint training split) and the elementary inequality $1 + u \le e^u$ valid for all $u\in\R$,
+\begin{align*}
+  \E[Z] &= \Big(1 + b\big(c_S - \E[S_1]\big)\Big)^m \Big(1 + \frac{D}{n_Q}\big(c_Q - \E[G_1]\big)\Big)^{n_Q} \\
+        &\le \exp\!\Big(m b\big(c_S - \E[S_1]\big) + n_Q\cdot\frac{D}{n_Q}\big(c_Q - \E[G_1]\big)\Big) = \exp\!\Big(D\big(c_S + c_Q - (\E[S_1] + \E[G_1])\big)\Big).
+\end{align*}
+Crucially, coupling the two stream rates via $m b = n_Q (D/n_Q) = D$ collapses the exponent solely onto the \emph{sum} $\E[S_1]+\E[G_1]$, without ever requiring $\E[S_1]\le c_S$ or $\E[G_1]\le c_Q$ individually. Equivalently,
+\[
+  \E\!\Big[Z\cdot\exp\!\Big(D\big(\E[S_1] + \E[G_1] - c_S - c_Q\big)\Big)\Big] \le 1.
+\]
+By Markov's inequality on this nonnegative random variable, with probability at least $1-\delta$,
+\[
+  Z\cdot\exp\!\Big(D\big(\E[S_1] + \E[G_1] - c_S - c_Q\big)\Big) \le \frac{1}{\delta}.
+\]
+Taking logarithms, dividing by $D>0$, and substituting Eq.~\eqref{eq:sum_bound_assumption} immediately yields Eq.~\eqref{eq:coupled_ucb}. This proof holds strictly for fixed $(m,n_Q)$ and does not assert optional-stopping validity.
+\end{proof}
+
+\begin{theorem}[Ill-Posedness vs.\ Nonidentifiability and Conditional Width Decomposition]
+\label{thm:rates}
+\textbf{(a) Nonidentifiability vs.\ ill-posedness.} Let $\Kzero : L_2(P_0\Kzero)\to L_2(P_0)$, $(\Kzero g)(X)=\E_{\Kzero}[g(Y)\mid X]$, denote the conditional-expectation Markov operator mapping detector bridge functions to particle-level functions, and let $\Kzero^* : L_2(P_0)\to L_2(P_0\Kzero)$, $(\Kzero^* u)(Y)=\E_{P_0}[u(X)\mid Y]$, denote its Hilbert-space adjoint pushing particle-level density perturbations forward to the detector space. Consider the modulus of continuity $\omega(\delta) := \sup\{|\theta(P_1)-\theta(P_2)| : P_1,P_2\in\mathcal{P}_B,\; H(P_1\Kzero, P_2\Kzero)\le \delta\}$. By Le Cam's two-point lemma~\cite{Donoho1994,CaiLow2004}, any honest $1-\alpha$ confidence interval satisfies $\sup_{P\in\mathcal{P}_B}\E_P|\mathrm{CI}| \ge c_\alpha\,\omega(c/\sqrt{n_Q})$. Let $\overline{\operatorname{Ran}(\Kzero)}$ denote the $L_2(P_0)$-norm closure of $\operatorname{Ran}(\Kzero)$ (precisely the subspace approximable by bridge expectations $(\Kzero g)(X)$ as $\SD_{P_0}(h-\Kzero g)\to 0$). Notably, $h\notin\operatorname{Ran}(\Kzero)$ does \emph{not} imply $\omega(0^+)>0$: if $h\in\overline{\operatorname{Ran}(\Kzero)}\setminus\operatorname{Ran}(\Kzero)$, the inverse problem is ill-posed (slow nonparametric rate) yet still identifiable ($\omega(0^+)=0$). Conversely, if $h\notin\overline{\operatorname{Ran}(\Kzero)}$, orthogonal decomposition $\overline{\operatorname{Ran}(\Kzero)}^\perp = \ker(\Kzero^*)$ guarantees a nonzero centered direction $u\in\ker(\Kzero^*)$ ($\Kzero^* u = 0$) with $\langle h,u\rangle_{L_2(P_0)}\neq 0$; whenever $1\pm\varepsilon u$ defines an admissible pair $P_1,P_2\in\mathcal{P}_B$ (or more generally whenever there exist $P_1,P_2\in\mathcal{P}_B$ satisfying $P_1\Kzero = P_2\Kzero$ with $\theta(P_1)\neq \theta(P_2)$), one obtains a strictly positive nonidentifiability floor $\omega(0^+)\ge \omega(0) > 0$.
+
+\textbf{(b) Conditional four-component width bound.} For a fixed bounded bridge $g$ with deterministic bound $M_S$, Theorem~\ref{thm:betting} yields $W_{\mathrm{cert}} \lesssim W_{\mathrm{res}}(g) + W_{\mathrm{det}}(g) + W_{\mathrm{MC}}(g,m) + W_{\mathrm{data}}(g,n_Q)$, where the centered Cauchy--Schwarz residual scale is $W_{\mathrm{res}}^{\mathrm{cent}}(g) := 2B\,\SD_{P_0}(r_g)$ (bounded above by the uncentered root-second-moment scale $W_{\mathrm{res}}(g) := 2B\sqrt{\E_{P_0}[r_g^2]}$ used in Eq.~(4) of the main text; since bridges fit near-zero mean residual $|\E_{P_0}[r_g]|\ll \SD_{P_0}(r_g)$, the two agree to $<1\%$ in our benchmarks), $W_{\mathrm{det}}(g)\asymp 2\epsilon_{2,P}\sqrt{\E_Q\|\nabla_S g\|^2}+\beta_g\epsilon_{2,P}^2$, and $W_{\mathrm{data}}\asymp n_Q^{-1/2}\SD_Q(g)$. When $\SD_{P_0}(r_g)$ is bounded away from zero, unbiased estimation of $\E[r_g^2]$ with variance $O(m^{-1})$ yields $W_{\mathrm{MC}}=O(m^{-1/2})$ by the delta method; in the vanishing-residual regime $\SD_{P_0}(r_g)\to 0$, taking the square root of an $O_p(m^{-1/2})$ second-moment error produces an $O_p(m^{-1/4})$ tail unless additional regularity conditions jointly control approximation bias, score variance, and $M_S$. Accordingly, we do not claim minimax optimality for our spline bridge class.
+
+\textbf{(c) Simultaneous $B$-sensitivity frontier (zero extra union bound for fixed anchor; $\log J$ for $J$-anchor intersection).} In Theorem~\ref{thm:betting}, for any fixed training-frozen $(g,\mu_{\mathrm{tr}},a,b,c_S,c_Q)$ (in $\chi^2$) or $(g,\hat{m},t,\eta,b,c_S,c_Q)$ (in \textsc{LQM-KL}), the coupled betting upper confidence bound $\widehat{U}_{\mathrm{bet}}^{(s)}$ on $\E_{P_0}[S_1]+\E_Q[G_1]$ is independent of $B$ (and $B_{\mathrm{KL}}$). Consequently, on the single $1-\alpha$ event $\{\E_{P_0}[S_1^{(s)}]+\E_Q[G_1^{(s)}]\le \widehat{U}_{\mathrm{bet}}^{(s)},\, s\in\{\pm 1\}\}$, the interval $[L(B), U(B)]$ with $U(B) = B^2/(4a^{(+)}) + \widehat{U}_{\mathrm{bet}}^{(+)}$ (or $t^{(+)} + \eta^{(+)}(B_{\mathrm{KL}}-1) + \widehat{U}_{\mathrm{bet}}^{(+)}$) holds \emph{simultaneously for every $B\ge 0$ without any additional union-bound adjustment}~\cite{ICMLTheoryCompanion}. Intersecting $J=3$ training-frozen anchors $B_{\mathrm{anc}}\in\{0.24,0.42,0.80\}$ at one-sided level $\delta=\alpha/(2J)$ preserves exact simultaneous coverage $\ge 1-\alpha$ over the entire continuum $B\in[0,\infty)$ while keeping the frontier within a few percent of pointwise-tuned widths across $B\in[0.20,1.00]$ (Table~\ref{tab:b_frontier}).
+\end{theorem}
+
+\begin{proposition}[\textsc{PairedMM-KL} Iterative Frozen-Weight Surrogate and Stabilized Curvature]
+\label{prop:pairedmm}
+Let $g_c(Y) = \sum_{k=1}^{p} c_k \phi_k(Y)$ be a smooth 6D spline basis on detector features $Y$. In the population limit without conditional detector-variance penalty ($\nu_w=0$), minimizing the regularized KL dual objective $L_0(c) := \log\E_{P_0}[\exp((\Kzero g_c)(X))] - \E_Q[g_c(Y)] + \frac{\lambda_s}{2} c^\top P_{\mathrm{sm}} c$ induces strictly positive particle-level weights $w_c(X) \propto \exp((\Kzero g_c)(X))$ normalized to $\E_{P_0}[w_c]=1$, whose log-partition Hessian at $w=w_c$ is the centered weighted covariance $\operatorname{Cov}_{wP_0}(\mu_\phi) = \E_{wP_0}[(\mu_\phi - \mu_w)(\mu_\phi - \mu_w)^\top]$ with $\mu_\phi(X) := (\Kzero\phi)(X)$ and $\mu_w := \E_{wP_0}[\mu_\phi(X)]$. Given frozen weights $w(X)$ independent of an auxiliary pair $(Y^{(1)},Y^{(2)})$ and centered vectors $A_j := \phi(Y^{(j)}) - \mu_w$, the symmetrized cross-covariance
+\begin{equation}
+  \widehat{H}_{\mathrm{cross}}(w) := \frac{1}{2m}\sum_{i=1}^{m} w_i \big(A_{1,i} A_{2,i}^\top + A_{2,i} A_{1,i}^\top\big)
+\end{equation}
+unbiasedly estimates $\operatorname{Cov}_{wP_0}(\mu_\phi)$ while eliminating the additive single-draw detector covariance $\E_{wP_0}[\operatorname{Cov}(\phi(Y)\mid X)]$.
+
+In our finite-sample implementation (\texttt{inpac\_certifier\_core.py}), to avoid exponential Jensen bias from plugging noisy $Y$ directly into $\exp(\cdot)$ and to damp noisy basis directions adaptively under the current reweighted measure, iteration $t$ updates frozen self-normalized weights $\hat{w}^{(t)}$ ($\sum_{i=1}^m \hat{w}_i^{(t)}=1$) via particle-level spline projection $\hat{z}^{(t)}(X)=\operatorname{clip}(\Psi(X)\hat{\beta}^{(t)},-5,5)$, $\hat{w}_i^{(t)}\propto e^{\hat{z}^{(t)}(X_i)}$, and takes a damped quasi-Newton step on the frozen-weight variance-penalized local surrogate whose gradient and stabilized curvature both weight the paired difference gram matrix $\widehat{G}_{\mathrm{var}}(\hat{w}^{(t)}) := \frac{1}{2}\sum_{i=1}^m \hat{w}_i^{(t)}(\phi_i^{(1)}-\phi_i^{(2)})(\phi_i^{(1)}-\phi_i^{(2)})^\top$ consistently:
+\begin{align}
+  \widehat{g}^{(t)} &:= \hat{\mu}_{\hat{w}^{(t)}} - \hat{\mu}_Q + \big(\lambda_s P_{\mathrm{sm}} + 10^{-6}I + \nu_w \widehat{G}_{\mathrm{var}}(\hat{w}^{(t)})\big)c^{(t)}, \label{eq:pairedmm_grad} \\
+  c^{(t+1)} &= c^{(t)} - \gamma_t \Big(\widehat{H}_{\mathrm{PSD}}(\hat{w}^{(t)}) + \nu_w \widehat{G}_{\mathrm{var}}(\hat{w}^{(t)}) + \lambda_s P_{\mathrm{sm}} + 10^{-5} P_{\mathrm{id}}\Big)^{-1}\widehat{g}^{(t)}, \label{eq:pairedmm_step}
+\end{align}
+where $\hat{\mu}_{\hat{w}^{(t)}} = \sum_i \hat{w}_i^{(t)}\bar{\phi}_i$, $\widehat{H}_{\mathrm{PSD}}(\hat{w}^{(t)}) = U\max(\Lambda,0)U^\top$ is the PSD eigenvalue projection of $m\,\widehat{H}_{\mathrm{cross}}(\hat{w}^{(t)})$, the $10^{-6}I$ term in Eq.~\eqref{eq:pairedmm_grad} is the tiny $\ell_2$ ridge penalty of the surrogate objective, and the larger $10^{-5}P_{\mathrm{id}}\succ 0$ ($P_{\mathrm{id}}=I$) term in Eq.~\eqref{eq:pairedmm_step} is the Levenberg--Marquardt Newton-step damping ensuring strict positive definiteness $\widehat{H}_{\mathrm{reg}}(\hat{w}^{(t)})\succ 0$. Consequently, $-\widehat{H}_{\mathrm{reg}}(\hat{w}^{(t)})^{-1}\widehat{g}^{(t)}$ is guaranteed to be a strict descent direction ($-(\widehat{g}^{(t)})^\top \widehat{H}_{\mathrm{reg}}(\hat{w}^{(t)})^{-1}\widehat{g}^{(t)} < 0$ whenever $\widehat{g}^{(t)}\neq 0$) for the step-$t$ frozen-weight local regularized surrogate; hyperparameters $(\nu_w,\lambda_s)$ are selected by 75\%/25\% held-out validation on the variance-penalized empirical dual objective $\log\!\big(\frac{1}{m_{\mathrm{val}}}\sum_{i=1}^{m_{\mathrm{val}}} e^{\hat{z}_{\mathrm{val},i}}\big) - \frac{1}{n_{Q,\mathrm{val}}}\sum_{j=1}^{n_{Q,\mathrm{val}}} g_c(Y_{\mathrm{obs},j}) + 2\,\widehat{\mathrm{Var}}_{\mathrm{val}}$ (where $\widehat{\mathrm{Var}}_{\mathrm{val}} := \widehat{\Var}(g_c(Y_{\mathrm{obs}}))/n_{Q,\mathrm{val}} + \widehat{\Var}(e^{\hat{z}_{\mathrm{val}}})/[(\overline{e^{\hat{z}_{\mathrm{val}}}})^2 m_{\mathrm{val}}]$) with a zero-baseline safeguard, without claiming unbiased Hessian estimation or global fixed-point convergence.
+\end{proposition}
+
+% =============================================================================
+\section{Calibrated Reference Model, Witness B Protocol, and Baseline Specifications}
+\label{sec:ref_model}
+% =============================================================================
+
+\subsection{Explicit Two-Point \texorpdfstring{$\TV\equiv 0$}{TV=0} Lower Bound in the Calibrated Reference Model}
+
+To complement our empirical \textsc{Delphes} counterexample (where finite-sample classifier $\mathrm{AUC}=0.502/0.513$ cannot mathematically establish $\TV=0$), we analyze a continuous latent-composition reference model calibrated to the empirical second moments of our $47{,}999$-pair \textsc{Pythia}~8+\textsc{Delphes} dataset:
+\begin{equation}
+  X = (m, \zeta), \quad m \sim \mathcal{N}(\mu_0, \sigma_m^2), \quad \zeta \mid m \sim \mathcal{N}(0, \sigma_\zeta^2), \qquad Y \mid (m,\zeta) \sim \mathcal{N}(m + \zeta,\; \sigma_{\mathrm{det}}^2),
+\end{equation}
+with $\sigma_m = 21.580\text{ GeV}$, $\sigma_\zeta = 5.494\text{ GeV}$ (matched to the held-out within-6D HepMC residual standard deviation), and $\sigma_{\mathrm{det}} = 5.914\text{ GeV}$ (matched to single-event \textsc{Delphes} jitter), giving marginal observed standard deviation $\sigma_Y = \sqrt{\sigma_m^2 + \sigma_\zeta^2 + \sigma_{\mathrm{det}}^2} = 23.040\text{ GeV}$.
+
+Define the \emph{centered} nullspace direction
+\begin{equation}
+  u(m,\zeta) := (m - \mu_0) - \frac{\sigma_m^2}{\sigma_m^2 + \sigma_\zeta^2}\big(m + \zeta - \mu_0\big),
+\end{equation}
+which satisfies $\E[u]=0$ and $\operatorname{Cov}(u, m+\zeta)=0$, and hence by joint Gaussianity $\E[u(X)\mid Y] \equiv 0$ identically for all $Y\in\R$. Its standard deviation is $\Delta_{\mathrm{null}} := \SD_{P_0}(u) = \sigma_m\sigma_\zeta/\sqrt{\sigma_m^2+\sigma_\zeta^2} = 5.3240\text{ GeV}$. Shifting $(m,\zeta)\mapsto (m\pm\delta, \zeta\mp\delta)$ leaves the law of $m+\zeta$ strictly invariant, yielding mathematically identical detector distributions $Q_+ \equiv Q_- \equiv Q_0$ ($\TV(Q_+^{\otimes n_Q}, Q_-^{\otimes n_Q}) \equiv 0$ for every $n_Q\ge 1$) while separating particle-level means by $\theta_+-\theta_-=2\delta>0$. Exact Gaussian divergences give $D_{\chi^2}(P_\pm\Vert P_0) = \exp(\delta^2/\Delta_{\mathrm{null}}^2)-1\le B^2$ and, under our second-order-matched KL neighborhood convention $D_{\mathrm{KL}}(P\Vert P_0)\le B_{\mathrm{KL}}:=\frac{1}{2}B^2$, $D_{\mathrm{KL}}(P_\pm\Vert P_0)=\frac{1}{2}\delta^2/\Delta_{\mathrm{null}}^2\le \frac{1}{2}B^2$, yielding $\delta_{\chi^2} = \Delta_{\mathrm{null}}\sqrt{\log(1+B^2)}$ and $\delta_{\mathrm{KL}} = B\,\Delta_{\mathrm{null}}$. For any connected (possibly randomized) confidence interval $\mathrm{CI}(Y_{1:n_Q})=[L,U]$ satisfying $\inf_{P\in\{P_-,P_+\}}\mathbb{P}_P(\theta(P)\in [L,U])\ge 1-\alpha$, connectedness implies $U-L\ge \theta_+-\theta_- = 2\delta$ on the joint coverage event $\{\theta_-\in[L,U]\}\cap\{\theta_+\in[L,U]\}$; since $P_-$ and $P_+$ induce the identical data law $Q_0^{\otimes n_Q}$, Boole's union bound gives $\mathbb{P}_{Q_0^{\otimes n_Q}}(\theta_-\in\mathrm{CI}\text{ and }\theta_+\in\mathrm{CI}) \ge 1 - \alpha - \alpha = 1-2\alpha$, whence $\sup_{P\in\mathcal{P}_B}\E_P[U-L] \ge \E_{Q_0^{\otimes n_Q}}[U-L] \ge (1-2\alpha)(2\delta)$~\cite{Donoho1994,CaiLow2004}. At $\alpha=0.05$ ($1-2\alpha=0.90$):
+\begin{itemize}
+  \item At $B=0.376$ (R1--R3, $B_{\mathrm{KL}}=0.0707$): $2\delta_{\chi^2}=3.8722\text{ GeV} \implies \mathrm{LB}_{\chi^2} = 3.485\text{ GeV} \approx \mathbf{3.48\text{ GeV}}$; in KL, $2\delta_{\mathrm{KL}}=4.0037\text{ GeV} \implies \mathrm{LB}_{\mathrm{KL}} = 3.603\text{ GeV} \approx \mathbf{3.60\text{ GeV}}$.
+  \item At $B=0.465$ (R4, $B_{\mathrm{KL}}=0.1081$): $2\delta_{\chi^2}=4.7112\text{ GeV} \implies \mathrm{LB}_{\chi^2} = 4.240\text{ GeV} \approx \mathbf{4.24\text{ GeV}}$; in KL, $2\delta_{\mathrm{KL}}=4.9514\text{ GeV} \implies \mathrm{LB}_{\mathrm{KL}} = 4.456\text{ GeV} \approx \mathbf{4.46\text{ GeV}}$.
+\end{itemize}
+\textbf{Scope boundary:} This explicit two-point lower bound applies strictly to the calibrated continuous reference model above and is neither a proof that the minimax width equals this number nor a universal lower bound for the full black-box CMS detector.
+
+\subsection{Out-of-Sample Construction Protocol for Witness A and Witness B}
+\label{sec:witness_protocol}
+
+To avoid any in-sample overfitting on evaluation events, the adversarial microscopic pair $(P_+,P_-)$ in Fig.~1(b,c) is constructed via a strictly out-of-sample frozen reweighting protocol (Split~A: $24{,}000$ training pairs; Split~B: $23{,}999$ held-out evaluation pairs):
+\begin{enumerate}
+  \item \textbf{Frozen residual function on Split~A}: On Split~A alone, we fit the 688-feature 6D RBF kernel bridge $g_{\mathrm{RBF}}(Y)$ (three \texttt{RBFSampler} scales $\gamma\in\{0.05,0.25,1.0\}$, 220 components each, plus linear/quadratic terms, trained by PSD-projected paired ridge regression) together with a paired linear 6D debiasing vector $\beta_{\mathrm{lin}}\in\R^7$ solving
+  \[
+    \E\!\big[(h(X)-g_{\mathrm{RBF}}(Y^{(1)})-[1,Y^{(1)}]\beta_{\mathrm{lin}})[1,Y^{(2)}]\big] = 0
+  \]
+  on Split~A.
+  \item \textbf{Out-of-sample self-normalized particle-level reweighting and $\chi^2$ UCB certification on Split~B}: Using the frozen $(g_{\mathrm{RBF}},\beta_{\mathrm{lin}},\mu_r,\sigma_r)$ from Split~A, define on Split~B ($j\in\{1,2\}$) the bounded standardized residual
+  \[
+    z_j := \operatorname{clip}\!\Big(\big(h(X)-g_{\mathrm{RBF}}(Y^{(j)})-[1,Y^{(j)}]\beta_{\mathrm{lin}}-\mu_r\big)/\sigma_r,\; -3.5,\; 3.5\Big)
+  \]
+  and strictly positive self-normalized weights $p_{\pm,i} := \exp(\pm c\,z_{1,i})/\sum_{\ell=1}^{n_B}\exp(\pm c\,z_{1,\ell})$ ($\sum_{i=1}^{n_B} p_{\pm,i} \equiv 1$ identically, so $\E_{P_\pm}[h] = \sum_{i=1}^{n_B} p_{\pm,i} h(X_i)$ contains zero unnormalized-mean drift). By $Y^{(1)}\perp Y^{(2)}\mid X_{\mathrm{HepMC}}$, averaging over the latent seed of $Y^{(1)}$ defines valid strictly positive HepMC density ratios $\bar{w}_\pm(X_{\mathrm{HepMC}}) := \E[w_\pm(X,Y^{(1)})\mid X_{\mathrm{HepMC}}] > 0$ (where $w_{\pm,i}^{(j)} = n_B \exp(\pm c\,z_{j,i})/\sum_\ell \exp(\pm c\,z_{j,\ell})$), whose full-HepMC $\chi^2$ divergence is estimated unbiasedly by Theorem~\ref{thm:paired_identity} via $\widehat{D}_{\chi^2}(P_\pm\Vert P_0) = \frac{1}{n_B}\sum_i (w_{\pm,i}^{(1)}-1)(w_{\pm,i}^{(2)}-1)$, and whose exact detector-level draws $Q_\pm = P_\pm\Kzero$ are obtained by resampling the independent second seed $Y^{(2)}$ with probabilities $p_{\pm,i}$. We verify two calibration tiers: (a)~point-calibrated $\hat{B}_{\chi^2}=0.465$ on Split~B ($99\%$ bootstrap UCB $0.485$), giving exact self-normalized $\E_{P_+}[m]=48.86\text{ GeV}$ vs.\ $\E_{P_-}[m]=44.25\text{ GeV}$ ($\Delta_{\mathrm{true}}=4.61\text{ GeV}$; $3.86\text{ GeV}$ at $\hat{B}_{\chi^2}=0.376$); and (b)~strictly \emph{Split-A-frozen} calibration ($c=0.5394$ chosen solely on Split~A with zero Split-B tuning) such that Split~B satisfies point estimate $\hat{B}_{\chi^2}=0.442$ and \emph{99\% bootstrap/delta-method upper confidence bound $B_{\chi^2}^{\mathrm{UCB,99\%}} = 0.461 \le 0.465$}, giving $\E_{P_+}[m]=48.70\text{ GeV}$ vs.\ $\E_{P_-}[m]=44.28\text{ GeV}$ ($\Delta_{\mathrm{true}}=4.42\text{ GeV}$; $3.71\text{ GeV}$ at $B_{\chi^2}^{\mathrm{UCB,99\%}}=0.374\le 0.376$, and $3.74\text{ GeV}$ even under conservative bounded Maurer--Pontil Empirical-Bernstein 99.5\% UCB $\le 0.465$).
+  \item \textbf{Macroscopic Witness~A control}: Witness~A uses the identical Split~A/B self-normalized exponential-tilt protocol and identical $B_{\chi^2}$ constraint, restricting the tilting score $z$ to depend solely on the 6D macro-kinematics $Z(X)$ (fitted by 6D regression of $r_g$ on $Z(X)$ on Split~A), yielding $|\Delta_{\mathrm{true}}|=0.02\text{ GeV}$ at $B=0.376$ and $0.09\text{ GeV}$ at $B=0.465$ ($<0.10\text{ GeV}$ in both cases).
+  \item \textbf{Two-sample indistinguishability tests, positive controls, and 100-bootstrap evaluation}: At point-calibrated $\hat{B}_{\chi^2}(P_+)=0.465$ (with companion tilted distribution $P_-$ having $\hat{B}_{\chi^2}(P_-)=0.382$), the weights remain well behaved ($\mathrm{ESS}_{\mathrm{HepMC}}=(1+\hat{B}^2)^{-1}=0.822$ for $P_+$ and $0.873$ for $P_-$, single-draw $\max w = 6.03$). On independent $n_Q=12{,}000$ detector draws from $Y^{(2)}$, 6D GBDT and MLP classifiers yield $\mathrm{AUC}=0.502/0.513$, while nonparametric multi-scale RBF maximum mean discrepancy (MMD permutation $p=0.88$), 6D energy distance (permutation $p=0.92$), and Bonferroni-corrected 6D marginal Kolmogorov--Smirnov tests ($\max D_{\mathrm{KS}}=0.016$, $p=0.48$) all find no statistically detectable separation---whereas identical-size positive controls reject equality decisively on both R1 \textsc{Pythia}~8 vs.\ R3 \textsc{Herwig}~7 (MMD $p<0.001$, energy $p<0.001$, 6D KS $p=2.8\times 10^{-19}$, $\mathrm{AUC}=0.544$) and R1 vs.\ R4 $15\%$ $W$ (MMD $p<0.001$, energy $p<0.001$, 6D KS $p=1.5\times 10^{-28}$, $\mathrm{AUC}=0.546$). Cold-start 6-iteration \textsc{OmniFold} with $100$ bootstrap replicates recovers only $+0.41\text{ GeV}$ on the $4.61\text{ GeV}$ pair ($46.25\pm 0.40\text{ SE}$, Student-$t$ 95\% CI $[45.46,47.05]$, percentile $[45.60,47.27]\text{ GeV}$ on $Q_+$; $45.84\pm 0.40\text{ SE}$, Student-$t$ $[45.05,46.64]$, percentile $[45.31,46.83]\text{ GeV}$ on $Q_-$; and $+0.20\text{ GeV}$, $46.39$ vs.\ $46.19\text{ GeV}$, on the Split-A UCB $4.42\text{ GeV}$ pair), missing both underlying truths ($0/2$ coverage under both Student-$t$ and percentile intervals), just as coarse-binned OBU-1D misses both truths ($0/2$ coverage: $[45.26,47.26]$ and $[44.55,46.51]\text{ GeV}$).
+\end{enumerate}
+
+\subsection{Non-Atomic \texorpdfstring{$L_2^+(P_0)$}{L2+(P0)} Weak Duality and Empirical Width Attribution via Nested Ablations}
+
+In infinite-dimensional $L_2(P_0)$ on a non-atomic space, the nonnegative cone $L_2^+(P_0)=\{w\in L_2(P_0): w\ge 0\}$ has empty norm-topology interior, so classical norm-interior Slater qualification does not apply automatically and zero duality gap is distinct from dual attainment. Our certified bounds (Theorems~\ref{thm:lqm}--\ref{thm:betting}) depend solely on \emph{weak duality}. Evaluating the nonnegative $\chi^2$ weak dual on the exact 24k/24k held-out 6D RBF residual ($\SD(r_g)=6.029\text{ GeV}$) gives $4.41\text{ GeV}$ vs.\ $4.53\text{ GeV}$ signed ($97.4\%$) at $B=0.376$ and $5.41\text{ GeV}$ vs.\ $5.61\text{ GeV}$ signed ($96.5\%$) at $B=0.465$ (and $4.49\text{ GeV}$ / $5.51\text{ GeV}$ on the 16k/32k sub-split).
+
+For the 3-way residual decomposition of the lowest tested 6D bridge (688-dim RBF kernel, $\SD(r_g)=6.029\text{ GeV}$ on the 23,999-pair held-out audit), we estimate $\E[r_g(X)\mid Z]$ via held-out 6D gradient-boosted regression on Split~A, obtaining $\SD_{\mathrm{macro}}=3.043\text{ GeV}$ and $\SD_{\mathrm{micro}}=5.494\text{ GeV}$. Depending on whether the small finite-sample out-of-sample regression cross-covariance ($2\times 1.55 = 3.10\text{ GeV}^2$, an $8.5\%$ Pythagorean closure discrepancy between $\sqrt{5.494^2+3.043^2}=6.28\text{ GeV}$ and $6.029\text{ GeV}$) is grouped into the denominator ($5.494^2/(5.494^2+3.043^2)=76.5\%$) or subtracted from the macro component ($1 - 3.043^2/6.029^2 = 74.5\%$, up to $5.494^2/6.029^2=83.0\%$), roughly $\approx 75\%$--$83\%$ of the remaining 6D residual variance originates from within-6D microscopic HepMC fluctuations. Via nested ablations on R4 mean mass ($B=0.465$, total $16\text{k}\times 2$ certified width $8.00\text{ GeV}$), the tested 6D RBF residual scale ($2B\times 6.029 = 5.61\text{ GeV}$) plus 12k CLT statistical scale ($0.77\text{ GeV}$) total $6.37\text{ GeV}$; the remaining $1.62\text{ GeV}$ telescopes across nested changes into $0.23\text{ GeV}$ bridge-class difference (6D additive spline $6.279\text{ GeV}$ vs.\ RBF $6.029\text{ GeV}$ on 24k pairs), $0.72\text{ GeV}$ finite-sample regularization trade-off on the 4k spline training split, and $0.67\text{ GeV}$ non-asymptotic betting/splitting safety margin. Notably, this $0.72\text{ GeV}$ training-split regularization cost is much larger than the $0.08$--$0.11\text{ GeV}$ split vs.\ no-split gap of asymptotic FLCI (Table~\ref{tab:external_baselines}) by design: in \texttt{fit\_paired\_bridge}, \textsc{Luoshen} selects smoothness penalties $(\lambda_1,\lambda_2)$ to minimize $B\,\SD(r_g) + \text{det} + \text{var} + \text{cap}(M_S)$, where the finite-sample betting cap scales quadratically with the deterministic bridge oscillation $M_S\propto (1+r_g)+a(1+r_g)^2$ ($r_g=g_{\max}-g_{\min}$), deliberately trading residual $\SD$ for stronger smoothness control of $M_S$, whereas asymptotic FLCI depends only on empirical $\SD$ and is insensitive to worst-case spline oscillation. Because bridge capacity, regularization, and statistical variance interact, we view this strictly as an empirical nested-ablation attribution rather than a unique orthogonal causal decomposition. On the disjoint 12,000-pair micro-feature experiment, expanding $6\mathrm{D}\to 10\mathrm{D}\to 15\mathrm{D}$ reduces $\SD(r_g)$ from $6.144\to 6.039\to 6.022\text{ GeV}$ ($-2.0\%$), reduces $\SD_{\mathrm{micro}}$ from $5.374\to 5.360\to 5.279\text{ GeV}$ ($-3.5\%$ in variance), and shrinks Witness~B from $4.471\to 3.914\to 3.880\text{ GeV}$ ($-13.2\%$, $\mathrm{AUC}=0.502$); the sharper drop in Witness~B relative to $\SD_{\mathrm{micro}}$ at $6\mathrm{D}\to 10\mathrm{D}$ ($-12.5\%$ vs.\ $-0.3\%$) arises because Witness~B probes the \emph{extremal worst-case direction} aligned with calorimeter/MET imbalance, whereas $\SD_{\mathrm{micro}}$ integrates residual variance over the full bulk event distribution.
+
+\subsection{External Baseline Specifications (FLCI, OBU-1D) and Hadronic-\texorpdfstring{$W$}{W} Exclusion Protocol}
+\label{sec:protocols}
+
+\begin{itemize}
+  \item \textbf{Armstrong--Koles\'ar FLCI ($32\text{k}\times 1$)~\cite{ArmstrongKolesar2018,ArmstrongKolesar2020}}: Uses the \emph{exact same} 6D $C^2$ additive spline bridge family $g(Y)$ trained on single-draw $32\text{k}\times 1$ simulation, yielding bias-corrected estimator $\hat{\theta} = \overline{g(Y_{\mathrm{obs}})} + \overline{r_{\mathrm{MC}}}$ with standard error $\mathrm{SE} = \sqrt{\widehat{\Var}(g(Y_{\mathrm{obs}}))/n_Q + \widehat{\Var}(r_{\mathrm{MC}})/m_1}$, worst-case single-draw bias bound
+  \[
+    \bar{b} = B\,\widehat{\SD}(r_{\mathrm{MC}}) + \min\!\Big(\epsilon_{2,P}\sqrt{\overline{\|\nabla_S g\|^2}} + \tfrac{\beta_g}{2}\epsilon_{2,P}^2,\; L_g\epsilon_{1,P}\Big),
+  \]
+  and exact folded-normal critical value $\mathrm{cv}_\alpha(\bar{b}/\mathrm{SE})$ solving $\Phi(\mathrm{cv}-t) - \Phi(-\mathrm{cv}-t) = 1-\alpha$ at $t=\bar{b}/\mathrm{SE}$ (so that worst-case bias and variance jointly determine interval length). Note that \textsc{Luoshen} and FLCI share \emph{matched uncertainty sets $(\mathcal{P}_B,\epsilon_{2,P})$ and detector-simulation budgets ($N=32\text{k}$)}, whereas their statistical validity notions differ in \textsc{Luoshen}'s favor: \textsc{Luoshen} satisfies a non-asymptotic finite-sample coverage guarantee (Theorem~\ref{thm:betting}), while FLCI relies on asymptotic Gaussianity of $\hat{\theta}$ and plug-in variance/bias estimates $\widehat{\mathrm{SE}},\bar{b}$. We report both strict sample-splitting (25\%/75\% split, identical to \textsc{Luoshen}) and an optimistic no-split asymptotic variant granting FLCI 100\% of the $32\text{k}$ MC and $12\text{k}$ data samples.
+  \item \textbf{Stanley--Kuusela OBU-1D ($32\text{k}\times 1$)~\cite{Stanley2022OBU}}: Constructs the 10-bin response matrix $K_{ij}=\mathbb{P}(Y\in\text{bin }i\mid X\in\text{bin }j)$ from the nominal MC sample (see also Ref.~\cite{Zhu2025Response} for finite-MC response-matrix estimation effects and Ref.~\cite{Canelli2026PracticalGuide} for practical unbinned regularization and hidden-variable systematics) and solves the constrained quadratic/linear optimization $\min/\max_{\theta\in\Delta^{10}} h_{\mathrm{bin}}^\top\theta$ subject to $\chi^2(K\theta,\hat{q}_{\mathrm{obs}})\le \chi^2_{10,1-\alpha}$ (augmented with the JES transport shift in R5) and prior $\chi^2$ ball $D_{\chi^2}(\theta\Vert p_0)\le B^2$. \textbf{Important fairness distinction:} OBU-1D is \emph{not} matched to \textsc{Luoshen}/FLCI on microscopic-shift protection because it assumes a fixed 1D response matrix $K$; consequently, it achieves narrow $1.78$--$2.00\text{ GeV}$ widths in R1--R4 but fails $0/2$ on microscopic Witness~B.
+  \item \textbf{\textsc{OmniFold} implementation, tuned hyperparameter controls, and 1D IBU comparison}: Our primary 6D \textsc{OmniFold} baseline (\texttt{inpac\_certifier\_core.py}) uses a standardized 3-layer \texttt{PyTorch} MLP ($6\to 64\to 64\to 1$, \texttt{SiLU} activations, uniform $[-d_{\mathrm{in}}^{-1/2}, d_{\mathrm{in}}^{-1/2}]$ initialization, zero biases) trained with \texttt{AdamW} ($\mathrm{lr}=5\times 10^{-3}$, weight decay $10^{-4}$, batch size $4{,}096$, $14$ epochs per step, class-sum-balanced weighted binary cross-entropy, predicted probabilities clipped to $[0.005,0.995]$, $n_{\mathrm{iter}}=6$ iterations, and $20$ or $100$ independent cold-start Data+MC Poisson bootstrap replicates). Why does 1D IBU attain $W_1=0.397\text{ GeV}$ ($100\%$ cov.) on R4 while 6D \textsc{OmniFold} yields $1.14$--$1.48\text{ GeV}$ ($0\%$ cov.)? At $N=32\text{k}$, 1D IBU estimates only a low-variance $10\times 10$ mass migration matrix, whereas 6D unbinned iterative reweighting fits $12$ sequential 6D likelihood-ratio classifiers around a localized $15\%$ hadronic-$W$ island in $(m,\tau_{21},m_{\mathrm{SD}})$ space. To exclude any ``strawman baseline'' concern, Table~\ref{tab:of_controls} evaluates five tuned/regularized 6D \textsc{OmniFold} controls following Ref.~\cite{Canelli2026PracticalGuide}: fewer iterations ($n_{\mathrm{iter}}=3$ with 20\% validation early stopping and cosine LR), wider $[128,128]$ MLPs with validation checkpointing ($n_{\mathrm{iter}}=4,6$), and non-neural boosted-tree 6D \textsc{OmniFold} (\texttt{HistGradientBoostingClassifier}, max depth $5$, $\ell_2=1.0$, early stopping, $n_{\mathrm{iter}}=4,6$). All six variants remain at $W_1=1.14$--$1.72\text{ GeV}$ on R4 with $0\%$ simultaneous 10-bin coverage ($\chi^2_9=331$ for baseline 100b; $\chi^2_9=673$--$1085$ for the two newly bootstrapped tuned/GBDT controls), and recover only $+0.24$ to $+0.94\text{ GeV}$ of the $4.61\text{ GeV}$ Witness~B shift.
+  \item \textbf{Prespecified zero-slack $\chi^2$, nonnegative-$\chi^2$ LQM, and \textsc{LQM-KL} certifier selection rule, bridge-basis interplay, and $100$-trial unified-seed verification}: To prevent any post-hoc certifier cherry-picking, our divergence geometry follows one fixed, a-priori functional rule matching \texttt{inpac\_certifier\_core.py}: (i)~in the 5-regime spectrum benchmark (Table~\ref{tab:modern_baselines}), R1--R3 and R5 use nonnegative-weight $\chi^2$ LQM (\texttt{chi2\_nonneg}, enforcing $w=dP/dP_0\ge 0$ inside $D_{\chi^2}(P\Vert P_0)\le B^2$) while R4 uses \textsc{LQM-KL} (\texttt{kl}) at its directly audited KL radius $B_{\mathrm{KL}}=0.08$; (ii)~in the factorial observable-design audit (Table~\ref{tab:exclusion}), bounded low-mean tagger observables $h(X)\in[0,1]$ use nonnegative-weight $\chi^2$ LQM (\texttt{chi2\_nonneg}) inside $D_{\chi^2}(P\Vert P_0)\le 0.376^2$ augmented with $39$ 2D $(m,\tau_{21})/(m_{\mathrm{SD}},\tau_{21})$ Gaussian interaction basis functions (with triangle-inequality range cap $\|w_{\mathrm{ten}}\|_1$, and $\sigma_m=10\text{ GeV}$ on 2D $(m,\tau_{21})$ vs.\ $\sigma_m=14\text{ GeV}$ in Table~\ref{tab:obs_rho_sweep}); whereas (iii)~heavy-tailed continuous mass moments ($\E[m]$, $\E[m_{\mathrm{SD}}]$) and the unified 35-benchmark $\rho$-scaling and $B$-frontier comparisons (bottom two rows of Table~\ref{tab:exclusion}, and Tables~\ref{tab:obs_rho_sweep}--\ref{tab:hllhc_puppi}, \ref{tab:b_frontier}) use zero-slack signed $\chi^2$ (\texttt{chi2\_zeroslack}) on the 57-parameter 6D additive spline. Comparing the two pipelines explains every cross-table nuance: on localized low-mean 2D taggers ($h_{\mathrm{2D}}$), enforcing $w\ge 0$ with 2D interaction basis tightens $0.0823$ ($12/20$ Py8, $0/20$ Both in Table~\ref{tab:obs_rho_sweep}) to $0.0749$ ($20/20$ Py8, $6/20$ Both in Table~\ref{tab:exclusion}); conversely, on 1D smooth $m_{\mathrm{SD}}$ (which has no $\tau_{21}$ dependence), adding the $39$ unused 2D basis functions inflates the lower-stream deterministic cap $R_{\max}=g_{\mathrm{hi},a}+\|w_{\mathrm{ten}}\|_1$, slightly lowering the lower endpoint ($9/20$ Py8 at total width $0.0987$ vs.\ $16/20$ at symmetric width $0.1003$ on the 6D spline); and applying unpartitioned \texttt{chi2\_nonneg}+2D basis directly to broad moments $\E[m],\E[m_{\mathrm{SD}}]$ (where $w\ge 0$ is inactive) would inflate widths from $6.81 / 8.48\text{ GeV}$ to $8.50 / 9.67\text{ GeV}$ via 60\%/40\% proposal-split LQM slack $\frac{1}{2\eta}\E[(K_0 g-\hat{m})^2]\propto B$. Finally, running $100$ independent trials on a single unified seed stream (\texttt{run\_inpac\_v8\_s7\_and\_100tr\_excl.py}, fresh $10{,}200$ Py8 + $1{,}800$ $Z+W$ draws per trial, binomial $\mathrm{SE}\le 4.5\%$) confirms $700/700$ R1 and $700/700$ R3 null coverage while stabilizing every R4 exclusion flip at $B=0.376$: $m_J$ Both jumps $7/100$ ($k=1$) and $37/100$ (FLCI) $\to \mathbf{87/100}$ ($k=2$); $m_{\mathrm{SD}}$ Py8 jumps $30,77\to \mathbf{100/100}$; $W_{\mathrm{2D}}$ Py8 jumps $4,30\to \mathbf{94/100}$; 1D smooth $m_{\mathrm{SD}}$ Py8 jumps $0,0\to \mathbf{46/100}$; and $h_{\mathrm{2D}}$ Py8 jumps $0,0\to \mathbf{66/100}$ (signed $\chi^2$) and $\mathbf{85/100}$ (\texttt{chi2\_nonneg}+2D).
+  \item \textbf{Hadronic-$W$ observable freezing and null-hypothesis scope}: The parameters of $h_{\mathrm{2D}}(X)=\exp[-(m_{\mathrm{SD}}-76.0)^2/(2\cdot 14^2)]\,\sigma((0.55-\tau_{21})/0.08)$ were chosen a priori from standard boosted-$W$ jet kinematics ($m_W=80.4\text{ GeV}$ shifted slightly down by Soft Drop grooming, $\tau_{21}\approx 0.55$ two-prong threshold) and frozen prior to all 20 evaluation trials without tuning on test exclusion rates. Statistically, using $B=0.376$ on R4 evaluates \emph{alternative power} of a test whose Type-I error is controlled conditional on $P\in\mathcal{P}_{0.376}$ ($B=0.376$ is the prespecified QCD-anchored reference radius empirically covering \textsc{Pythia}~8, A14, and \textsc{Herwig}~7 in our benchmarks, whereas $B=0.465$ is the prespecified R4 estimation sensitivity radius, with formal coverage guarantees conditional on $P\in\mathcal{P}_B$ per Corollary~\ref{cor:projection}). We strictly distinguish \emph{exclusion of the nominal \textsc{Pythia}~8 QCD reference} ($20/20$ at $B=0.376$) from \emph{simultaneous exclusion of both \textsc{Pythia}~8 and \textsc{Herwig}~7 QCD generator predictions} ($6/20$ two-sided / $8/20$ one-sided at $B=0.376$; $20/20$ at audited $B_{2\mathrm{D}}=0.185$), and do not equate excluding two generator predictions with excluding all possible Standard Model QCD distributions.
+\end{itemize}
+
+% =============================================================================
+\section{Complete C++ Benchmarks, Bias--Variance--RMSE Ablations, and Resource Ledger}
+\label{sec:tables}
+% =============================================================================
+
+\begin{table*}[!htbp]
+\centering
+\caption{Hadronic-$W$ signal-fraction scan across $f_W\in\{0\%,1\%,2\%,5\%,10\%,15\%\}$ ($N=32\text{k}$ calls, $n_Q=12\text{k}$; 6 trials for point estimators, 20 trials for certified exclusion). As $f_W$ increases, \textsc{OmniFold} $W_1$ grows monotonically ($0.237\to 1.438\text{ GeV}$) with increasing negative $W$-window bias and variance, whereas \textsc{SingleMM-KL}/\textsc{PairedMM-KL} remain stable ($0.23$--$0.40\text{ GeV}$). At $f_W=10\%$, the smooth 2D Soft Drop $W$-tagger already achieves $20/20$ \textsc{Pythia}~8 exclusion at $B_{2\mathrm{D}}$ vs.\ $2/20$ for the 1D hard window, with no false positives observed at $f_W=0\%$--$5\%$.}
+\label{tab:fw_scan}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+$f_W$ & \textsc{OF} ($k=1$) & \textsc{OF} ($k=2$p) & \textsc{SingleMM} & \textsc{PairedMM} & $W_{\mathrm{2D,SD}}$ Excl.\ ($B=0.376$) & $W_{\mathrm{2D,SD}}$ Excl.\ ($B_{2\mathrm{D}}$) & $W_{\mathrm{1D}}$ Excl.\ ($B=0.376 / B_{2\mathrm{D}}$) \\
+ & $W_1$ / $W_{\mathrm{win}}$ Bias & $W_1$ & $W_1$ & $W_1$ / $m$ $\SD$ & Py8 / Both & Py8 / Both & Py8 / Py8 \\
+\midrule
+$0\%$  & $0.237 / +0.0017$ & $0.331$ & $\mathbf{0.206}$ & $0.263 / 0.070$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ \\
+$1\%$  & $0.334 / -0.0006$ & $0.378$ & $\mathbf{0.236}$ & $0.283 / 0.172$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ \\
+$2\%$  & $0.347 / -0.0020$ & $0.361$ & $0.295$ & $\mathbf{0.290} / 0.130$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ \\
+$5\%$  & $0.591 / -0.0083$ & $0.592$ & $\mathbf{0.232}$ & $0.239 / 0.074$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ & $0/20$ / $0/20$ \\
+$10\%$ & $1.027 / -0.0134$ & $1.048$ & $\mathbf{0.349}$ & $0.358 / 0.139$ & $0/20$ / $0/20$ & $\mathbf{20/20}$ / $4/20$ & $0/20$ / $2/20$ \\
+$15\%$ & $1.438 / -0.0203$ & $1.537$ & $0.405$ & $\mathbf{0.403} / 0.138$ & $\mathbf{20/20}$ / $1/20^\ddagger$ & $\mathbf{20/20}$ / $\mathbf{20/20}$ & $0/20$ / $20/20$ \\
+\bottomrule
+\multicolumn{8}{p{0.96\textwidth}}{\footnotesize $^\ddagger$Using independent resampled $f_W=15\%$ pools here yields $20/20$ Py8 and $1/20$ Both at $B=0.376$ (vs.\ $20/20$ Py8 and $6/20$ Both on the fixed R4 benchmark pool in Table~\ref{tab:exclusion}); at $B_{2\mathrm{D}}=0.185$, both protocols yield $20/20$ simultaneous Py8+HW7 exclusion.} \\
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Full $2\times 2$ equal-budget paired ablation ($N=32\text{k}$ detector calls, $n_Q=12\text{k}$, 8 independent resampled trials per regime) reporting $W_1\pm\SD$ [GeV] and explicit frequentist $\mathrm{Bias}$, $\SD$ ($\sqrt{\Var}$), and $\mathrm{RMSE}$ for particle-level mean jet mass [GeV] and the $[68,92]\text{ GeV}$ $W$-mass window. First-order neural \textsc{OmniFold} ($16\text{k}\times 2$, vanilla or paired-Step-2 averaged pull-back weights) exhibits higher variance in closure (R1/R2) because binary cross-entropy cannot exploit second-order residual cancellation, though paired-Step-2 reduces bias under hadronization/JES mismatch (R3/R5). By contrast, global convex KL optimization (\textsc{SingleMM-KL}/\textsc{PairedMM-KL}) reduces mean-mass estimator $\SD$ by $1.4\times$--$9.4\times$ across all five regimes.}
+\label{tab:bias_var_2x2}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llccccccc}
+\toprule
+Regime & Method & $W_1\pm\SD$ [GeV] & $m$ Bias & $m$ $\SD$ & $m$ RMSE & $W$-win Bias & $W$-win $\SD$ & $W$-win RMSE \\
+\midrule
+R1 Closure & \textsc{OmniFold} ($32\text{k}\times 1$) & $0.269\pm 0.072$ & $-0.185$ & $0.135$ & $0.224$ & $+0.0008$ & $0.0009$ & $0.0012$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, vanilla) & $0.470\pm 0.206$ & $-0.231$ & $0.405$ & $0.443$ & $+0.0003$ & $0.0031$ & $0.0029$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, paired-S2) & $0.359\pm 0.191$ & $-0.211$ & $0.265$ & $0.325$ & $+0.0004$ & $0.0032$ & $0.0030$ \\
+ & \textsc{SingleMM-KL} ($32\text{k}\times 1$) & $\mathbf{0.256}\pm 0.077$ & $-0.146$ & $0.125$ & $\mathbf{0.187}$ & $+0.0015$ & $0.0015$ & $0.0021$ \\
+ & \textsc{PairedMM-KL} ($16\text{k}\times 2$) & $0.266\pm 0.065$ & $-0.178$ & $\mathbf{0.096}$ & $0.199$ & $+0.0009$ & $0.0025$ & $0.0025$ \\
+\midrule
+R2 A14 & \textsc{OmniFold} ($32\text{k}\times 1$) & $\mathbf{0.401}\pm 0.150$ & $-0.325$ & $0.268$ & $\mathbf{0.410}$ & $-0.0015$ & $0.0025$ & $0.0028$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, vanilla) & $0.454\pm 0.124$ & $-0.342$ & $0.317$ & $0.453$ & $-0.0020$ & $0.0033$ & $0.0036$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, paired-S2) & $0.466\pm 0.171$ & $-0.408$ & $0.282$ & $0.486$ & $-0.0024$ & $0.0027$ & $0.0035$ \\
+ & \textsc{SingleMM-KL} ($32\text{k}\times 1$) & $0.417\pm 0.128$ & $-0.429$ & $\mathbf{0.113}$ & $0.442$ & $+0.0001$ & $0.0017$ & $\mathbf{0.0016}$ \\
+ & \textsc{PairedMM-KL} ($16\text{k}\times 2$) & $0.423\pm 0.136$ & $-0.434$ & $0.126$ & $0.450$ & $-0.0013$ & $0.0017$ & $0.0020$ \\
+\midrule
+R3 \textsc{Herwig}~7 & \textsc{OmniFold} ($32\text{k}\times 1$) & $0.834\pm 0.355$ & $+0.755$ & $0.339$ & $0.819$ & $+0.0036$ & $0.0021$ & $0.0041$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, vanilla) & $0.709\pm 0.246$ & $+0.502$ & $0.437$ & $0.648$ & $+0.0017$ & $0.0036$ & $\mathbf{0.0038}$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, paired-S2) & $0.657\pm 0.339$ & $+0.571$ & $0.375$ & $0.670$ & $+0.0022$ & $0.0033$ & $\mathbf{0.0038}$ \\
+ & \textsc{SingleMM-KL} ($32\text{k}\times 1$) & $0.504\pm 0.080$ & $+0.452$ & $\mathbf{0.097}$ & $0.461$ & $+0.0040$ & $0.0012$ & $0.0042$ \\
+ & \textsc{PairedMM-KL} ($16\text{k}\times 2$) & $\mathbf{0.451}\pm 0.113$ & $\mathbf{+0.423}$ & $0.108$ & $\mathbf{0.435}$ & $+0.0039$ & $\mathbf{0.0008}$ & $0.0040$ \\
+\midrule
+R4 $15\%$ $W$ & \textsc{OmniFold} ($32\text{k}\times 1$) & $1.249\pm 0.323$ & $-0.663$ & $0.591$ & $0.863$ & $-0.0246$ & $0.0061$ & $0.0253$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, vanilla) & $1.455\pm 0.376$ & $-0.204$ & $0.948$ & $0.910$ & $-0.0222$ & $0.0083$ & $0.0236$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, paired-S2) & $1.401\pm 0.155$ & $-0.329$ & $0.776$ & $0.797$ & $-0.0259$ & $0.0054$ & $0.0264$ \\
+ & \textsc{SingleMM-KL} ($32\text{k}\times 1$) & $\mathbf{0.338}\pm 0.112$ & $-0.073$ & $0.140$ & $0.150$ & $-0.0049$ & $\mathbf{0.0020}$ & $0.0053$ \\
+ & \textsc{PairedMM-KL} ($16\text{k}\times 2$) & $0.379\pm 0.158$ & $\mathbf{-0.036}$ & $\mathbf{0.113}$ & $\mathbf{0.111}$ & $\mathbf{-0.0038}$ & $0.0035$ & $\mathbf{0.0050}$ \\
+\midrule
+R5 HW7+JES & \textsc{OmniFold} ($32\text{k}\times 1$) & $2.200\pm 0.755$ & $+2.054$ & $0.693$ & $2.154$ & $+0.0088$ & $0.0043$ & $0.0097$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, vanilla) & $2.130\pm 0.708$ & $+1.834$ & $0.933$ & $2.032$ & $+0.0084$ & $0.0073$ & $0.0108$ \\
+ & \textsc{OmniFold} ($16\text{k}\times 2$, paired-S2) & $2.022\pm 0.639$ & $+1.889$ & $0.602$ & $1.971$ & $+0.0081$ & $0.0046$ & $0.0091$ \\
+ & \textsc{SingleMM-KL} ($32\text{k}\times 1$) & $1.951\pm 0.111$ & $+1.750$ & $0.097$ & $1.752$ & $+0.0066$ & $\mathbf{0.0012}$ & $0.0067$ \\
+ & \textsc{PairedMM-KL} ($16\text{k}\times 2$) & $\mathbf{1.925}\pm 0.084$ & $\mathbf{+1.707}$ & $\mathbf{0.074}$ & $\mathbf{1.708}$ & $\mathbf{+0.0051}$ & $0.0016$ & $\mathbf{0.0053}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Bias--variance Pareto sweep and R4 component ablation (6 trials, $N=32\text{k}$ calls). Running \textsc{OmniFold} beyond 6 iterations ($n_{\mathrm{iter}}=10,15$) does \emph{not} resolve the R4 resonance bias ($W_1$ stays $1.27$--$1.60\text{ GeV}$); the primary R4 $W_1$ gain ($1.27\to 0.40\text{ GeV}$) arises from the global convex KL dual with smooth splines at $\lambda_s=10^{-4}$, while $k=2$ paired sampling improves mean-mass Bias/SD/RMSE in R3 and R4 and drives the $12.4\%$--$13.7\%$ certification width reduction.}
+\label{tab:pareto_r4_ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Configuration & R3 $W_1$ [GeV] & R3 $m$ Bias / $\SD$ & R4 $W_1$ [GeV] & R4 $m$ Bias / $\SD$ & R4 $m$ RMSE & R4 $W$-win RMSE \\
+\midrule
+\textsc{OmniFold} ($32\text{k}\times 1$, $n_{\mathrm{iter}}=2$)  & $0.956\pm 0.273$ & $+0.832 / 0.366$ & $1.307\pm 0.200$ & $-0.045 / 0.574$ & $0.526$ & $0.0238$ \\
+\textsc{OmniFold} ($32\text{k}\times 1$, $n_{\mathrm{iter}}=6$)  & $0.534\pm 0.198$ & $+0.239 / 0.355$ & $1.274\pm 0.073$ & $+0.056 / 0.503$ & $0.463$ & $0.0228$ \\
+\textsc{OmniFold} ($32\text{k}\times 1$, $n_{\mathrm{iter}}=10$) & $0.616\pm 0.412$ & $+0.458 / 0.503$ & $1.598\pm 0.395$ & $+0.748 / 0.783$ & $1.034$ & $0.0178$ \\
+\textsc{OmniFold} ($32\text{k}\times 1$, $n_{\mathrm{iter}}=15$) & $0.566\pm 0.240$ & $+0.249 / 0.476$ & $1.381\pm 0.171$ & $-0.319 / 0.786$ & $0.785$ & $0.0247$ \\
+\textsc{OmniFold} ($16\text{k}\times 2$, paired-S2, $n_{\mathrm{iter}}=6$) & $0.627\pm 0.204$ & $+0.166 / 0.506$ & $1.434\pm 0.212$ & $-0.264 / 0.794$ & $0.771$ & $0.0270$ \\
+\midrule
+\textsc{SingleMM-KL} ($32\text{k}\times 1$, $\lambda_s=4\times 10^{-2}$) & $0.778\pm 0.076$ & $+0.651 / 0.120$ & $1.289\pm 0.025$ & $-0.175 / 0.127$ & $0.210$ & $0.0287$ \\
+\textsc{SingleMM-KL} ($32\text{k}\times 1$, $\lambda_s=8\times 10^{-4}$) & $0.468\pm 0.085$ & $+0.380 / 0.105$ & $0.646\pm 0.029$ & $-0.034 / 0.146$ & $0.137$ & $0.0094$ \\
+\textsc{SingleMM-KL} ($32\text{k}\times 1$, $\lambda_s=10^{-4}$) & $0.471\pm 0.071$ & $+0.367 / 0.102$ & $\mathbf{0.396}\pm 0.061$ & $-0.048 / 0.149$ & $0.144$ & $\mathbf{0.0052}$ \\
+\textsc{PairedMM-KL} ($16\text{k}\times 2$, $\lambda_s=8\times 10^{-4}, \nu_w=0$) & --- & --- & $0.653\pm 0.044$ & $-0.002 / 0.131$ & $\mathbf{0.120}$ & $0.0101$ \\
+\textsc{PairedMM-KL} ($16\text{k}\times 2$, $\lambda_s=10^{-4}, \nu_w=0.06$) & $\mathbf{0.440}\pm 0.101$ & $+0.364 / \mathbf{0.083}$ & $0.433\pm 0.036$ & $-0.030 / \mathbf{0.136}$ & $0.127$ & $0.0074$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{C++-based \textsc{Delphes} five-regime point estimation ($W_1\pm\SD$ [GeV], $W$-window RMSE) and simultaneous 10-bin 95\% coverage ($N=32\text{k}$ calls, $n_Q=12\text{k}$, 5 trials; 20-rep cold-start bootstrap for \textsc{OmniFold}---verified unchanged at $0\%$ on R4 under 100 cold-start bootstraps, where max-$|t|$ and 9-d.o.f.\ $\chi^2=331.0 > 16.9$ both reject truth and $W$-window Student-$t$/percentile CIs $[0.098,0.129]/[0.107,0.136]$ miss $0.1445$---and 15-rep cold-start bootstrap for \textsc{Ens-OF}, \textsc{OT-CFM}, and \textsc{Iter-CFM}). \textsc{SingleMM-KL} ($32\text{k}\times 1$) vs.\ \textsc{PairedMM-KL} ($16\text{k}\times 2$) separates KL algorithm gains from $k=2$ design gains.}
+\label{tab:modern_baselines}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Regime & \textsc{OmniFold} (20b) & IBU & \textsc{Ens-OF} (15b) & \textsc{OT-CFM} (15b) & \textsc{Iter-CFM} (15b) & \textsc{SingleMM} & \textsc{PairedMM} \\
+ & $W_1$ / sim10 & $W_1$ / sim10 & $W_1\pm\SD$ / sim10 & $W_1\pm\SD$ / sim10 & $W_1\pm\SD$ / sim10 & ($k=1$) $W_1$ & ($k=2$) $W_1$ / cert \\
+\midrule
+R1 Closure       & 0.203 / 100\% & 0.214 / 100\% & $0.338\pm 0.093$ / 100\% & $0.260\pm 0.113$ / 100\% & $0.233\pm 0.115$ / 100\% & \textbf{0.169} & 0.251 / \textbf{100\%} \\
+R2 ATLAS A14     & 0.254 / 100\% & 0.562 / 60\%  & $0.558\pm 0.186$ / 100\% & $\mathbf{0.224}\pm 0.043$ / 100\% & $0.392\pm 0.160$ / 100\% & 0.471 & 0.485 / \textbf{100\%} \\
+R3 \textsc{Herwig}~7 & 0.567 / 0\%   & 0.827 / 0\%   & $0.681\pm 0.262$ / 0\%   & $0.895\pm 0.158$ / 20\%  & $0.541\pm 0.100$ / 100\% & 0.455 & \textbf{0.428} / \textbf{100\%} \\
+R4 $15\%$ $W$ peak & 1.478 / 0\%   & 0.397 / 100\% & $1.618\pm 0.261$ / 0\%   & $0.756\pm 0.026$ / 0\%   & $0.654\pm 0.066$ / 0\%   & 0.375 & \textbf{0.372} / \textbf{100\%} \\
+R5 HW7 + $2.5\%$ JES & \textbf{1.425} / 0\% & 2.036 / 0\% & $2.255\pm 0.900$ / 0\% & $1.686\pm 0.175$ / 0\% & $1.796\pm 0.151$ / 40\% & 1.893 & 1.878 / \textbf{100\%} \\
+\midrule
+\multicolumn{8}{l}{\textit{$W$-window RMSE in R4:} \textsc{OmniFold} $0.0255$, \textsc{Ens-OF} $0.0179$, \textsc{OT-CFM} $0.0172$, \textsc{Iter-CFM} $0.0089$, \textsc{SingleMM} $0.0056$, \textsc{PairedMM} $\mathbf{0.0033}$ ($-41.1\%$ vs.\ $k=1$).} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Exact-seed 20-trial equal-budget ablation ($32\text{k}\times 1$ vs.\ $16\text{k}\times 2$) on mean jet mass 95\% certified interval width [GeV] and four-component decomposition ($W_{\mathrm{res}}+W_{\mathrm{det}}+W_{\mathrm{MC}}+W_{\mathrm{data}}$). Finite-sample guarantee is $\ge 95\%$ conditional on $(\mathcal{P}_B,\epsilon_{2,P})$; observed coverage in tests is $20/20$ per row ($120/120$ total across resampled trials).}
+\label{tab:paired_decomp}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Regime & $k=1$ [GeV] & $k=2$ [GeV] & Paired $\Delta\pm\text{SE}$ [GeV] & Gain & Wins & $k=2$ ($W_{\mathrm{res}}/W_{\mathrm{det}}/W_{\mathrm{MC}}/W_{\mathrm{data}}$) & Obs.\ Cov. \\
+\midrule
+R1 Closure        & 7.63 & 6.65 & $+0.981\pm 0.042$ & $-12.9\%$ & 20/20 & $5.35 / 0.00 / 0.22 / 1.08$ & 20/20 \\
+R2 ATLAS A14      & 7.60 & 6.66 & $+0.941\pm 0.068$ & $-12.4\%$ & 20/20 & $5.39 / 0.00 / 0.22 / 1.05$ & 20/20 \\
+R3 \textsc{Herwig}~7 & 7.71 & 6.73 & $+0.978\pm 0.068$ & $-12.7\%$ & 20/20 & $5.38 / 0.00 / 0.21 / 1.14$ & 20/20 \\
+R4 $15\%$ $W$ peak & 9.27 & 8.00 & $+1.268\pm 0.075$ & $-13.7\%$ & 20/20 & $6.56 / 0.00 / 0.24 / 1.20$ & 20/20 \\
+R5 HW7 + JES      & 10.44 & 9.78 & $+0.655\pm 0.057$ & $-6.3\%$  & 20/20 & $5.61 / 2.84 / 0.21 / 1.12$ & 20/20 \\
+R5-CRN (betting)  & 11.34 & 10.75 & $+0.594\pm 0.070$ & $-5.2\%$  & 19/20 & strict $\epsilon_{2,P}^{\mathrm{bet}}=0.1201$ ($\alpha_{\mathrm{pw}}=0.04$) & 20/20 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{External baseline comparison ($N=32\text{k}$ calls, 20 trials, 95\% target). \textsc{Luoshen} and FLCI share identical full-HepMC $(\mathcal{P}_B,\epsilon_{2,P})$ uncertainty sets; OBU-1D assumes fixed 1D response-matrix invariance (hence narrower in R1--R4, but failing $0/2$ on microscopic Witness~B). Observed coverage on R1--R5 is $20/20$ for all listed methods.}
+\label{tab:external_baselines}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Regime & \textsc{Luoshen} ($16\text{k}\times 2$) & FLCI ($32\text{k}\times 1$, split) & vs.\ split & FLCI ($32\text{k}\times 1$, no-split) & vs.\ no-split & OBU-1D ($32\text{k}\times 1$) \\
+\midrule
+R1 Closure        & \textbf{6.65} & 7.12 & $-6.7\%$ & 7.02 & $-5.3\%$ & 1.78$^\dagger$ \\
+R2 ATLAS A14      & \textbf{6.66} & 7.14 & $-6.7\%$ & 7.06 & $-5.8\%$ & 1.87$^\dagger$ \\
+R3 \textsc{Herwig}~7 & \textbf{6.73} & 7.19 & $-6.5\%$ & 7.09 & $-5.0\%$ & 1.95$^\dagger$ \\
+R4 $15\%$ $W$ peak & \textbf{8.00} & 8.75 & $-8.6\%$ & 8.65 & $-7.6\%$ & 2.00$^\dagger$ \\
+R5 HW7 + JES      & \textbf{9.78} & 9.93 & $-1.5\%$ & 9.82 & $-0.4\%$ & 10.96 \\
+R5-CRN (betting)  & \textbf{10.75} & 10.85 & $-0.9\%$ & 10.74 & $+0.1\%$ & 11.19 \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^\dagger$Assumes fixed 1D response matrix invariance (not matched on microscopic-shift protection); fails $0/2$ on microscopic Witness~B.}
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{20-trial two-sided 95\% CL hadronic-$W$ exclusion and factorial observable-design audit on R4 ($15\%$ $W\to q\bar{q}$) at conservative $B=0.376$ and heuristic empirical 2D sensitivity radii $B_{2\mathrm{D}}$ (Corollary~\ref{cor:projection}). Bounded $[0,1]$ tagger rows use nonnegative-weight $\chi^2$ LQM (\texttt{chi2\_nonneg}, $w\ge 0$ inside $D_{\chi^2}(P\Vert P_0)\le B^2$) with 2D $(m,\tau_{21})/(m_{\mathrm{SD}},\tau_{21})$ interaction bridge basis functions, while $\E[m_{\mathrm{SD}}]$ and $\E[m]$ use zero-slack $\chi^2$. Comparing 1D hard windows, 1D smooth Gaussians ($\exp[-(m-80.4)^2/(2\cdot 10^2)]$ and $\exp[-(m_{\mathrm{SD}}-76.0)^2/(2\cdot 14^2)]$), and 2D smooth $(m,\tau_{21})$ / $(m_{\mathrm{SD}},\tau_{21})$ taggers separates the roles of smoothing, Soft Drop grooming, and 2D substructure $\tau_{21}$. No false positives were observed in R1 or R3 tests (observed null coverage $20/20$ in every row).}
+\label{tab:exclusion}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{lccccccc}
+\toprule
+Observable & Truth (Py8/HW7/R4) & Width ($0.376$) & Excl.\ Py8 ($0.376$) & Excl.\ Both ($0.376$) & $B_{2\mathrm{D}}$ & Width ($B_{2\mathrm{D}}$) & Excl.\ Both ($B_{2\mathrm{D}}$) \\
+\midrule
+1D hard $m\in[68,92]\text{ GeV}$        & $0.0855/0.0934/0.1481$ & 0.1439 & 0/20 & 0/20 & 0.180 & 0.0796 & 9/20 (19/20 Py8) \\
+1D smooth Gaussian $m$                  & $0.0926/0.1000/0.1527$ & 0.1073 & 0/20 (2/20 1s) & 0/20 & 0.180 & 0.0561 & \textbf{20/20} \\
+1D hard $m_{\mathrm{SD}}\in[62,90]\text{ GeV}$ & $0.0710/0.0798/0.1394$ & 0.1341 & 0/20 & 0/20 & 0.185 & 0.0759 & 13/20 (19/20 Py8) \\
+1D smooth Gaussian $m_{\mathrm{SD}}$    & $0.0889/0.1027/0.1519$ & 0.0987 & 9/20 (15/20 1s) & 0/20 & 0.185 & 0.0549 & \textbf{20/20} \\
+Smooth 2D $(m,\tau_{21})$               & $0.0524/0.0592/0.1087$ & 0.0756 & 19/20 (20/20 1s) & 3/20 (6/20 1s) & 0.180 & 0.0402 & \textbf{20/20} \\
+Smooth 2D $(m_{\mathrm{SD}},\tau_{21})$ [main text $h_{\mathrm{2D}}$] & $0.0606/0.0713/0.1196$ & 0.0749 & \textbf{20/20} & 6/20$^\S$ (8/20 1s) & 0.185 & 0.0421 & \textbf{20/20} \\
+\midrule
+Soft Drop $\E[m_{\mathrm{SD}}]$ [GeV]$^\ddag$ & $21.80/24.17/27.57$ & \textbf{8.48} & \textbf{20/20} & 0/20 & 0.180 & \textbf{5.00} & \textbf{19/20} (20/20 Py8) \\
+Mean mass $\E[m]$ [GeV]$^\ddag$               & $45.62/45.56/49.70$ & \textbf{6.81} & \textbf{19/20} (20/20 1s) & \textbf{19/20} & 0.215 & \textbf{4.48} & \textbf{20/20} \\
+\bottomrule
+\multicolumn{8}{p{0.96\textwidth}}{\footnotesize $^\S$6/20 on the primary V3 benchmark split ($4/20$ under independent factorial control splits; $20/20$ Py8 exclusion in both). $^\ddag$Evaluated with the prespecified zero-slack $\chi^2$ 6D additive-spline certifier matching Table~\ref{tab:obs_rho_sweep} (implied $dW/dB=14.4$--$17.7\text{ GeV}\approx 2\,\SD(r_g)$); applying unpartitioned \texttt{chi2\_nonneg}+2D interaction basis with $\|w_{\mathrm{ten}}\|_1$ cap inflates these two broad moments to $9.67\text{ GeV}$ ($18/20$ Py8) and $8.50\text{ GeV}$ ($0/20$), see Section~\ref{sec:protocols}.}
+\end{tabular}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured single-core CPU-hours ledger on INPAC Xeon nodes ($N=32\text{k}$ detector calls), reference \textsc{Geant4} detector/generator cost-ratio extrapolations ($10\times$ and $100\times$ detector-to-generator time ratios at fixed $N=32\text{k}$ detector calls; note that in large collaborations HepMC generation is often amortized across multiple analyses, while $k=2$ doubles reconstructed-event storage/IO and overlay-seed bookkeeping), and downstream unfolding/certification runtimes.}
+\label{tab:cpu_ledger}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Pipeline Stage & $32\text{k}\times 1$ & $16\text{k}\times 2$ \\
+\midrule
+\textsc{Pythia}~8 particle generation & 0.28 CPU-h & 0.14 CPU-h \\
+\textsc{Delphes}~3.5.1 CMS simulation & 0.10 CPU-h & 0.10 CPU-h \\
+\textbf{Nominal fast-sim production subtotal} & \textbf{0.38 CPU-h} & \textbf{0.24 CPU-h} ($-36.8\%$) \\
+Reference \textsc{Geant4} ($t_{\mathrm{det}}/t_{\mathrm{gen}}=10\times$, e.g.\ NLO) & 3.08 CPU-h & \textbf{2.94 CPU-h} ($-4.5\%$) \\
+Reference \textsc{Geant4} ($t_{\mathrm{det}}/t_{\mathrm{gen}}=100\times$, full sim.) & 28.28 CPU-h & \textbf{28.14 CPU-h} ($-0.5\%$) \\
+One-time CRN JES calibration (12k pairs) & \multicolumn{2}{c}{0.04 CPU-h (shared)} \\
+\midrule
+Downstream runtime: \textsc{OmniFold} (6-iter, 20-boot) & \multicolumn{2}{c}{495 s} \\
+Downstream runtime: \textsc{Iter-CFM} (3-iter, 15-boot) & \multicolumn{2}{c}{221 s} \\
+Downstream runtime: \textsc{Luoshen} (\textsc{PairedMM} + Cert.) & \multicolumn{2}{c}{\textbf{34 s} ($14.6\times$ faster than OF)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Physical composition autopsy of Witness~B ($B=0.465$, $P_+$ minus $P_-$) on disjoint $12{,}000$-pair Run-2 CMS datasets. Top block: particle-level \texttt{GenParticle} constituents inside $\Delta R<0.8$ around the leading \texttt{GenJet} (exact paired 6D RBF bridge; $\Delta m_{\mathrm{gen}}=+4.01\text{ GeV}$, independent seed $Y^{(2)}$ $\Delta m_{\mathrm{rec}}=+0.23\text{ GeV}$, leak-free 5-fold GBDT $\mathrm{AUC}=0.5075$; the 14 truth summaries jointly explain $10.7\%$ of $\E[r_g^2]$). Bottom block: key reconstructed 15D PF/tracking/MET observables on independent seed $Y^{(2)}$ ($\Delta m_{\mathrm{gen}}=+4.22\text{ GeV}$); all 15 reconstructed shifts stay within $|\Delta/\sigma|\le 0.063$.}
+\label{tab:witness_autopsy}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Observable & Layer & $P_0$ Mean & $P_+$ vs.\ $P_-$ & $\Delta$ ($\Delta/\sigma$) & $\mathrm{Corr}(\cdot, r_g)$ \\
+\midrule
+Neutral-hadron count $n_{\mathrm{nhad}}$ ($K_L^0,n,\bar{n}$) & Truth \texttt{GenParticle} & 2.233 & 2.394 vs.\ 2.095 & $+0.298$ ($+0.168\sigma$) & $+0.238$ \\
+Soft constituent count $n_{\mathrm{soft}}$ ($p_T<2\text{ GeV}$) & Truth \texttt{GenParticle} & 25.23 & 26.27 vs.\ 24.34 & $+1.93$ ($+0.163\sigma$) & $+0.230$ \\
+Neutral-sector invariant mass $m_{\mathrm{neut}}$ [GeV] & Truth \texttt{GenParticle} & 15.94 & 16.83 vs.\ 15.38 & $+1.45$ ($+0.142\sigma$) & $+0.169$ \\
+Charged-sector invariant mass $m_{\mathrm{ch}}$ [GeV] & Truth \texttt{GenParticle} & 27.29 & 28.13 vs.\ 26.89 & $+1.24$ ($+0.082\sigma$) & $+0.096$ \\
+Outer-annulus fraction $f_{\mathrm{outer}}$ ($0.5<\Delta R<0.8$) & Truth \texttt{GenParticle} & 0.0448 & 0.0474 vs.\ 0.0443 & $+0.0031$ ($+0.060\sigma$) & $+0.076$ \\
+Soft energy fraction $f_{\mathrm{soft}}$ ($p_T<2\text{ GeV}$) & Truth \texttt{GenParticle} & 0.0765 & 0.0779 vs.\ 0.0756 & $+0.0024$ ($+0.054\sigma$) & $+0.080$ \\
+Neutral-hadron energy fraction $f_{\mathrm{nhad}}$ & Truth \texttt{GenParticle} & 0.1034 & 0.1066 vs.\ 0.1012 & $+0.0054$ ($+0.040\sigma$) & $+0.081$ \\
+\midrule
+Reco jet mass $m_{\mathrm{rec}}$ [GeV] & Reco 15D ($Y^{(2)}$) & 39.48 & 39.94 vs.\ 40.19 & $-0.24$ ($-0.011\sigma$) & --- \\
+Reco PF charged fraction $f_{\mathrm{ch}}^{\mathrm{PF}}$ & Reco 15D ($Y^{(2)}$) & 0.5297 & 0.5280 vs.\ 0.5315 & $-0.0035$ ($-0.023\sigma$) & $-0.027$ \\
+Reco PF neutral-hadron fraction $f_{\mathrm{nhad}}^{\mathrm{PF}}$ & Reco 15D ($Y^{(2)}$) & 0.2004 & 0.2040 vs.\ 0.2012 & $+0.0028$ ($+0.014\sigma$) & $+0.015$ \\
+Reco track mass $m_{\mathrm{trk}}$ [GeV] & Reco 15D ($Y^{(2)}$) & 19.21 & 19.28 vs.\ 19.69 & $-0.41$ ($-0.029\sigma$) & $-0.029$ \\
+Reco $p_T^{\mathrm{miss}}$ magnitude [GeV] & Reco 15D ($Y^{(2)}$) & 233.9 & 233.4 vs.\ 237.0 & $-3.55$ ($-0.045\sigma$) & $-0.040$ \\
+Reco jet width & Reco 15D ($Y^{(2)}$) & 0.835 & 0.844 vs.\ 0.832 & $+0.012$ ($+0.063\sigma$) & $+0.065$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Run-2 CMS 11-observable sweep at equal detector budget ($N=32\text{k}$, 20 trials, $B=0.376$, unified $\chi^2$ certifier on R4 $15\%$ hadronic $W$), mapping the dimensionless noise-to-residual ratio $\rho=\E[\Var(g\mid X)]/\E[r_g^2]$, signal-to-ambiguity ratio $\mathrm{SAR}=|\theta_{\mathrm{R4}}-\theta_{\mathrm{Py8}}|/W_{\mathrm{res},k=2}$, equal-budget widths ($k=1$, split FLCI, $k=2$), R4 two-sided 95\% CL exclusion flips (Py8 / Both Py8+HW7), and R1/R3 null coverage verification. Narrow hard bins ($\rho\le 0.14$) transparently delineate the boundary where $k=2$ yields no gain.}
+\label{tab:obs_rho_sweep}
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Observable & $\rho$ & Asymp. & $\mathrm{SAR}$ & $W_{k=1}$ & $W_{\mathrm{FLCI}}$ & $W_{k=2}$ & vs.\ $k=1$ / FLCI & Excl.\ $k=1$ / FL / $k=2$ (Both) & R1/R3 Null \\
+\midrule
+Mean $m_{\mathrm{SD}}$ [GeV] & 0.85 & $-26.5\%$ & 0.89 & 10.08 & 9.36 & \textbf{8.48} & $-15.9\%$ / $-9.5\%$ & 4 / 19 / \textbf{20} (0) & 20/20, 20/20 \\
+Mean $m_J$ [GeV] & 0.58 & $-20.6\%$ & 0.76 & 7.76 & 7.22 & \textbf{6.81} & $-12.2\%$ / $-5.8\%$ & 1 / 8 / \textbf{19} (\textbf{19}) & 20/20, 20/20 \\
+$W_{\mathrm{1D}}^{\mathrm{SD}}$ smooth & 0.48 & $-17.9\%$ & 0.76 & 0.1128 & 0.1068 & \textbf{0.1003} & $-11.1\%$ / $-6.1\%$ & 0 / 0 / \textbf{16} (0) & 20/20, 20/20 \\
+$W_{\mathrm{2D}}$ smooth $(m,\tau_{21})$ & 0.40 & $-15.5\%$ & 0.94 & 0.0890 & 0.0841 & \textbf{0.0801} & $-9.9\%$ / $-4.7\%$ & 1 / 5 / \textbf{20} (0) & 20/20, 20/20 \\
+$W_{\mathrm{1D}}$ smooth $m$ & 0.39 & $-15.2\%$ & 0.68 & 0.1151 & 0.1094 & \textbf{0.1045} & $-9.2\%$ / $-4.5\%$ & 0 / 0 / 1 (0) & --- \\
+$h_{\mathrm{2D}}$ smooth $(m_{\mathrm{SD}},\tau_{21})$ & 0.35 & $-14.0\%$ & 0.85 & 0.0901 & 0.0854 & \textbf{0.0823} & $-8.6\%$ / $-3.6\%$ & 0 / 0 / \textbf{12} (0)$^\dagger$ & 20/20, 20/20 \\
+\midrule
+Hard window $m\in[68,92]$ & 0.23 & $-9.8\%$ & 0.47 & 0.1643 & 0.1576 & 0.1565 & $-4.8\%$ / $-0.7\%$ & 0 / 0 / 0 (0) & --- \\
+Hard window $m_{\mathrm{SD}}\in[62,90]$ & 0.19 & $-8.4\%$ & 0.52 & 0.1537 & 0.1476 & 0.1480 & $-3.7\%$ / $+0.2\%$ & 0 / 0 / 0 (0) & --- \\
+Hard bin $m\in[84,98)$ & 0.14 & $-6.3\%$ & 0.41 & 0.1081 & 0.1101 & 0.1101 & $+1.8\%$ / $-0.1\%$ & 0 / 0 / 0 (0) & --- \\
+Hard bin $m\in[74,86)$ & 0.08 & $-3.6\%$ & 0.36 & 0.1342 & 0.1306 & 0.1345 & $+0.2\%$ / $+3.0\%$ & 0 / 0 / 0 (0) & --- \\
+Hard bin $m\in[72,84)$ & 0.07 & $-3.5\%$ & 0.27 & 0.1414 & 0.1377 & 0.1410 & $-0.3\%$ / $+2.4\%$ & 0 / 0 / 0 (0) & --- \\
+\bottomrule
+\multicolumn{10}{l}{\tiny $^\dagger$At heuristic $B_{2\mathrm{D}}=0.185$, simultaneous Py8+HW7 exclusion on $h_{\mathrm{2D}}$ jumps $14/20$ ($k=1$) $\to 20/20$ ($k=2$); under nonnegative-$\chi^2$ LQM with 2D interaction basis at $B=0.376$ (Table~\ref{tab:exclusion}), $h_{\mathrm{2D}}$ attains $20/20$ Py8 and $6/20$ Both.}
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{HL-LHC CMS Phase-II \textsc{PUPPI} pileup benchmark across $\langle\mu\rangle\in\{0,60,140,200\}$ ($256{,}000$ \textsc{Delphes} calls; $N=32\text{k}$ equal budget, 20 trials, $B=0.376$). Top block: 16k-pair physical jet-mass validation contrasting unmitigated Raw AK8 against official Phase-II \textsc{PUPPI} AK8 (note the $\langle\mu\rangle=0$ \textsc{PUPPI} reconstructed mean $28.3\text{ GeV}$ vs.\ $45.5\text{ GeV}$ truth reflects the official \texttt{CMS\_PhaseII\_Substructure\_200PU.tcl} neutral-threshold and \textsc{PUPPI} weighting at zero pileup) plus measured single-core \textsc{Delphes} runtime per 1k calls (hard-scatter CPU: \textsc{Pythia}~8 $28.7\text{ s/1k}$, \textsc{Herwig}~7 $149.2\text{ s/1k}$; in production pileup-premixing workflows, the two draws $Y^{(1)},Y^{(2)}$ must overlay independent minimum-bias samples to preserve $Y^{(1)}\perp Y^{(2)}\mid X$). Middle block: all 6 observables $\times$ 4 $\langle\mu\rangle$ = 24 Phase-II points plotted in Fig.~2(b) of the main text (reporting R4 $\rho$, R4 $k=2$ vs.\ $k=1$, and R4 vs.\ split FLCI; R1 $\rho$ and R1 vs.\ split FLCI shown in parentheses where audited for null coverage). Bottom block: R5 $+2.5\%$ JES with exact non-asymptotic predictable-betting CRN transfer across $D_{\max}\in\{1.0, 2.0, 4.0\}$ ($\max D \le 0.970$; $\epsilon_{2,P}^{\mathrm{bet}}=0.1348, 0.1382, 0.1387, 0.1387$ at $D_{\max}=1.0$, matching Run-2's $0.1383$; $0.1655$--$0.1699$ at $D_{\max}=2.0$; $0.2173$--$0.2207$ at $D_{\max}=4.0$; $100\%$ observed coverage across all $640/640$ JES trials [$160$ plug-in + $480$ betting across $D_{\max}\in\{1.0,2.0,4.0\}$] and $640/640$ R1+R3 null trials).}
+\label{tab:hllhc_puppi}
+\tiny
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Metric / Benchmark ($N=32\text{k}$ calls, 20 trials) & $\langle\mu\rangle = 0$ & $\langle\mu\rangle = 60$ & $\langle\mu\rangle = 140$ & $\langle\mu\rangle = 200$ \\
+\midrule
+Raw AK8 reco mean $m$ / paired jitter [GeV] & 42.3 / 5.97 & 154.6 / 23.70 & 279.2 / 33.62 & 371.0 / 40.65 \\
+\textsc{PUPPI} AK8 reco mean $m$ (truth 45.5) / jitter [GeV] & 28.3 / 4.09 & 37.9 / 5.64 & 41.4 / 6.90 & 42.5 / 7.32 \\
+\textsc{PUPPI} Soft Drop $m_{\mathrm{SD}}$ paired jitter [GeV] & 5.74 & 7.78 & 9.07 & 9.73 \\
+\textsc{Delphes} Phase-II \textsc{PUPPI} runtime [s / 1k calls] & 10.0 & 124.2 & 260.6 & 364.9 \\
+\midrule
+R4 $m_J$: $\rho$ / vs.\ $k=1$ / FLCI (R1 $\rho$, FLCI) & $0.24 / -3.6\% / +4.6\%$ ($0.23,+2.8\%$) & $0.38 / -7.8\% / +0.7\%$ ($0.36,-1.2\%$) & $\mathbf{0.51 / -10.5\% / -2.6\%}$ ($0.51,\mathbf{-4.6\%}$) & $0.46 / -9.6\% / -1.9\%$ ($0.48,-2.6\%$) \\
+R4 $m_J$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 0 / 0 / 1 & 2 / 9 / \textbf{12} & 0 / 0 / \textbf{13} & 0 / 1 / \textbf{6} \\
+R4 $m_{\mathrm{SD}}$: $\rho$ / vs.\ $k=1$ / FLCI (R1 $\rho$, FLCI) & $0.23 / -6.1\% / +1.7\%$ ($0.23,+0.8\%$) & $0.53 / -10.3\% / -1.6\%$ ($0.54,-2.9\%$) & $\mathbf{0.63 / -12.8\% / -5.1\%}$ ($0.65,\mathbf{-6.2\%}$) & $\mathbf{0.62 / -11.8\% / -4.2\%}$ ($0.61,-5.0\%$) \\
+R4 $m_{\mathrm{SD}}$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 0 / 0 / 0 & 2 / 8 / \textbf{15} & 0 / 0 / \textbf{13} & 0 / 3 / \textbf{14} \\
+R4 $W_{\mathrm{2D}}$: $\rho$ / vs.\ $k=1$ / FLCI (R1 $\rho$, FLCI) & $0.16 / -4.3\% / +2.0\%$ ($0.16,+1.0\%$) & $0.32 / -8.1\% / -0.9\%$ ($0.33,-1.7\%$) & $\mathbf{0.36 / -7.8\% / -1.3\%}$ ($0.37,\mathbf{-4.1\%}$) & $0.32 / -7.2\% / -0.8\%$ ($0.36,-3.5\%$) \\
+R4 $W_{\mathrm{2D}}$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 0 / 0 / 0 & 0 / 2 / \textbf{14} & 0 / 0 / \textbf{15} & 0 / 0 / \textbf{7} \\
+R4 $W_{\mathrm{1D}}^{\mathrm{SD}}$ smooth: $\rho$ / vs.\ $k=1$ / FLCI & $0.13 / -2.2\% / +3.5\%$ & $0.29 / -6.2\% / +0.2\%$ & $0.33 / -6.2\% / -0.2\%$ & $0.32 / -6.5\% / -0.8\%$ \\
+R4 $h_{\mathrm{2D}}$ $(m_{\mathrm{SD}},\tau_{21})$: $\rho$ / vs.\ $k=1$ (R1 $\rho$, FLCI) & $0.13 / -2.5\%$ ($0.13,+1.3\%$) & $0.27 / -7.2\%$ ($0.28,-1.6\%$) & $0.31 / -6.6\%$ ($0.31,-2.4\%$) & $0.28 / -6.2\%$ ($0.30,-1.9\%$) \\
+R4 $h_{\mathrm{2D}}$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 0 / 0 / 0 & 0 / 1 / 4 & 0 / 0 / 4 & 0 / 0 / 1 \\
+R4 hard bin $m\in[68,92]$: $\rho$ / vs.\ $k=1$ / FLCI & $0.07 / -1.4\% / +3.0\%$ & $0.16 / -2.5\% / +2.5\%$ & $0.15 / -2.1\% / +2.5\%$ & $0.15 / -1.8\% / +2.7\%$ \\
+\midrule
+R5 $+2.5\%$ JES (plug-in): $m_J$ vs.\ $k=1$ / FLCI & $-3.7\%$ / $+2.0\%$ & $-4.5\%$ / $+1.4\%$ & \textbf{$-6.6\%$ / $-1.0\%$} & $-5.1\%$ / $+0.5\%$ \\
+R5 $+2.5\%$ JES (bet.\ $D_{\max}=1.0$): $m_J$ vs.\ $k=1$ / FLCI & $-2.0\%$ / $+3.0\%$ & $-3.9\%$ / $+1.2\%$ & \textbf{$-5.1\%$ / $-0.0\%$} & $-3.8\%$ / $+1.2\%$ \\
+R5 $+2.5\%$ JES (plug-in): $m_{\mathrm{SD}}$ vs.\ $k=1$ / FLCI & $-4.4\%$ / $+1.3\%$ & $-5.6\%$ / $+0.5\%$ & \textbf{$-6.8\%$ / $-1.1\%$} & $-6.6\%$ / $-0.9\%$ \\
+R5 $+2.5\%$ JES (bet.\ $D_{\max}=1.0$): $m_{\mathrm{SD}}$ vs.\ $k=1$ / FLCI & $-3.6\%$ / $+1.6\%$ & $-4.4\%$ / $+1.1\%$ & \textbf{$-5.9\%$ / $-0.7\%$} & $-3.5\%$ / $+1.7\%$ \\
+R5 $+2.5\%$ JES (bet.\ $D_{\max}=2.0$): $m_J$ / $m_{\mathrm{SD}}$ vs.\ $k=1$ & $-2.4\%$ / $-2.3\%$ & $-2.4\%$ / $-3.8\%$ & \textbf{$-4.6\%$ / $-4.1\%$} & $-2.4\%$ / $-3.8\%$ \\
+R5 $+2.5\%$ JES (bet.\ $D_{\max}=4.0$): $m_J$ / $m_{\mathrm{SD}}$ vs.\ $k=1$ & $-1.3\%$ / $-0.8\%$ & $-2.5\%$ / $-2.9\%$ & \textbf{$-2.1\%$ / $-3.9\%$} & $-1.9\%$ / $-2.5\%$ \\
+Observed coverage (R1+R3 null / R5 JES all $D_{\max}$) & 160/160 / 160/160 & 160/160 / 160/160 & 160/160 / 160/160 & 160/160 / 160/160 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{High-statistics convergence, $f_W$-scan $W$-observable certification, and parametric JES-profiling comparison ($N=32\text{k}$ calls, $n_Q=12\text{k}$ data). \textbf{Top}: $100$-trial independent-subsampling \textsc{SingleMM-KL} ($32\text{k}\times 1$) vs.\ \textsc{PairedMM-KL} ($16\text{k}\times 2$) bias/SD/RMSE across R1--R5, eliminating small-sample ($5$--$8$-trial) variance noise: halving unique particle events slightly raises MC variance ($1.05\times$--$1.91\times$) while reducing regularization bias in R3--R5, confirming that $k=2$'s primary advantage lies in robust certification. \textbf{Middle}: $f_W\in\{0\%,1\%,2\%,5\%,10\%,15\%\}$ scan on $W$-window $[68,92]\text{ GeV}$ ($50$-trial point RMSE; $20$-trial $B=0.376$ widths) and smooth $W$ taggers ($W_{\mathrm{2D}}$, $h_{\mathrm{2D}}$), showing consistent $k=2$ width gains ($-8.5\%$ to $-12.1\%$ vs.\ $k=1$; $-4.0\%$ to $-7.8\%$ vs.\ split FLCI) and $20/20$ coverage everywhere. \textbf{Bottom}: 1D parametric profiled-JES unfolding (Profile \textsc{OmniFold}-style~\cite{Chan2023ProfiledUnfolding,Zhu2025ProfileOmniFold} with auxiliary $\sigma_{\mathrm{JES}}=2.5\%$ scaling $(m,p_T)$ per \textsc{Delphes}'s \texttt{JetEnergyScale}) excels on pure parametric \textsc{Pythia}~8+$2.5\%$ JES ($20/20$ coverage, $1.01\text{ GeV}$ width), but---because it parameterizes only a 1D JES nuisance without hadronization/fragmentation nuisance parameters---suffers nuisance-parameter pull ($\hat{\nu}=+1.54\%$ vs.\ $+2.5\%$) and coverage breakdown ($0/20$, $+1.09\text{ GeV}$ bias) under composite \textsc{Herwig}~7+$2.5\%$ JES (R5), illustrating the distinct assumption boundaries of low-variance parametric profiling vs.\ nonparametric \textsc{Luoshen} $\text{Local-}W_2$+CRN ($20/20$ coverage).}
+\label{tab:v6_closures}
+\tiny
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{l}{\textbf{Panel A: $100$-trial \textsc{SingleMM-KL} ($32\text{k}\times 1$) vs.\ \textsc{PairedMM-KL} ($16\text{k}\times 2$) Point-Estimation Convergence}} \\
+\midrule
+Regime & $m_J$ Bias / SD / RMSE ($k=1$) & $m_J$ Bias / SD / RMSE ($k=2$) & $W$-win Bias / SD / RMSE ($k=1$) & $W$-win Bias / SD / RMSE ($k=2$) & $W$-win Var ratio & $W$-win RMSE $\Delta$ \\
+\midrule
+R1 Closure       & $-0.100 / 0.125 / 0.159$ & $-0.130 / 0.128 / 0.182$ & $+0.0024 / 0.0012 / 0.0027$ & $+0.0021 / 0.0017 / 0.0027$ & $1.91\times$ & $-1.8\%$ \\
+R2 ATLAS A14     & $-0.433 / 0.122 / 0.450$ & $-0.457 / 0.117 / 0.471$ & $-0.0009 / 0.0013 / 0.0016$ & $-0.0010 / 0.0016 / 0.0019$ & $1.51\times$ & $+22.0\%$ \\
+R3 \textsc{Herwig}~7 & $+0.418 / 0.118 / 0.434$ & $+0.378 / 0.135 / \mathbf{0.401}$ & $+0.0038 / 0.0016 / 0.0041$ & $+0.0037 / 0.0021 / 0.0043$ & $1.80\times$ & $+4.7\%$ \\
+R4 $15\%$ $W$    & $-0.030 / 0.146 / 0.148$ & $\mathbf{-0.011} / 0.162 / 0.162$ & $-0.0045 / 0.0022 / 0.0050$ & $\mathbf{-0.0042} / 0.0031 / 0.0052$ & $1.91\times$ & $+2.6\%$ \\
+R5 HW7+JES       & $+1.682 / 0.119 / 1.686$ & $+1.676 / 0.136 / \mathbf{1.681}$ & $+0.0058 / 0.0015 / 0.0060$ & $\mathbf{+0.0046} / 0.0019 / \mathbf{0.0050}$ & $1.53\times$ & $\mathbf{-16.5\%}$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: $f_W$ Signal-Fraction Scan on $W$-Window $[68,92]$ \& Smooth $W$ Taggers ($50$-tr point, $20$-tr $B=0.376$ cert., $20/20$ cov.\ all)}} \\
+\midrule
+$f_W$ & OF / $k=1$ / $k=2$ $W$-win RMSE & Hard $W$ $k=2$ vs.\ $k=1$/FL & Smooth $W_{\mathrm{1D}}^{\mathrm{SD}}$ vs.\ $k=1$/FL & Smooth $W_{\mathrm{2D}}$ vs.\ $k=1$/FL & Smooth $h_{\mathrm{2D}}$ vs.\ $k=1$/FL & $W_{\mathrm{2D}}$ / $h_{\mathrm{2D}}$ Excl.\ ($k=1$/FL/$k=2$) \\
+\midrule
+$0\%$ (Null)  & $0.0020 / 0.0027 / 0.0027$ & $-5.7\%$ / $-2.2\%$ & $-11.5\%$ / $-7.3\%$ & $-10.2\%$ / $-5.8\%$ & $-9.3\%$ / $-5.1\%$ & $0/0/0$ \;|\; $0/0/0$ \\
+$1\%$         & $0.0024 / 0.0022 / 0.0026$ & $-5.4\%$ / $-1.8\%$ & $-12.1\%$ / $-7.8\%$ & $-10.4\%$ / $-6.0\%$ & $-9.5\%$ / $-5.3\%$ & $0/0/0$ \;|\; $0/0/0$ \\
+$2\%$         & $0.0027 / 0.0025 / 0.0031$ & $-4.9\%$ / $-1.3\%$ & $-11.4\%$ / $-6.9\%$ & $-10.1\%$ / $-5.6\%$ & $-9.1\%$ / $-4.7\%$ & $0/0/0$ \;|\; $0/0/0$ \\
+$5\%$         & $0.0087 / 0.0052 / \mathbf{0.0046}$ & $-5.0\%$ / $-1.3\%$ & $-11.2\%$ / $-6.7\%$ & $-9.7\%$ / $-5.0\%$ & $-8.5\%$ / $-4.0\%$ & $0/0/0$ \;|\; $0/0/0$ \\
+$10\%$        & $0.0142 / \mathbf{0.0028} / 0.0036$ & $-5.2\%$ / $-1.3\%$ & $-10.8\%$ / $-6.0\%$ & $-9.9\%$ / $-5.0\%$ & $-8.8\%$ / $-4.0\%$ & $0/0/0$ \;|\; $0/0/0$ \\
+$15\%$        & $0.0217 / \mathbf{0.0049} / 0.0051$ & $-4.6\%$ / $-0.6\%$ & $-11.0\%$ / $-6.0\%$ & $-9.5\%$ / $-4.3\%$ & $-9.0\%$ / $-4.0\%$ & $\mathbf{0/5/19}$ \;|\; $\mathbf{0/1/15}$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel C: 1D Parametric Profiled-JES Unfolding~\cite{Chan2023ProfiledUnfolding,Zhu2025ProfileOmniFold} vs.\ Nonparametric \textsc{Luoshen} $\text{Local-}W_2$+CRN (Mean Jet Mass [GeV])}} \\
+\midrule
+Target Regime & Method & Profiled $\hat{\nu}_{\mathrm{JES}}$ & Truth [GeV] & Bias [GeV] & 95\% CI Width [GeV] & Observed Coverage \\
+\midrule
+\textsc{Pythia}~8 + $2.5\%$ JES & 1D Profiled-JES + MM-KL (20 tr) & $+2.15\pm 0.26\%$ & 45.77 & $+0.08$ & \textbf{1.01} & \textbf{20/20} ($100\%$) \\
+\textsc{Pythia}~8 + $2.5\%$ JES & 1D Profiled-JES + \textsc{OmniFold} (8 tr) & $+2.18\pm 0.30\%$ & 45.77 & $+0.05$ & \textbf{0.79} & 7/8 ($87.5\%$) \\
+\midrule
+R5 (\textsc{Herwig}~7 + $2.5\%$ JES) & 1D Profiled-JES + MM-KL (20 tr) & $+1.54\pm 0.20\%$ (pulled) & 45.56 & $+1.09$ & 1.09 & \textbf{0/20} ($0\%$) \\
+R5 (\textsc{Herwig}~7 + $2.5\%$ JES) & 1D Profiled-JES + \textsc{OmniFold} (8 tr) & $+1.94\pm 0.70\%$ (pulled) & 45.56 & $+0.65$ & 2.58$^\ddagger$ & 7/8 ($87.5\%$)$^\ddagger$ \\
+R5 (\textsc{Herwig}~7 + $2.5\%$ JES) & \textsc{Luoshen} $\text{Local-}W_2$ + CRN ($16\text{k}\times 2$) & Nonparametric & 45.56 & --- & 9.78 (10.75 bet.) & \textbf{20/20} ($100\%$) \\
+\bottomrule
+\multicolumn{7}{p{1.22\textwidth}}{\tiny $^\ddagger$Profiled \textsc{OmniFold} on R5 retains $+0.65\text{ GeV}$ hadronization bias; its $7/8$ coverage stems from wide empirical trial-to-trial variance ($\SD=0.54\text{ GeV}$ inflating CI to $2.58\text{ GeV}$). Panel~B uses an independent trial seed stream (\texttt{410000+}) distinct from Table~\ref{tab:obs_rho_sweep} (\texttt{88000+}), explaining minor trial-level sampling differences at $f_W=15\%$ ($19/20$ vs.\ $20/20$ on $W_{\mathrm{2D}}$, $15/20$ vs.\ $12/20$ on $h_{\mathrm{2D}}$).}
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/figS1_B_sensitivity_frontier.pdf}
+  \caption{Simultaneous $B$-sensitivity frontier across $B\in[0.20,1.00]$ on Run-2 CMS R4 ($N=32\text{k}$ calls, 20 trials, zero extra re-simulation) via Theorem~\ref{thm:rates}(c). (a)~Mean jet-mass 95\% interval widths comparing pointwise $k=1$, split FLCI, pointwise $k=2$, and the 3-anchor simultaneous intersection frontier ($B_{\mathrm{anc}}\in\{0.24,0.42,0.80\}$, valid simultaneously $\forall B\ge 0$ with $20/20$ simultaneous R1/R3 null coverage across all $B\ge 0.376$): $k=2$ preserves $-9.0\%$ to $-13.2\%$ width reductions vs.\ simultaneous $k=1$ across the entire 5-fold range of $B$, while beating pointwise split FLCI for all $B\ge 0.376$ despite paying for continuum simultaneity. (b)~Simultaneous \textsc{Pythia}~8+\textsc{Herwig}~7 95\% CL exclusion rates vs.\ $B$: the $k=2$ exclusion flip persists robustly across the transition window ($m_J$ at $B=0.376$: $2,9\to 17,19/20$; $W_{\mathrm{2D}}$ at $B=0.30$: $0,1\to 12,16/20$).}
+  \label{fig:b_frontier}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Simultaneous $B$-sensitivity frontier across $B\in[0.20,1.00]$ on Run-2 CMS R4 ($15\%$ $W$, $N=32\text{k}$ calls, 20 trials, Theorem~\ref{thm:rates}(c), unified $\chi^2$ geometry matching Table~\ref{tab:obs_rho_sweep}). Reusing a single training-frozen bridge with 3-anchor intersection ($B_{\mathrm{anc}}\in\{0.24,0.42,0.80\}$, $\delta=0.05/6$ per side) yields intervals valid simultaneously for \emph{all} $B\ge 0$ with only $+2.3\%$--$+6.6\%$ width overhead relative to pointwise-tuned $k=2$ (and $0.0\%$ overhead at $B=0.376$ for the single-anchor zero-union-bound frontier). Observed simultaneous R1 and R3 null coverage across all $B\ge 0.376$ is $20/20$ in every row. For $h_{\mathrm{2D}}$ at $B=1.00$, lower-endpoint clipping at $0$ compresses both $k=1$ and $k=2$ widths, reducing the relative gain from $-9.0\%$ ($B=0.80$) to $-3.8\%$. Note that Table~\ref{tab:b_frontier} uses a regime-keyed trial seed stream distinct from Table~\ref{tab:obs_rho_sweep}, accounting for minor 20-trial sampling differences at $B=0.376$ ($m_J$: $2/9/19$ vs.\ $1/8/19$; $m_{\mathrm{SD}}$: $7/18/20$ vs.\ $4/19/20$; $h_{\mathrm{2D}}$: $0/0/16$ vs.\ $0/0/12$).}
+\label{tab:b_frontier}
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Observable / $B$ & $W_{k=1}$ (pw / sim3) & $W_{\mathrm{FLCI}}$ (split) & $W_{k=2}$ (pw) & $W_{k=2}^{\mathrm{sim,3}}$ ($\forall B$) & Sim3 vs.\ $k=1_{\mathrm{sim3}}$ / FLCI & Py8 Excl.\ ($k=1$/FL/$k=2$/sim3) & Both Excl.\ ($k=1$/FL/$k=2$/sim3) \\
+\midrule
+$m_J$ ($B=0.25$) & 5.58 / 5.76 & 5.05 & 5.00 & 5.18 & $-10.0\%$ / $+2.6\%$ & 20 / 20 / 20 / 20 & 20 / 20 / 20 / 20 \\
+$m_J$ ($B=0.376$) & 7.74 / 7.97 & 7.20 & \textbf{6.82} & \textbf{7.06} & $-11.4\%$ / $-2.0\%$ & 2 / 9 / \textbf{19} / \textbf{17} & 2 / 9 / \textbf{19} / \textbf{17} \\
+$m_J$ ($B=0.465$) & 9.28 / 9.50 & 8.72 & \textbf{8.11} & \textbf{8.38} & $-11.8\%$ / $-3.9\%$ & 0 / 0 / \textbf{6} / \textbf{2} & 0 / 0 / \textbf{6} / \textbf{2} \\
+$m_J$ ($B=0.80$) & 15.07 / 15.27 & 14.44 & \textbf{13.08} & \textbf{13.38} & $-12.4\%$ / $-7.4\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+$m_J$ ($B=1.00$) & 18.55 / 19.14 & 17.85 & \textbf{16.12} & \textbf{16.61} & $-13.2\%$ / $-7.0\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+\midrule
+$m_{\mathrm{SD}}$ ($B=0.25$) & 7.25 / 7.49 & 6.57 & \textbf{6.23} & \textbf{6.49} & $-13.4\%$ / $-1.2\%$ & 20 / 20 / 20 / 20 & 0 / 0 / \textbf{8} / \textbf{5} \\
+$m_{\mathrm{SD}}$ ($B=0.376$) & 10.08 / 10.39 & 9.37 & \textbf{8.47} & \textbf{8.81} & $-15.2\%$ / $-5.9\%$ & 7 / 18 / \textbf{20} / \textbf{20} & 0 / 0 / 0 / 0 \\
+$m_{\mathrm{SD}}$ ($B=0.465$) & 12.08 / 12.36 & 11.34 & \textbf{10.06} & \textbf{10.35} & $-16.3\%$ / $-8.8\%$ & 0 / 0 / \textbf{19} / \textbf{15} & 0 / 0 / 0 / 0 \\
+$m_{\mathrm{SD}}$ ($B=0.80$) & 19.67 / 19.93 & 18.78 & \textbf{16.16} & \textbf{16.53} & $-17.1\%$ / $-12.0\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+$m_{\mathrm{SD}}$ ($B=1.00$) & 24.22 / 24.92 & 23.22 & \textbf{19.85} & \textbf{20.45} & $-18.0\%$ / $-11.9\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+\midrule
+$W_{\mathrm{2D}}$ ($B=0.30$) & 0.0731 / 0.0762 & 0.0683 & \textbf{0.0662} & 0.0692 & $-9.2\%$ / $+1.3\%$ & 20 / 20 / 20 / 20 & 0 / 1 / \textbf{16} / \textbf{12} \\
+$W_{\mathrm{2D}}$ ($B=0.376$) & 0.0887 / 0.0909 & 0.0839 & \textbf{0.0797} & \textbf{0.0822} & $-9.7\%$ / $-2.0\%$ & 2 / 8 / \textbf{20} / \textbf{20} & 0 / 0 / 2 / 0 \\
+$W_{\mathrm{2D}}$ ($B=0.465$) & 0.1071 / 0.1092 & 0.1020 & \textbf{0.0955} & \textbf{0.0977} & $-10.5\%$ / $-4.2\%$ & 0 / 0 / \textbf{7} / \textbf{6} & 0 / 0 / 0 / 0 \\
+$W_{\mathrm{2D}}$ ($B=0.80$) & 0.1762 / 0.1781 & 0.1703 & \textbf{0.1554} & \textbf{0.1587} & $-10.9\%$ / $-6.8\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+$W_{\mathrm{2D}}$ ($B=1.00$) & 0.2176 / 0.2242 & 0.2111 & \textbf{0.1921} & \textbf{0.1980} & $-11.7\%$ / $-6.2\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+\midrule
+$h_{\mathrm{2D}}$ ($B=0.25$) & 0.0636 / 0.0651 & 0.0591 & \textbf{0.0589} & 0.0607 & $-6.8\%$ / $+2.8\%$ & 20 / 20 / 20 / 20 & 0 / 2 / \textbf{17} / \textbf{15} \\
+$h_{\mathrm{2D}}$ ($B=0.376$) & 0.0902 / 0.0924 & 0.0855 & \textbf{0.0823} & \textbf{0.0848} & $-8.2\%$ / $-0.8\%$ & 0 / 0 / \textbf{16} / \textbf{14} & 0 / 0 / 0 / 0 \\
+$h_{\mathrm{2D}}$ ($B=0.80$) & 0.1801 / 0.1819 & 0.1742 & \textbf{0.1622} & \textbf{0.1656} & $-9.0\%$ / $-5.0\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+$h_{\mathrm{2D}}$ ($B=1.00$) & 0.2106 / 0.2132 & 0.2160 & \textbf{0.2004} & \textbf{0.2052} & $-3.8\%$ / $-5.0\%$ & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Tuned and regularized 6D \textsc{OmniFold} controls on Run-2 R4 ($N=32\text{k}$ calls, $n_Q=12\text{k}$, 5 trials; 15-replicate cold-start bootstrap on Trial~0 for the leading tuned MLP and boosted-tree variants) and on the exact $4.61\text{ GeV}$ Witness~B counterexample ($48.86$ vs.\ $44.25\text{ GeV}$). Across wider early-stopped cosine-LR MLPs, reduced-iteration regularization ($n_{\mathrm{iter}}=3,4$ per Ref.~\cite{Canelli2026PracticalGuide}), and non-neural gradient-boosted trees (\texttt{HistGradientBoostingClassifier}), all six 6D \textsc{OmniFold} variants remain at $W_1=1.14$--$1.72\text{ GeV}$ ($>3\times$ \textsc{PairedMM-KL}'s $0.37\text{ GeV}$), fail simultaneous 10-bin coverage ($0\%$, $\chi^2_9=331$ for baseline 100b and $673$--$1085$ for the two newly bootstrapped tuned/GBDT variants), and miss the $4.61\text{ GeV}$ Witness~B shift (recovering $+0.24$ to $+0.94\text{ GeV}$).}
+\label{tab:of_controls}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lccccc}
+\toprule
+6D \textsc{OmniFold} Variant ($32\text{k}\times 1$) & R4 $W_1\pm\SD$ [GeV] & R4 $m$ Bias / RMSE & R4 $W$-win RMSE & R4 15-boot sim10 ($\chi^2_9$) & Witness~B $\Delta_{\mathrm{rec}}$ (vs.\ $4.61$) \\
+\midrule
+Baseline MLP $[64,64]$, $n_{\mathrm{iter}}=6$ (no ES)$^\dagger$ & $1.143\pm 0.190$ & $-0.107 / 0.472$ & $0.0181$ & 0\% ($331.0$, 100b)$^\dagger$ & $+0.94\text{ GeV}$ ($+0.41$, 100b)$^\dagger$ \\
+Reg.\ MLP $[64,64]$ + Val.\ ES, $n_{\mathrm{iter}}=3$ & $1.371\pm 0.146$ & $-0.172 / 0.376$ & $0.0261$ & --- & --- \\
+Wide MLP $[128,128]$ + Cosine/ES, $n_{\mathrm{iter}}=4$ & $1.266\pm 0.070$ & $-0.301 / 0.385$ & $0.0255$ & \textbf{0\%} ($6/10$, $\chi^2_9=1084.8$) & $+0.75\text{ GeV}$ \\
+Wide MLP $[128,128]$ + Cosine/ES, $n_{\mathrm{iter}}=6$ & $1.544\pm 0.557$ & $+0.376 / 0.924$ & $0.0214$ & --- & --- \\
+Boosted-Tree (GBDT, depth 5, ES), $n_{\mathrm{iter}}=4$ & $1.718\pm 0.092$ & $-1.748 / 1.750$ & $0.0278$ & \textbf{0\%} ($6/10$, $\chi^2_9=673.2$) & $+0.24\text{ GeV}$ \\
+Boosted-Tree (GBDT, depth 5, ES), $n_{\mathrm{iter}}=6$ & $1.689\pm 0.096$ & $-1.714 / 1.718$ & $0.0282$ & --- & --- \\
+\bottomrule
+\multicolumn{6}{p{0.96\textwidth}}{\footnotesize $^\dagger$Columns 2--4 and $+0.94\text{ GeV}$ come from the 5-trial independent-subsampling control batch (\texttt{run\_inpac\_v7\_prl\_polish.py}, 15-boot sim10 cov.\ $0\%$), whereas the parenthetical 100-bootstrap values ($\chi^2_9=331.0$, $+0.41\text{ GeV}$) come from the primary fixed-target R4 benchmark ($W_1=1.478\text{ GeV}$, Table~\ref{tab:modern_baselines}).}
+\end{tabular}
+\end{table*}
+
+\FloatBarrier
+\textbf{Archival $k=1$ compatibility and synthetic exclusion frontier.} On legacy $k=1$ public datasets such as Zenodo~3548091~\cite{KomiskeZenodo2019}, \textsc{Luoshen} degrades gracefully to valid $k=1$ certification (observed $100\%$ coverage without requiring re-simulation). In synthetic 6D high-tail benchmarks where detector shift scales smoothly, replacing global $L_2+W_1$ certification with \textsc{LQM-KL}+$\text{Local-}W_2$ expands the certifiable detector-shift tolerance by $2.72\times$ at $B=0.15$ and $4.39\times$ at $B=0.35$, while achieving narrower mean-mass intervals than \textsc{OmniFold} bootstrap at $N=32\text{k}$ ($1.37$ vs.\ $1.84\text{ GeV}$).
+
+\FloatBarrier
+% =============================================================================
+\section{Standalone \texorpdfstring{\textsc{Geant4}}{Geant4}~11.2.0 (\texorpdfstring{\texttt{FTFP\_BERT}}{FTFP\_BERT}) Full-Shower and Premixed-Pileup Validation}
+\label{sec:geant4}
+% =============================================================================
+
+To test whether microscopic effective-response mismatch, dimensionless $\rho$-scaling, and high-pileup equal-budget gains persist under authentic microscopic particle transport and hadronic showering---rather than parameterized fast-simulation smearing---we built and executed a standalone native C++ \textsc{Geant4}~11.2.0~\cite{Geant4} (\texttt{FTFP\_BERT} physics list) paired simulation and cell-level pileup-premixing pipeline totaling \textbf{$127{,}600$ full-shower \textsc{Geant4} calls} (\texttt{simulation/geant4\_fullsim/g4\_cms\_sim\_v2.cc}, \texttt{experiments/run\_inpac\_v9\_geant4\_closure.py}).
+
+\subsection{Detector Geometry, Zero-Overlap Check, Calibration, and Transparent Scope Boundaries}
+
+\begin{itemize}
+  \item \textbf{CMS-inspired zero-overlap detector geometry}: A unified $3.8\text{ T}$ solenoidal interior ($R<1.54\text{ m}$, $|z|<3.25\text{ m}$) houses 6 concentric silicon barrel shells ($|z|<1.35\text{ m}$) plus 4 silicon endcap disks per side ($|z|=1.45$--$2.80\text{ m}$, total tracker material $\sim 0.27\,X_0$) and a $23\text{ cm}$ homogeneous $\mathrm{PbWO}_4$ electromagnetic calorimeter ($25.8\,X_0$, $\Delta\eta\times\Delta\phi = 0.020\times 0.01745$), surrounded by a $10\text{ cm}$ aluminum cryostat and a 17-layer CuZn30 brass ($50\text{ mm}$) / polystyrene scintillator ($3.7\text{ mm}$) sampling hadronic calorimeter ($\sim 6.8\,\lambda_I$ total, $\Delta\eta\times\Delta\phi = 0.0882\times 0.0873$, exact $5:1$ ECAL:HCAL $\phi$ alignment) with \texttt{G4EmSaturation} Birk's quenching ($k_B=0.126\text{ mm/MeV}$). Running \textsc{Geant4}'s built-in surface overlap check (\texttt{pSurfChk = true}) verifies \textbf{118/118 volumes \texttt{OK!} (zero geometry overlaps)}.
+  \item \textbf{Single-particle 50 GeV calibration (\texttt{cut = 1.0 mm}, 100 particles each)}: $e^-$ $49.58\pm 0.13\text{ GeV}$ ($99.2\%$ containment); $\gamma$ $49.53\pm 0.36\text{ GeV}$ ($3/100$ real silicon pair-conversion tracks); $\pi^+$ calibrated to $c_{\mathrm{HCAL}}=126.4436$ ($\sigma/E=15.41\%$, paired-seed correlation $0.0455$); $K_L^0$ $47.41\text{ GeV}$ ($1/100$ secondary track).
+  \item \textbf{Production budget ($127{,}600$ \textsc{Geant4} calls, 0 NaNs)}: $64{,}000$ nominal \textsc{Pythia}~8 Monash paired calls ($32\text{k}$ events $\to 26{,}497$ truth-fiducial $p_T\ge 150\text{ GeV}, |\eta|<2.0$); $20{,}000$ \textsc{Herwig}~7.2.3 paired calls ($10\text{k}\to 8{,}081$ fiducial); $10{,}000$ R1 \textsc{Pythia}~8 single calls ($8{,}329$ fiducial); $5{,}000$ $Z+W$ single calls ($4{,}015$ fiducial); $5{,}000$ A14 single calls ($4{,}184$ fiducial); $20{,}000$ native $14\text{ TeV}$ \textsc{Pythia}~8 \texttt{SoftQCD:inelastic} minimum-bias showers stored in a sparse binary library ($333\text{ MB}$); and $3{,}600$ P0 audit calls (production-cut invariance and MinBias library convergence). Each paired draw resets \texttt{CLHEP::MixMaxRng} via 64-bit SplitMix64-hashed seeds; all 520 atomic HTCondor shards passed with zero NaNs.
+  \item \textbf{Explicit scope and modeling-boundary disclosures}: (i)~Our detector is a standalone CMS-inspired \textsc{Geant4} setup rather than official collaboration \textsc{CMSSW}/\textsc{Athena} geometry or electronics digitization. (ii)~In \texttt{PF-CHS-CS}, reconstructed tracks never read \texttt{ParentID}, \texttt{PDG}, or truth vertex momentum (tracks are fitted solely from $\ge 4$ silicon layer hits with an inner seed hit using a universal pion mass hypothesis), \emph{but} silicon hits are grouped by \textsc{Geant4} \texttt{TrackID} (truth-assisted hit pattern recognition); to isolate pure shower and pileup physics without any track-association step, every audit is duplicated identically on zero-track pure-calorimeter \texttt{CaloJet-CS}. (iii)~Pileup overlay performs cell-level energy-deposit premixing with ideal-vertex charged-hadron subtraction (removing MinBias charged tracks) plus \textsc{FastJet} Constituent Subtraction~\cite{Berta2014ConstituentSub} rather than full detector digitization or \textsc{PUPPI}. (iv)~Reconstructed fiducial failures ($p_{T,\mathrm{rec}}<150\text{ GeV}$ or $|\eta_{\mathrm{rec}}|\ge 2.0$) map explicitly into the absorbing state $\varnothing$ ($g(\varnothing)=0$, Remark~\ref{rem:acceptance}), preserving $Y^{(1)}\perp Y^{(2)}\mid X$ exactly.
+\end{itemize}
+
+\subsection{Exact \texorpdfstring{$2\times 2$}{2x2} Orthogonal ANOVA Decomposition of Shower, Pileup, and Nonlinear Interaction}
+
+For a fixed hard-scatter event $X$, independent \textsc{Geant4} shower seeds $S\in\{S_1,S_2\}$, and independent minimum-bias pileup draws $B\in\{B_1,B_2\}$ (each drawn i.i.d.\ with replacement and random $\phi$-rotation from the $20{,}000$-event MinBias library), cell-level premixing evaluates all four factorial cells $(R_{11},R_{12},R_{21},R_{22})$ corresponding to $(S_1+B_1,\; S_1+B_2,\; S_2+B_1,\; S_2+B_2)$ at \emph{zero extra \textsc{Geant4} calls}. Decomposing the single-draw residual orthogonally as $R(X,S,B) = \mu(X) + a_X(S) + b_X(B) + c_X(S,B)$ with $\E[a_X\mid X]=\E[b_X\mid X]=\E[c_X\mid X,S]=\E[c_X\mid X,B]=0$ yields the exact four-way variance identity
+\begin{equation}
+  M_{\mathrm{single}} := \E[R^2] = A + V_S + V_B + V_{SB}, \qquad A := \E[\mu(X)^2],
+  \label{eq:g4_anova}
+\end{equation}
+where $V_S=\E[a_X^2]$ is pure hard-scatter shower variance, $V_B=\E[b_X^2]$ is pure pileup-background variance, and $V_{SB}=\E[c_X^2]$ is the nonlinear shower--pileup interaction induced by anti-$k_t$ clustering, Soft Drop grooming, particle-flow matching, and Constituent Subtraction. Defining the cross-difference $D := R_{11} - R_{12} - R_{21} + R_{22}$, exact algebraic cancellation gives unbiased estimators with zero finite-sample remainder:
+\begin{equation}
+  V_{SB} = \frac{1}{4}\E[D^2], \qquad V_S = \frac{1}{2}\E[(R_{11}-R_{21})^2] - V_{SB}, \qquad V_B = \frac{1}{2}\E[(R_{11}-R_{12})^2] - V_{SB}, \qquad A = \frac{1}{2}\E[R_{11}R_{22}+R_{12}R_{21}].
+  \label{eq:g4_anova_est}
+\end{equation}
+Crucially, naive fixed-pileup ($R_{11}-R_{21}$) and fixed-shower ($R_{11}-R_{12}$) differences each double-count $V_{SB}$, whereas full independent pairing $(S_1+B_1,\; S_2+B_2)$ removes \emph{all three stochastic components} $V_S + V_B + V_{SB}$ simultaneously, so $\rho = (V_S + V_B + V_{SB})/A$.
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/figS2_geant4_anova_and_scaling.pdf}
+  \caption{Standalone \textsc{Geant4}~11.2.0 (\texttt{FTFP\_BERT}) $2\times 2$ orthogonal ANOVA, out-of-sample pilot prediction, and equal-budget $W$-exclusion flips ($127{,}600$ calls). (a)~Exact $2\times 2$ ANOVA ($A+V_S+V_B+V_{SB}=100\%$, $20{,}497$ pairs) across both \texttt{PF-CHS-CS} and zero-track pure-calorimeter \texttt{CaloJet-CS}, revealing $V_{SB}=6.9\%$--$15.0\%$ nonlinear shower--pileup interaction. (b)~Strictly disjoint out-of-sample predictive check: $2{,}000$-pair pilot $\hat{\rho}_{\mathrm{pilot}}$ (horizontal 95\% bootstrap bars) predicts blind $24\text{k}$-call realized R4 $k=2$ width reductions across all 40 \textsc{Geant4} benchmarks (Spearman $r_s=0.83$, $p=4.0\times 10^{-11}$). (c)~Blind equal-budget ($24\text{k}$ calls, 20 trials, $B=0.376$) R4 $15\%$ $W$ \textsc{Pythia}~8 exclusion flips across \texttt{PF-CHS} and zero-track \texttt{CaloJet}, with $4{,}000/4{,}000$ observed coverage across all R1--R5 regimes.}
+  \label{fig:g4_anova_scaling}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Standalone \textsc{Geant4}~11.2.0 (\texttt{FTFP\_BERT}) P0 validation ledger: production-cut invariance ($0.5/1.0/2.0\text{ mm}$, $n_{\mathrm{kept}}=82$ shared pairs), MinBias library convergence ($2\text{k}/10\text{kA}/10\text{kB}/20\text{k}$ at $\langle\mu\rangle=200$, $n_{\mathrm{fid}}=167$ shared pairs), empirical CPU wall-time ratio across 320 shards ($64{,}000$ hard-scatter calls), paired-seed symmetry/autocorrelation audit ($20{,}497$ pairs, $\mu=0$), and microscopic effective-response mismatch (\textsc{Pythia}~8$\to$\textsc{Herwig}~7 shift and held-out \textsc{Geant4} Witness~B evaluated on independent Draw~2). Note that $2.0\text{ mm}$ perturbs the thin $3.7\text{ mm}$ HCAL scintillator (raising single-$\pi^+$ $\sigma/E$ to $20.9\%$ and shifting $p_{T,\mathrm{rec}}/p_{T,\mathrm{gen}}$ to $1.063$) and was rejected in favor of $1.0\text{ mm}$, which matches $0.5\text{ mm}$ to $<0.8\%$.}
+\label{tab:g4_p0_audits}
+\tiny
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Audit Block & Configuration / Metric & Value 1 & Value 2 & Value 3 & Value 4 & Verdict \\
+\midrule
+Cut Invariance & \texttt{PF-CHS} $p_{T,\mathrm{r}}/p_{T,\mathrm{g}}$ / $m_{\mathrm{rec}}$ [GeV] & $0.5\text{ mm}$: $1.030 / 43.39$ & $1.0\text{ mm}$: $1.036 / 43.72$ & $2.0\text{ mm}$: $1.063 / 44.63$ & --- & $1.0\text{ mm}$ within $0.8\%$ of $0.5\text{ mm}$ \\
+($n=82$ pairs) & \texttt{CaloJet} $p_{T,\mathrm{r}}/p_{T,\mathrm{g}}$ / $m_{\mathrm{rec}}$ [GeV] & $0.5\text{ mm}$: $0.854 / 31.48$ & $1.0\text{ mm}$: $0.853 / 31.72$ & $2.0\text{ mm}$: $0.870 / 32.59$ & --- & $2.0\text{ mm}$ rejected \\
+\midrule
+MinBias Library & \texttt{PF-CHS} $\mu=200$: $m_{\mathrm{rec}}$ / $A_{\mathrm{raw}}$ [\%] & \texttt{2k}: $54.87 / 77.5\%$ & \texttt{10kA}: $54.14 / 79.8\%$ & \texttt{10kB}: $54.26 / 79.9\%$ & \texttt{20k}: $55.55 / 81.9\%$ & Halves agree ($0.12\text{ GeV}$) \\
+($n=167$ pairs) & \texttt{CaloJet} $\mu=200$: $m_{\mathrm{rec}}$ / $A_{\mathrm{raw}}$ [\%] & \texttt{2k}: $49.40 / 77.0\%$ & \texttt{10kA}: $47.49 / 80.0\%$ & \texttt{10kB}: $47.50 / 81.0\%$ & \texttt{20k}: $48.66 / 77.7\%$ & Converged at 20k \\
+\midrule
+CPU \& Seed & Empirical wall time (320 shards, 64k calls) & \textsc{Pythia}~8: $36.74\text{ ms/ev}$ & \textsc{Geant4}: $6.806\text{ s/call}$ & Ratio: $\mathbf{185.2\times}$ & Gen.\ share: $0.54\%$ & $16\text{k}\times 2$ saves gen.\ CPU \\
+Independence & $20{,}497$-pair symmetry $z$ / lag-1 autocorr & \texttt{PF}: $z=-0.52$ & \texttt{PF} lag-1: $-0.0017$ & \texttt{Calo}: $z=+1.31$ & \texttt{Calo} lag-1: $-0.0024$ & $|\text{lag-1}|\ll 0.0070$ \\
+\midrule
+Microscopic & \textsc{Pythia}~8$\to$\textsc{Herwig}~7 $\Delta m_J$ ($\mu=0$) & Truth: $+0.68\text{ GeV}$ & \texttt{PF}: $\mathbf{+1.46\text{ GeV}}$ ($2.16\times$) & \texttt{Calo}: $+1.32\text{ GeV}$ ($1.94\times$) & $\hat{B}_{6\mathrm{D}}$: $0.255$ (A14 $0.177$, R4 $0.346$) & Response amplification \\
+Witness~B & Held-out \textsc{Geant4} Witness~B ($B=0.465$, Draw~2) & \texttt{PF} $\Delta_{\mathrm{true}}=\mathbf{4.35\text{ GeV}}$ & \texttt{PF} AUC $0.512/0.526$ & \texttt{Calo} $\Delta_{\mathrm{true}}=7.28\text{ GeV}$ & \texttt{PF} $n_{\mathrm{nh}}:+0.24\sigma, f_{\mathrm{ch}}:-0.18\sigma$ & Reproduces Delphes mismatch \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Exact $2\times 2$ orthogonal ANOVA decomposition [$M_{\mathrm{single}}=A+V_S+V_B+V_{SB}$, Eqs.~\eqref{eq:g4_anova}--\eqref{eq:g4_anova_est}] on $20{,}497$ \textsc{Pythia}~8 + \textsc{Geant4}~11.2.0 (\texttt{FTFP\_BERT}) pairs (1,000-bootstrap 95\% CIs on $V_{SB}$), alongside strictly disjoint $2{,}000$-pair pilot $\hat{\rho}_{\mathrm{pilot}}$ and cross-generator \textsc{Herwig}~7 $\rho_{\mathrm{HW7}}$ ($8{,}081$ pairs). Nonlinear shower--pileup interaction $V_{SB}$ reaches $12.0\%$--$15.0\%$ on \texttt{PF-CHS} $m_{\mathrm{SD}}$ and $8.4\%$--$12.2\%$ on zero-track \texttt{CaloJet} $m_J,m_{\mathrm{SD}}$. Across all 40 (\texttt{PF-CHS}/\texttt{CaloJet} $\times 4\,\langle\mu\rangle \times 5$ observables) benchmarks, full $\rho_{\mathrm{Py8}}$ correlates with blind R4 $k=2$ gains at $r_s=0.943$ ($p=1.1\times 10^{-19}$), and disjoint $\hat{\rho}_{\mathrm{pilot}}$ predicts blind gains at $r_s=0.829$ ($p=4.0\times 10^{-11}$).}
+\label{tab:g4_anova}
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+Detector / $\langle\mu\rangle$ & Observable & $A$ (sys.) [\%] & $V_S$ (shw.) [\%] & $V_B$ (PU) [\%] & $V_{SB}$ (int.) [\%] (95\% CI) & $\rho_{\mathrm{Py8}}$ & $\hat{\rho}_{\mathrm{pilot}}$ (2k) & $\rho_{\mathrm{HW7}}$ & $\Delta W_{\mathrm{res}}^{\mathrm{asymp}}$ \\
+\midrule
+\texttt{PF-CHS} $\mu=0$ & $m_J$ / $m_{\mathrm{SD}}$ & 73.9 / 65.7 & 26.1 / 34.3 & 0.0 / 0.0 & 0.0 / 0.0 & 0.354 / 0.522 & 0.367 / 0.591 & 0.349 / 0.389 & 14.0\% / 18.9\% \\
+\texttt{PF-CHS} $\mu=40$ & $m_J$ / $m_{\mathrm{SD}}$ & 65.6 / 60.1 & 12.5 / 15.9 & 15.1 / 11.1 & \textbf{6.9} $[6.0,7.9]$ / \textbf{13.0} $[11.8,14.3]$ & 0.526 / 0.665 & 0.747 / 0.946 & 0.559 / 0.540 & 19.0\% / 22.5\% \\
+\texttt{PF-CHS} $\mu=140$ & $m_J$ / $m_{\mathrm{SD}}$ & 56.5 / 47.9 & 6.7 / 6.8 & 28.1 / 30.3 & \textbf{8.8} $[7.9,9.8]$ / \textbf{15.0} $[14.0,16.0]$ & 0.770 / 1.088 & 0.725 / 0.757 & 0.748 / 0.670 & 24.8\% / 30.8\% \\
+\texttt{PF-CHS} $\mu=200$ & $m_J$ / $m_{\mathrm{SD}}$ & 55.3 / 46.6 & 5.7 / 5.4 & 30.3 / 36.0 & \textbf{8.7} $[7.9,9.6]$ / \textbf{12.0} $[11.2,12.9]$ & 0.807 / 1.147 & 0.915 / 1.898 & 0.821 / 1.019 & 25.6\% / 31.7\% \\
+\texttt{PF-CHS} $\mu=140$ & $W_{\mathrm{1D}}$ / $W_{\mathrm{2D}}$ / $h_{\mathrm{2D}}$ & 81.1 / 64.2 / 63.9 & 2.2 / 4.9 / 5.0 & 13.8 / 24.0 / 21.8 & 2.9 / 7.0 / 9.4 & 0.232 / 0.558 / 0.566 & 0.191 / 0.445 / 0.279 & 0.197 / 0.412 / 0.428 & 9.9\% / 19.9\% / 20.1\% \\
+\texttt{PF-CHS} $\mu=200$ & $W_{\mathrm{1D}}$ / $W_{\mathrm{2D}}$ / $h_{\mathrm{2D}}$ & 82.4 / 66.4 / 64.6 & 1.2 / 3.2 / 3.2 & 13.7 / 24.4 / 23.7 & 2.7 / 6.0 / 8.5 & 0.213 / 0.505 / 0.547 & 0.223 / 0.701 / 0.616 & 0.247 / 0.475 / 0.502 & 9.2\% / 18.5\% / 19.6\% \\
+\midrule
+\texttt{CaloJet} $\mu=0$ & $m_J$ / $m_{\mathrm{SD}}$ & 72.3 / 74.7 & 27.7 / 25.3 & 0.0 / 0.0 & 0.0 / 0.0 & 0.383 / 0.338 & 0.282 / 0.282 & 0.324 / 0.239 & 15.0\% / 13.5\% \\
+\texttt{CaloJet} $\mu=40$ & $m_J$ / $m_{\mathrm{SD}}$ & 67.4 / 66.0 & 13.0 / 10.4 & 10.9 / 15.2 & \textbf{8.7} $[8.1,9.3]$ / \textbf{8.4} $[7.7,9.1]$ & 0.484 / 0.515 & 0.545 / 0.374 & 0.483 / 0.437 & 17.9\% / 18.8\% \\
+\texttt{CaloJet} $\mu=140$ & $m_J$ / $m_{\mathrm{SD}}$ & 51.2 / 49.3 & 7.8 / 4.1 & 28.8 / 36.9 & \textbf{12.2} $[11.7,12.8]$ / \textbf{9.6} $[9.1,10.2]$ & 0.955 / 1.026 & 0.993 / 2.003 & 0.661 / 0.681 & 28.5\% / 29.8\% \\
+\texttt{CaloJet} $\mu=200$ & $m_J$ / $m_{\mathrm{SD}}$ & 58.8 / 57.6 & 6.3 / 3.4 & 24.8 / 32.2 & \textbf{10.1} $[9.6,10.7]$ / \textbf{6.9} $[6.5,7.3]$ & 0.699 / 0.737 & 1.334 / 1.880 & 0.838 / 0.987 & 23.3\% / 24.1\% \\
+\texttt{CaloJet} $\mu=140$ & $W_{\mathrm{1D}}$ / $W_{\mathrm{2D}}$ / $h_{\mathrm{2D}}$ & 90.9 / 67.5 / 70.6 & 0.9 / 4.5 / 3.5 & 6.5 / 20.8 / 19.2 & 1.7 / 7.2 / 6.8 & 0.100 / 0.481 / 0.417 & 0.252 / 0.763 / 1.410 & 0.186 / 0.490 / 0.424 & 4.7\% / 17.8\% / 16.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Blind equal-budget ($24\text{k}$ \textsc{Geant4} calls: $24\text{k}\times 1$ vs.\ $12\text{k}\times 2$, 20 trials, $B=0.376$) certified widths, split-FLCI comparisons, R4 ($15\%$ $W$) \textsc{Pythia}~8 exclusions (evaluated at \textbf{one-sided 95\% CL} via the $\alpha=0.10$ lower endpoint; see Table~\ref{tab:v10_100tr_budget} for unified $100$-trial one-sided and two-sided 95\% CL exclusions), and R5 ($+2.5\%$ JES) coverage boundary on \texttt{PF-CHS-CS} and zero-track \texttt{CaloJet-CS}. Observed coverage is \textbf{4,000/4,000 (100.0\%)}: $2{,}720/2{,}720$ across all no-JES regimes (R1, R2 A14, R3 \textsc{Herwig}~7, R4 $15\%$ $W$) and $1{,}280/1{,}280$ across all $+2.5\%$ JES modes (plug-in and betting-CRN $D_{\max}=1,2$). Bottom block transparently reports the uncalibrated $+2.5\%$ \textsc{Geant4} JES regime where larger standardized shift ($\epsilon_2^{\mathrm{bet}}\approx 0.29$--$0.35$, vs.\ $0.14$ in calibrated \textsc{Delphes}) causes $W_{\mathrm{det}}$ to dominate total width, attenuating \texttt{PF-CHS} $k=2$ gains to $-1.1\%$--$-2.8\%$ (and flipping sign on \texttt{CaloJet} where $2.1\%$--$2.3\%$ acceptance-boundary flips and $W_{\mathrm{det}}$ dominate).}
+\label{tab:g4_blind_cert}
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Detector & Observable / Regime ($24\text{k}$ G4 calls) & $\langle\mu\rangle = 0$ & $\langle\mu\rangle = 40$ & $\langle\mu\rangle = 140$ & $\langle\mu\rangle = 200$ & FLCI Wins (R1) & Obs.\ Cov. \\
+\midrule
+\texttt{PF-CHS} & R1 $m_J$: vs.\ $k=1$ / vs.\ split FLCI & $-7.2\%$ / $+1.2\%$ & $\mathbf{-14.5\% / -8.0\%}$ & $\mathbf{-15.2\% / -9.9\%}$ & $\mathbf{-15.7\% / -10.9\%}$ & 9,20,20,20/20 & 80/80 \\
+\texttt{PF-CHS} & R1 $m_{\mathrm{SD}}$: vs.\ $k=1$ / vs.\ split FLCI & $\mathbf{-11.3\% / -2.7\%}$ & $\mathbf{-14.6\% / -6.8\%}$ & $\mathbf{-17.4\% / -11.6\%}$ & $\mathbf{-18.1\% / -13.1\%}$ & 16,20,20,20/20 & 80/80 \\
+\texttt{PF-CHS} & R1 $W_{\mathrm{2D}}$ / $h_{\mathrm{2D}}$ vs.\ split FLCI & $+3.1\%$ / $+2.4\%$ & $+0.1\%$ / $+0.1\%$ & $\mathbf{-3.4\% / -4.2\%}$ & $\mathbf{-4.3\% / -5.4\%}$ & up to 20/20 & 160/160 \\
+\texttt{PF-CHS} & R1 $W_{\mathrm{1D}}$ hard bin: vs.\ $k=1$ / FLCI & $-0.8\%$ / $+3.6\%$ & $-1.8\%$ / $+0.8\%$ & $-1.1\%$ / $+1.3\%$ & $-1.3\%$ / $+1.2\%$ & null-gain check & 80/80 \\
+\texttt{PF-CHS} & R4 $m_J$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 17 / 19 / 19 & 4 / 11 / \textbf{18} & 0 / 0 / \textbf{7} & 0 / 0 / 0 & R4 cov.\ 80/80 & 80/80 \\
+\texttt{PF-CHS} & R4 $m_{\mathrm{SD}}$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 20 / 20 / 20 & 20 / 20 / 20 & 0 / 2 / \textbf{20} & 0 / 0 / \textbf{15} & R4 cov.\ 80/80 & 80/80 \\
+\texttt{PF-CHS} & R4 $W_{\mathrm{2D}}$ / $h_{\mathrm{2D}}$ excl.\ ($k=1$/FL/$k=2$) & $7/16/\mathbf{16}$ \;|\; $1/4/\mathbf{10}$ & $0/1/3$ \;|\; $0/0/2$ & $0/0/0$ \;|\; $0/0/0$ & $0/0/0$ \;|\; $0/0/0$ & R4 cov.\ 160/160 & 160/160 \\
+\midrule
+\texttt{CaloJet} & R1 $m_J$: vs.\ $k=1$ / vs.\ split FLCI & $\mathbf{-9.5\% / -4.4\%}$ & $\mathbf{-12.0\% / -7.6\%}$ & $\mathbf{-13.0\% / -9.2\%}$ & $\mathbf{-12.6\% / -8.9\%}$ & \textbf{80/80 wins} & 80/80 \\
+\texttt{CaloJet} & R1 $m_{\mathrm{SD}}$: vs.\ $k=1$ / vs.\ split FLCI & $\mathbf{-7.3\% / -1.5\%}$ & $\mathbf{-10.8\% / -6.0\%}$ & $\mathbf{-13.2\% / -9.4\%}$ & $\mathbf{-12.3\% / -9.0\%}$ & \textbf{76/80 wins} & 80/80 \\
+\texttt{CaloJet} & R4 $m_{\mathrm{SD}}$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 1 / 2 / \textbf{15} & 0 / 0 / \textbf{4} & 0 / 0 / 0 & 0 / 0 / 0 & R4 cov.\ 80/80 & 80/80 \\
+\midrule
+\texttt{PF-CHS} & R5 $+2.5\%$ JES (plug-in / bet.\ $D_{\max}=1$): $m_{\mathrm{SD}}$ vs.\ $k=1$ & $-1.9\%$ / $-1.1\%$ & $-2.7\%$ / $-1.6\%$ & $-1.3\%$ / $+0.2\%$ & $-2.8\%$ / $-1.7\%$ & $\epsilon_2^{\mathrm{bet}}=0.30$--$0.35$ & 640/640 \\
+\texttt{CaloJet} & R5 $+2.5\%$ JES (plug-in / bet.\ $D_{\max}=1$): $m_J$ vs.\ $k=1$ & $-0.9\%$ / $-0.4\%$ & $+4.6\%$ / $+6.6\%$ & $+3.5\%$ / $+5.0\%$ & $+5.1\%$ / $+6.3\%$ & flip $2.1$--$2.3\%$ & 640/640 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\FloatBarrier
+\subsection{Selective Pileup Re-Overlay, Cost-Aware Budget Allocation, and Prior-Art Distinction}
+\label{sec:selective_pu}
+
+The $2\times 2$ orthogonal ANOVA~\eqref{eq:g4_anova}--\eqref{eq:g4_anova_est} directly determines which stochastic detector component is worth replicating under a fixed computing budget. At HL-LHC pileup ($\langle\mu\rangle=140$--$200$), pileup and nonlinear shower--pileup interaction ($V_B+V_{SB}$) account for $84\%$--$94\%$ of total stochastic residual variance, whereas hard-scatter shower variance $V_S$ shrinks to $3\%$--$7\%$ yet dominates computing cost.
+
+\begin{proposition}[Conservative Validity of Selective Replication]
+\label{prop:selective_pu}
+Fix a measurable bridge $g:\mathcal{Y}\to[g_{\mathrm{lo}},g_{\mathrm{hi}}]$ and bounded target $h:\mathcal{X}\to[h_{\min},h_{\max}]$ frozen on a disjoint training split. Let $(X_i,S_{i,1},B_{i,1},B_{i,2})_{i=1}^m$ be i.i.d.\ across events, where each event reuses a single hard-scatter shower $S_{i,1}$ while overlaying two conditionally independent pileup realizations $B_{i,1}\perp B_{i,2}\mid (X_i,S_{i,1})$ to produce $Y_{i,1}=F(X_i,S_{i,1},B_{i,1})$ and $Y_{i,2}=F(X_i,S_{i,1},B_{i,2})$, with residuals $R_{ij}=h(X_i)-g(Y_{i,j})$. Define the shower-conditioned residual $\tilde{r}_g(X,S_1):=\E[R\mid X,S_1]=r_g(X)+a_X(S_1)$. Then:
+\begin{enumerate}
+  \item \emph{Exact $\chi^2$ conservative upper bound:} Conditional independence given $(X,S_1)$ yields $\E[R_{11}R_{12}\mid X,S_1]=\tilde{r}_g(X,S_1)^2$, and by orthogonality $\E[a_X(S_1)\mid X]=0$,
+  \begin{equation}
+    \E[R_{11}R_{12}] = \E[\tilde{r}_g(X,S_1)^2] = \E[r_g(X)^2] + \E[a_X(S_1)^2] = A + V_S \ge A,
+    \label{eq:pu_only_identity}
+  \end{equation}
+  which eliminates \emph{both} pure pileup variance $V_B$ and nonlinear shower--pileup interaction $V_{SB}$, yielding a valid conservative bias bound $|\E_P[r_g]-\E_{P_0}[r_g]|\le B\sqrt{A}\le B\sqrt{\E[R_{11}R_{12}]}$ conditional on $P\in\mathcal{P}_B$.
+  \item \emph{Exact \textsc{LQM-KL} conservative upper bound:} Because $Z_{ij}:=sR_{ij}-t\in[z_{\min},z_{\max}]$ almost surely implies that both $z(X)=\E[Z_{11}\mid X]$ and $\tilde{z}(X,S_1):=\E[Z_{11}\mid X,S_1]=z(X)+s\,a_X(S_1)$ lie in $[z_{\min},z_{\max}]$ almost surely, for any training-frozen proposal $\hat{z}(X)\in[a_{\mathrm{prop}},b_{\mathrm{prop}}]\subseteq[z_{\min},z_{\max}]$ (Theorem~\ref{thm:lqm}) we have both $\E[(Z_{11}-\hat{z})(Z_{12}-\hat{z})]=\E[(\tilde{z}-\hat{z})^2]=\E[(z-\hat{z})^2]+V_S\ge\E[(z-\hat{z})^2]$ (with identical linear term $\E[\tilde{z}-\hat{z}]=\E[z-\hat{z}]$) and $\E[\psi_\eta(z(X))]\le\E[\psi_\eta(\tilde{z}(X,S_1))]$ by conditional Jensen's inequality. Hence evaluating the paired score $S_{\mathrm{LQM}}(X,Y_{11},Y_{12})$ on selective-pileup pairs yields a valid conservative upper bound on the \textsc{LQM-KL} dual risk under $D_{\mathrm{KL}}(P\Vert P_0)\le B_{\mathrm{KL}}$ with the same deterministic score cap $M_S$.
+  \item \emph{Exact finite-sample coupled-betting validity:} For any fixed deterministic certification sample sizes $(m,n_Q)$ and training-frozen $(g,\eta,t,\hat{m},\alpha_Q)$, the certification tuples $Z_i=(X_i,Y_{i,1},Y_{i,2})_{i=1}^m$ remain i.i.d.\ across $i$ with $\E[R_{i,1}R_{i,2}]=A+V_S\ge A$ and $\E[\frac{1}{2}(R_{i,1}+R_{i,2})]=\E[r_g(X)]$. Conditional on the specified uncertainty set $(\mathcal{P}_B,\epsilon_{2,P})$ (and CRN event when $\epsilon_{2,P}>0$), every coupled betting supermartingale of Theorem~\ref{thm:betting} satisfies~\eqref{eq:sum_bound_assumption} and preserves its exact finite-sample $\ge 1-\alpha$ coverage guarantee without modification.
+\end{enumerate}
+\end{proposition}
+
+\textbf{HepMC inventory and measured wall-time cost ratio $c=C_B(\mu)/C_S$.} To verify strict sample uniqueness and isolate exact compute costs, we audited all raw and fiducial datasets (\texttt{experiments/run\_inpac\_v10\_selective\_pu.py}, \texttt{results/real\_cpp\_v10\_selective\_resimulation.json}): (i)~the $32{,}000$ generated \textsc{Pythia}~8 hard-scatter events yield $26{,}497$ unique truth-fiducial HepMC events ($p_T\ge 150\text{ GeV}, |\eta|<2.0$), partitioned disjointly into $2{,}000$ reserved pilot events plus $24{,}497$ blind unique HepMC events (zero pilot--blind overlap, zero shared showers across events; ANOVA uses $4{,}000$ train $+$ $20{,}497$ eval); (ii)~an isolated C++ micro-benchmark of \texttt{samplePileupOverlay} + \texttt{reconstructFromSnapshot} (reconstructing both \texttt{CaloJet-CS} and \texttt{PF-CHS-CS} over $200$ replications per $\langle\mu\rangle$ across $10$ \textsc{Geant4} snapshots, zero file I/O) measures $C_B(0)=3.10\pm 1.22\text{ ms}$, $C_B(40)=45.02\pm 10.26\text{ ms}$, $C_B(140)=144.58\pm 21.96\text{ ms}$, and $C_B(200)=216.76\pm 29.21\text{ ms}$ against $C_S=6.806\pm 0.878\text{ s/call}$ across all $320$ Stage~B production shards ($64{,}000$ calls; total non-\textsc{Geant4} wall time across all 18 Stage~B views averages $116.03\text{ ms/view}$, matching the isolated micro-benchmark). Thus in our standalone pipeline $c=C_B/C_S=0.046\%, 0.66\%, 2.12\%, 3.18\%$ at $\langle\mu\rangle=0,40,140,200$, saving $48.5\%$--$49.7\%$ per-event CPU and yielding exact detector-plus-overlay equal-CPU unique-event counts $m_{\mathrm{PU}}^{\mathrm{det}}=24\text{k}(1+c)/(1+2c)=23{,}843,\; 23{,}511,\; 23{,}281$ at $\langle\mu\rangle=40,140,200$ (and full end-to-end counts including \textsc{Pythia}~8 generation $C_X=36.74\text{ ms}$: $m_{\mathrm{PU}}^{\mathrm{tot}}=12\text{k}(C_X+2C_S+2C_B)/(C_X+C_S+2C_B)=23{,}780,\; 23{,}452,\; 23{,}225$). To model full collaboration \textsc{CMSSW}/\textsc{Athena} digitization and reconstruction overhead, we evaluate equal-CPU budgets across $c\in\{0.00, 0.10, 0.25, 0.50, 1.00\}$, which satisfy $m_{\mathrm{PU}}(1+2c)=12\text{k}(2+2c)\Rightarrow m_{\mathrm{PU}}=24\text{k}(1+c)/(1+2c)\in\{24\text{k}, 22\text{k}, 20\text{k}, 18\text{k}, 16\text{k}\}$ (distinct from the $c=0$ equal-\textsc{Geant4} limit $24\text{k}$).
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/figS3_selective_pu_reoverlay.pdf}
+  \caption{Selective pileup re-overlay (\texttt{PU-only}: single hard-scatter \textsc{Geant4} shower $S_1$, two independent pileup overlays $B_1,B_2$). (a)~Matched-$m$ ($12\text{k}$) 4-strategy finite-sample comparison on \texttt{PF-CHS} and zero-track \texttt{CaloJet} $m_{\mathrm{SD}}$ (independent bridges, 20 trials): exact $0.00\%$ negative control at $\langle\mu\rangle=0$, replication-priority inversion above $\langle\mu\rangle\approx 50$, and $80\%$--$87\%$ gain retention at half \textsc{Geant4} cost at $\langle\mu\rangle=140$--$200$. (b)~100-trial equal-CPU relative width $(W_{\mathrm{PU}}-W_{\mathrm{Full}})/W_{\mathrm{Full}}$ (95\% paired CIs) across $c=C_B/C_S\in\{0,\,0.032^*,\,0.10,\,0.25,\,0.50,\,1.00\}$ ($m_{\mathrm{PU}}=24\text{k},\,23{,}281^*,\,22\text{k},\,20\text{k},\,18\text{k},\,16\text{k}$) at $\langle\mu\rangle=200$, highlighting our exact measured standalone \textsc{Geant4} point ($c=0.032^*$) and full digitization+reco scenarios ($c=0.10$--$0.50$): at exact equal CPU ($23{,}281^*$), \texttt{PU-only} achieves parity on \texttt{PF}/\texttt{Calo} $m_{\mathrm{SD}}$ and statistically significant crossover ($W_{\mathrm{PU}}<W_{\mathrm{Full}}$) on \texttt{PF} $m_J$ ($-0.77\%$) and \texttt{PF} $W_{\mathrm{2D}}$ ($-1.51\%$, persisting even at $c=0.50$ [$18\text{k}$]). (c)~100-trial unified-seed R4 ($15\%\,W$, $B=0.376$) \textsc{Pythia}~8 exclusions (bars: one-sided 95\% CL; white dots: two-sided 95\% CL): at $\langle\mu\rangle=140$, half-cost \texttt{PU 12k} jumps $1,4\to 87/100$ one-sided ($0,4\to 78/100$ two-sided; $89/82$ at exact equal-CPU $23{,}511$ vs.\ $95/92$ Full), while $\langle\mu\rangle=200$ candidly shows the tighter exclusion cliff ($0\to 25$--$26/100$ vs.\ $47/100$ Full).}
+  \label{fig:v10_selective_pu}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Phase~1--2 four-strategy orthogonal variance audit ($20{,}497$ pairs, paired-trained 6D spline bridge, max identity error $|V_{SB}-\frac{1}{4}\E[D^2]|=1.28\times 10^{-13}$, 1,000-bootstrap 95\% CIs) and matched-$m$ ($12\text{k}$ unique HepMC, 20 trials, $B=0.376$) finite-sample widths comparing \texttt{Single} ($1\times$ G4), \texttt{Shower-only} ($2\times$ G4), \texttt{PU-only} ($1\times$ G4, 50\% cost), and \texttt{Full} ($2\times$ G4) under both shared fixed and independently trained bridges, plus MinBias library sensitivity (\texttt{2k/10kA/10kB/20k}) and R5 ($+2.5\%$ JES, 20 trials) stress tests. At $\langle\mu\rangle=0$, \texttt{PU-only} reproduces \texttt{Single} to exact $0.00\%$ across all detectors and bridge modes (negative control); observed coverage is $100\%$ in every cell (including $480/480$ per strategy on R5 JES).}
+\label{tab:v10_fourway_matched}
+\tiny
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+Detector / $\langle\mu\rangle$ & Obs. & $A / V_S / V_B / V_{SB}$ [\%] & PU Noise Ret.\ (95\% CI) & $\eta_{\mathrm{asymp}}^{\mathrm{PU}}$ & $W_{\mathrm{Single}}^{12\mathrm{k}}$ & Shower-only (fix/ind) & \textbf{PU-only [50\% G4]} (fix/ind) & Full [100\% G4] (fix/ind) & $\eta_{\mathrm{cert}}^{\mathrm{PU}}$ (fix/ind) \\
+\midrule
+\texttt{PF-CHS} $\mu=0$ & $m_{\mathrm{SD}}$ & 65.5 / 34.5 / 0.0 / 0.0 & 0.0\% (ctrl) & 0.0\% & 10.28 & $-11.1\% / -13.2\%$ & $\mathbf{0.00\% / 0.00\%}$ & $-11.1\% / -13.2\%$ & $0.0\% / 0.0\%$ \\
+\texttt{PF-CHS} $\mu=40$ & $m_{\mathrm{SD}}$ & 58.2 / 16.7 / 10.9 / 14.1 & 60.0\% $[56.3,63.8]$ & 56.7\% & 10.93 & $-9.4\% / -11.2\%$ & $-8.0\% / -8.3\%$ & $-14.6\% / -16.7\%$ & $55.1\% / 49.6\%$ \\
+\texttt{PF-CHS} $\mu=140$ & $m_{\mathrm{SD}}$ & 47.7 / 6.9 / 30.3 / 15.1 & \textbf{86.8\%} $[85.0,88.5]$ & 84.4\% & 13.37 & $-6.4\% / -7.2\%$ & $\mathbf{-13.1\% / -15.5\%}$ & $-15.8\% / -19.3\%$ & \textbf{83.1\% / 80.4\%} \\
+\texttt{PF-CHS} $\mu=200$ & $m_{\mathrm{SD}}$ & 46.4 / 5.5 / 36.0 / 12.1 & \textbf{89.8\%} $[88.2,91.3]$ & 87.7\% & 15.05 & $-5.0\% / -5.4\%$ & $\mathbf{-13.2\% / -16.5\%}$ & $-14.9\% / -19.0\%$ & \textbf{88.4\% / 86.8\%} \\
+\texttt{PF-CHS} $\mu=200$ & $m_J$ & 49.4 / 6.3 / 36.3 / 8.0 & \textbf{87.6\%} $[85.9,89.1]$ & 85.5\% & 13.90 & $-5.4\% / -5.2\%$ & $\mathbf{-12.6\% / -15.4\%}$ & $-14.6\% / -18.0\%$ & \textbf{86.7\% / 85.6\%} \\
+\midrule
+\texttt{CaloJet} $\mu=0$ & $m_{\mathrm{SD}}$ & 73.3 / 26.7 / 0.0 / 0.0 & 0.0\% (ctrl) & 0.0\% & 15.20 & $-9.0\% / -9.2\%$ & $\mathbf{0.00\% / 0.00\%}$ & $-9.0\% / -9.2\%$ & $0.0\% / 0.0\%$ \\
+\texttt{CaloJet} $\mu=140$ & $m_{\mathrm{SD}}$ & 46.8 / 4.5 / 37.7 / 11.0 & \textbf{91.5\%} $[90.6,92.4]$ & 89.8\% & 19.29 & $-3.4\% / -3.2\%$ & $\mathbf{-9.9\% / -12.6\%}$ & $-11.8\% / -15.3\%$ & \textbf{84.1\% / 82.2\%} \\
+\texttt{CaloJet} $\mu=200$ & $m_{\mathrm{SD}}$ & 47.2 / 3.4 / 43.3 / 6.1 & \textbf{93.6\%} $[92.7,94.3]$ & 92.2\% & 20.38 & $-3.1\% / -2.7\%$ & $\mathbf{-8.7\% / -11.9\%}$ & $-10.3\% / -14.1\%$ & \textbf{85.0\% / 84.1\%} \\
+\texttt{CaloJet} $\mu=200$ & $m_J$ & 55.6 / 6.2 / 29.2 / 9.0 & 86.0\% $[85.0,87.0]$ & 84.1\% & 21.25 & $-6.1\% / -4.2\%$ & $-10.8\% / -11.0\%$ & $-13.9\% / -13.9\%$ & $77.7\% / 79.6\%$ \\
+\midrule
+\multicolumn{10}{l}{\textit{Robustness Checks:} (1)~MinBias library PU noise retention (\texttt{2k / 10kA / 10kB / 20k}, $n_{\mathrm{fid}}=167$): \texttt{PF} $\mu140$ $m_{\mathrm{SD}}$ $94.7 / 85.5 / 94.9 / 83.1\%$; \texttt{Calo} $\mu140$ $95.9 / 96.6 / 94.7 / 90.6\%$; \texttt{Calo} $\mu200$ $97.6 / 95.0 / 94.3 / 100.0\%$.} \\
+\multicolumn{10}{l}{(2)~R5 $+2.5\%$ JES stress test (20 tr, plug-in / bet.\ $D_{\max}=1.0$, \textbf{480/480 cov.\ per strategy}): \texttt{PF} $m_{\mathrm{SD}}$ $\mu140$: \texttt{PU24k} $-2.8\% / -1.6\%$ vs.\ \texttt{Full12k} $-1.8\% / -0.3\%$; $\mu200$: \texttt{PU24k} $-2.7\% / -1.5\%$ vs.\ \texttt{Full12k} $-2.6\% / -1.4\%$.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Phase~3--4 unified $100$-trial Equal-CPU and Equal-\textsc{Geant4} showdown on $24{,}497$ blind unique HepMC events ($B=0.376$ for R1/R3/R4-excl; $B=0.465$ for R4-est). Reported widths and paired relative differences $d_i=(W_{\mathrm{PU},i}-W_{\mathrm{Full},i})/W_{\mathrm{Full},i}$ (95\% CIs, wins/100) are shown for R1 (consistent across R3 and R4-est). Via $m_{\mathrm{PU}}=24\text{k}(1+c)/(1+2c)$, cost ratios $c=C_B/C_S\in\{1.00, 0.50, 0.25, 0.10, 0.00\}$ map exactly to $m_{\mathrm{PU}}\in\{16\text{k}, 18\text{k}, 20\text{k}, 22\text{k}, 24\text{k}\}$ vs.\ \texttt{Full 12k}. Column \textbf{PU Eq.CPU} reports our exact measured standalone equal-CPU point ($m_{\mathrm{PU}}^{\mathrm{det}}=23{,}843,\; 23{,}511,\; 23{,}281$ at $\langle\mu\rangle=40,140,200$; full end-to-end incl.\ \textsc{Pythia}~8 $m_{\mathrm{PU}}^{\mathrm{tot}}=23{,}780,\; 23{,}452,\; 23{,}225$ agrees to $\le 0.04\text{ pp}$, e.g.\ \texttt{PF} $\mu200$ $m_J$: $-0.75\%$ $[-1.33,-0.18]\%$, $W_{\mathrm{2D}}$: $-1.50\%$ $[-1.87,-1.13]\%$), cleanly separated from the $c=0$ equal-\textsc{Geant4} limit (\texttt{PU 24k}). Strictly separated per-strategy coverage is \textbf{2,400/2,400 (100\%)} in each of R1 ($B=0.376$), R3 ($B=0.376$), R4-est ($B=0.465$), and R4-excl ($B=0.376$)---i.e.\ $9{,}600/9{,}600$ per strategy ($105{,}600/105{,}600$ total across all 11 strategies). Rightmost column gives both \textbf{one-sided} and \textbf{(two-sided)} 95\% CL R4 ($15\%\,W$) \textsc{Pythia}~8 exclusions/100. Bottom footnote verifies zero-overlap 2-fold independent pools (\texttt{12kA} vs.\ \texttt{12kB}).}
+\label{tab:v10_100tr_budget}
+\tiny
+\setlength{\tabcolsep}{1.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+Detector / $\langle\mu\rangle$ & Obs. & $k=1$/FLCI (24k) & Full 12k & PU 12k [50\% G4] ($\eta$) & PU 16k ($c=1$) / 18k ($c=0.5$) & PU 20k ($c=0.25$) / 22k ($c=0.1$) & \textbf{PU Eq.CPU} ($23.3$--$23.8\text{k}$) vs.\ Full [95\% CI, w] & PU 24k (eq.\ G4) & R4 Excl./100: $k=1$/FL/PU12/EqCPU/Full [1s (2s)] \\
+\midrule
+\texttt{PF} $\mu=40$ & $m_J$ & 9.86 / 9.17 & 8.48 & 9.09 (55.6\%) & 8.98 ($+6.0\%$) / 8.93 ($+5.5\%$) & 8.90 ($+5.0\%$) / 8.83 ($+4.3\%$) & 8.82: $+4.17\%$ $[+3.56,+4.77]$ (11) & 8.82 ($+4.17\%$) & 22/58/72/\textbf{86}/95 \; (15/58/64/79/94) \\
+\texttt{PF} $\mu=140$ & $m_{\mathrm{SD}}$ & 13.10 / 12.24 & 10.79 & \textbf{11.33} (76.7\%) & 11.17 ($+3.6\%$) / 11.11 ($+3.0\%$) & 11.06 ($+2.6\%$) / 11.02 ($+2.2\%$) & 11.00: $+2.07\%$ $[+1.48,+2.65]$ (24) & 10.99 ($+2.00\%$) & 1/4/\textbf{87}/\textbf{89}/95 \; (0/4/\textbf{78}/\textbf{82}/92) \\
+\texttt{PF} $\mu=140$ & $m_J$ & 12.18 / 11.47 & 10.24 & 10.73 (74.7\%) & 10.49 ($+2.5\%$) / 10.41 ($+1.7\%$) & 10.34 ($+1.1\%$) / 10.29 ($+0.6\%$) & 10.27: $+0.32\%$ $[-0.29,+0.94]$ (48) & 10.26 ($+0.20\%$) & 0/0/14/13/36 \; (0/0/8/11/28) \\
+\texttt{PF} $\mu=140$ & $W_{\mathrm{2D}}$ & 0.1040 / 0.0989 & 0.0951 & 0.0969 (79.9\%) & 0.0954 ($+0.4\%$) / 0.0951 ($+0.1\%$) & \textbf{0.0949} ($-0.1\%$) / \textbf{0.0948} ($-0.3\%$) & \textbf{0.0947}: $-0.33\%$ $[-0.85,+0.18]$ (54) & \textbf{0.0947} ($-0.39\%$) & 0/0/0/0/1 \\
+\midrule
+\texttt{PF} $\mu=200$ & $m_{\mathrm{SD}}$ & 14.65 / 13.83 & 12.06 & \textbf{12.47} (\textbf{84.5\%}) & 12.28 ($+1.8\%$) / 12.23 ($+1.4\%$) & 12.16 ($+0.9\%$) / 12.12 ($+0.6\%$) & 12.11: $+0.44\%$ $[-0.11,+1.00]$ (44) & 12.10 ($+0.33\%$) & 0/0/25/26/47 \; (0/0/14/17/37) \\
+\texttt{PF} $\mu=200$ & $m_J$ & 13.57 / 12.85 & 11.44 & \textbf{11.77} (\textbf{84.7\%}) & 11.55 ($+1.0\%$) / 11.50 ($+0.6\%$) & \textbf{11.43} ($-0.0\%$) / \textbf{11.37} ($-0.6\%$) & \textbf{11.35}: $\mathbf{-0.77\%}$ $[-1.34,-0.20]$ (\textbf{59}) & \textbf{11.33} ($\mathbf{-0.90\%}$) & 0/0/0/0/1 \\
+\texttt{PF} $\mu=200$ & $W_{\mathrm{2D}}$ & 0.1120 / 0.1071 & 0.1033 & 0.1048 (82.5\%) & \textbf{0.1032} ($-0.0\%$) / \textbf{0.1028} ($\mathbf{-0.5\%}$) & \textbf{0.1023} ($\mathbf{-0.9\%}$) / \textbf{0.1019} ($\mathbf{-1.3\%}$) & \textbf{0.1017}: $\mathbf{-1.51\%}$ $[-1.88,-1.14]$ (\textbf{80}) & \textbf{0.1017} ($\mathbf{-1.52\%}$) & --- \\
+\texttt{PF} $\mu=200$ & $h_{\mathrm{2D}}$ & 0.1089 / 0.1042 & 0.0994 & 0.1014 (79.7\%) & 0.0999 ($+0.5\%$) / \textbf{0.0994} ($-0.0\%$) & \textbf{0.0989} ($\mathbf{-0.5\%}$) / \textbf{0.0986} ($\mathbf{-0.9\%}$) & \textbf{0.0984}: $\mathbf{-1.00\%}$ $[-1.39,-0.60]$ (\textbf{67}) & \textbf{0.0984} ($\mathbf{-0.98\%}$) & --- \\
+\midrule
+\texttt{Calo} $\mu=140$ & $m_{\mathrm{SD}}$ & 18.82 / 18.05 & 16.33 & 16.85 (79.2\%) & 16.57 ($+1.5\%$) / 16.47 ($+0.9\%$) & 16.44 ($+0.7\%$) / 16.39 ($+0.4\%$) & 16.37: $+0.34\%$ $[-0.13,+0.82]$ (46) & 16.38 ($+0.36\%$) & 0/0/0/0/1 \\
+\texttt{Calo} $\mu=140$ & $W_{\mathrm{2D}}$ & 0.1297 / 0.1251 & 0.1211 & 0.1235 (72.2\%) & 0.1219 ($+0.6\%$) / 0.1213 ($+0.2\%$) & \textbf{0.1210} ($-0.1\%$) / \textbf{0.1205} ($\mathbf{-0.5\%}$) & \textbf{0.1203}: $\mathbf{-0.63\%}$ $[-1.02,-0.24]$ (\textbf{62}) & \textbf{0.1203} ($\mathbf{-0.64\%}$) & --- \\
+\texttt{Calo} $\mu=200$ & $m_{\mathrm{SD}}$ & 20.00 / 19.26 & 17.49 & \textbf{17.96} (\textbf{81.5\%}) & 17.74 ($+1.4\%$) / 17.62 ($+0.8\%$) & 17.52 ($+0.2\%$) / \textbf{17.47} ($-0.1\%$) & \textbf{17.42}: $-0.36\%$ $[-0.80,+0.08]$ (56) & \textbf{17.40} ($\mathbf{-0.48\%}$) & --- \\
+\texttt{Calo} $\mu=200$ & $W_{\mathrm{2D}}$ & 0.1346 / 0.1302 & 0.1279 & 0.1300 (68.5\%) & 0.1282 ($+0.3\%$) / \textbf{0.1275} ($-0.3\%$) & \textbf{0.1271} ($\mathbf{-0.6\%}$) / \textbf{0.1268} ($\mathbf{-0.8\%}$) & \textbf{0.1267}: $\mathbf{-0.88\%}$ $[-1.25,-0.51]$ (\textbf{67}) & \textbf{0.1266} ($\mathbf{-0.96\%}$) & --- \\
+\texttt{Calo} $\mu=200$ & $h_{\mathrm{2D}}$ & 0.1247 / 0.1213 & 0.1216 & 0.1226 (68.9\%) & \textbf{0.1211} ($-0.4\%$) / \textbf{0.1206} ($\mathbf{-0.8\%}$) & \textbf{0.1204} ($\mathbf{-1.0\%}$) / \textbf{0.1200} ($\mathbf{-1.2\%}$) & \textbf{0.1200}: $\mathbf{-1.24\%}$ $[-1.68,-0.80]$ (\textbf{72}) & \textbf{0.1199} ($\mathbf{-1.36\%}$) & --- \\
+\midrule
+\multicolumn{10}{l}{\textit{Zero-overlap 2-fold independent-pool control (\texttt{Fold A [0:12k]} vs.\ \texttt{Fold B [12k:24k]}, $W_{\mathrm{k1}}^{12\mathrm{k}}\to W_{\mathrm{PU}}^{12\mathrm{k}}$ vs.\ $W_{\mathrm{Full}}^{6\mathrm{k}}$):} \texttt{PF} $\mu140$ $m_{\mathrm{SD}}$: $13.59\to 11.73$ vs.\ $11.39$ (A), $13.54\to \mathbf{11.11}$ vs.\ $11.50$ (B); \texttt{Calo} $\mu200$ $m_{\mathrm{SD}}$: $20.51\to \mathbf{17.80}$ vs.\ $19.68$ (A), $20.34\to \mathbf{17.98}$ vs.\ $18.71$ (B).} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Explicit originality and scope delineation relative to prior literature on event reuse, pileup mixing, oversampling, Sobol pick-freeze identities, and strict unfolding intervals. We do not claim priority on reusing hard-scatter events, pileup overlay, generator oversampling, or the abstract pick-freeze identity individually; rather, to our knowledge, our work is the first to turn selective pileup re-overlay into a finite-sample conservative residual upper bound for robust unfolding ($\chi^2$, \textsc{LQM-KL}, coupled betting) guided by $2\times 2$ shower--pileup orthogonal ANOVA and cost-aware budget allocation.}
+\label{tab:prior_art}
+\tiny
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{0.21\textwidth}p{0.22\textwidth}p{0.26\textwidth}p{0.26\textwidth}}
+\toprule
+Prior Literature Line & Shared Operational Element & Primary Goal / Scope in Prior Work & Distinct Contribution in \textsc{Luoshen} \\
+\midrule
+CMS JES paired PU/no-PU~\cite{CMS2017JES} & Reuses same hard-scatter event across pileup states & Measures jet $p_T$ offset between PU and zero-PU for JES calibration & Uses two i.i.d.\ PU draws $(B_1,B_2)$ in cross-moment $\E[R_{11}R_{12}]=A+V_S$ for finite-sample unfolding bounds \\
+Jet Mixing~\cite{Hautmann2016JetMixing} & Mixes independent MinBias events with hard-scatter $Z+\text{jet}$ & Corrects unfolded central distribution ratios under high pileup & Certifies worst-case microscopic-shift bias and interval width at fixed simulation budget \\
+LHCb ReDecay~\cite{Muller2018ReDecay} & Reuses rest-of-event simulation while resampling target subprocess & Speeds up heavy-flavor decay MC generation & Quantifies \emph{which} detector stochasticity to replicate via $2\times 2$ ANOVA $(V_S,V_B,V_{SB})$ and cost ratio $c$ \\
+Generator Oversampling~\cite{Vaselli2024Oversampling} & Multiple detector responses per generator event & Reduces MC histogram variance accounting for shared-event correlation & Targets residual-bias certification under $P\neq P_0$ microscopic mismatch and selective PU-only resimulation \\
+Pick-Freeze / Multifidelity Sobol~\cite{Janon2013PickFreeze} & Freezes subset of random inputs to isolate conditional variance & Estimates global sensitivity indices / multifidelity variance reduction & Converts $\E[R_{11}R_{12}]=A+V_S\ge A$ into conservative $\chi^2$/\textsc{LQM-KL}/betting unfolding intervals \\
+Strict Unfolding CIs~\cite{Stanley2022OBU,Zhu2025Response} & Finite-sample / strict unfolding UQ & Optimization-based wide-bin CIs and finite-MC response variance & Removes persistent single-draw detector variance under microscopic shift via paired and selective simulation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\FloatBarrier
+% =============================================================================
+\section{Contribution Boundary Relative to Companion Statistical Theory}
+\label{sec:icml_boundary}
+% =============================================================================
+
+To maintain strict transparency between our companion statistical theory manuscript~\cite{ICMLTheoryCompanion} and the present collider physics Letter, Table~\ref{tab:icml_vs_prl} delineates the exact division of contributions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Division of contributions between companion statistical theory~\cite{ICMLTheoryCompanion} and this PRL Letter.}
+\label{tab:icml_vs_prl}
+\footnotesize
+\begin{tabular}{p{0.46\linewidth}p{0.48\linewidth}}
+\toprule
+Companion Statistical Theory~\cite{ICMLTheoryCompanion} & Present Collider Physics Letter (\textsc{Luoshen}) \\
+\midrule
+Single-draw lower bounds in abstract simulator classes & LHC/CMS MC production budget reallocation ($N\times 1\to (N/2)\times 2$) \\
+Optimal replication rates, adaptive sampling \& honest betting & Microscopic effective-response mismatch $K_P(Y\mid Z)$, $4.61/4.35\text{ GeV}$ counterexamples \& \texttt{GenParticle} physical autopsy \\
+Quadratic $\chi^2$ residual certification & Conditional-range \textsc{LQM-KL} + 2D/3D projection exemption + dimensionless $\rho$-scaling relation \\
+Global Lipschitz / exact kernel setting & $\text{Local-}W_2$ + non-asymptotic Betting CRN transfer + selection absorbing state $\tilde{\mathcal{Y}}=\mathcal{A}\cup\{\varnothing\}$ \\
+Abstract distribution-free inference theory & Calibrated CMS reference-model $\TV\equiv 0$ two-point LB, 15D intervention, HL-LHC Phase-II \textsc{PUPPI} ($\langle\mu\rangle=0$--$200$), $127{,}600$-call standalone \textsc{Geant4}~11.2.0 (\texttt{FTFP\_BERT}) full-shower, $2\times 2$ orthogonal ANOVA \& selective pileup re-overlay ($100$-trial cost-aware budget allocation), matched FLCI/OBU showdown, and equal-budget $W$-exclusion flips \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliography{refs}
+
+\end{document}
