@@ -406,11 +406,32 @@ def _run_chunk(task: tuple) -> dict:
             and len(np.intersect1d(idx_ref_py8, idx_tgt_qcd)) == 0,
             "reference/target overlap in r1",
         )
-        iq_w = rng.choice(len(X_zw), size=N_W_ALT, replace=False)
-        p_alt = rng.permutation(N_TGT)
+        # Independent 15% W mixture counts drawn separately for training and certification folds
+        # (removes fixed-count hypergeometric coupling between train and cert splits).
+        n_w_tr = int(rng.binomial(n_trq, 0.15))
+        n_w_ce = int(rng.binomial(n_ceq, 0.15))
+        n_q_tr = n_trq - n_w_tr
+        n_q_ce = n_ceq - n_w_ce
+        require(
+            n_w_tr + n_w_ce <= len(X_zw) and n_q_tr + n_q_ce <= len(idx_tgt_qcd),
+            "insufficient pool rows for independent Binomial mixture",
+        )
+        pw = rng.permutation(len(X_zw))
+        iq_w_tr, iq_w_ce = pw[:n_w_tr], pw[n_w_tr : n_w_tr + n_w_ce]
+        iq_q_tr, iq_q_ce = idx_tgt_qcd[:n_q_tr], idx_tgt_qcd[n_q_tr : n_q_tr + n_q_ce]
+        require(
+            np.intersect1d(iq_w_tr, iq_w_ce).size == 0
+            and np.intersect1d(iq_q_tr, iq_q_ce).size == 0
+            and np.intersect1d(idx_ref_py8, np.concatenate([iq_q_tr, iq_q_ce])).size == 0,
+            "train/cert/ref overlap in independent mixture",
+        )
+        p_tr = rng.permutation(n_trq)
+        p_ce = rng.permutation(n_ceq)
         Y_null, H_null = Y_r1[idx_tgt_qcd], H_r1[idx_tgt_qcd]
-        Y_alt = np.vstack([Y_r1[idx_tgt_qcd[:N_QCD_ALT]], Y_zw[iq_w]])[p_alt]
-        H_alt = np.concatenate([H_r1[idx_tgt_qcd[:N_QCD_ALT]], H_zw[iq_w]])[p_alt]
+        Y_alt_tr = np.vstack([Y_r1[iq_q_tr], Y_zw[iq_w_tr]])[p_tr]
+        H_alt_tr = np.concatenate([H_r1[iq_q_tr], H_zw[iq_w_tr]])[p_tr]
+        Y_alt_ce = np.vstack([Y_r1[iq_q_ce], Y_zw[iq_w_ce]])[p_ce]
+        H_alt_ce = np.concatenate([H_r1[iq_q_ce], H_zw[iq_w_ce]])[p_ce]
 
         tr12 = idx24[:3000]
         sd_y = np.maximum(np.std(Y11[tr12][H11[tr12]], axis=0), 1e-3)
@@ -443,8 +464,8 @@ def _run_chunk(task: tuple) -> dict:
             + absorbing_design_mats(fam, Y_null[n_trq:], H_null[n_trq:], True)[:2]
         )
         Aq_alt = (
-            absorbing_design_mats(fam, Y_alt[:n_trq], H_alt[:n_trq], True)[:2]
-            + absorbing_design_mats(fam, Y_alt[n_trq:], H_alt[n_trq:], True)[:2]
+            absorbing_design_mats(fam, Y_alt_tr, H_alt_tr, True)[:2]
+            + absorbing_design_mats(fam, Y_alt_ce, H_alt_ce, True)[:2]
         )
         X24 = X_nom[idx24]
 
@@ -584,7 +605,7 @@ def run_zero_overlap_twofold(merged_dir: Path) -> dict:
     mc_folds = (np.arange(0, 12000), np.arange(12000, 24000))
     ref_folds = (np.arange(0, 1664), np.arange(4164, 5828))
     tgt_folds = (np.arange(1664, 4164), np.arange(5828, 8328))
-    w_folds = (np.arange(0, 375), np.arange(375, 750))
+    w_folds = (np.arange(0, 2000), np.arange(2000, 4000))
     require(np.intersect1d(mc_folds[0], mc_folds[1]).size == 0, "MC fold overlap")
     require(np.intersect1d(ref_folds[0], ref_folds[1]).size == 0, "ref fold overlap")
     require(np.intersect1d(tgt_folds[0], tgt_folds[1]).size == 0, "tgt fold overlap")
@@ -613,10 +634,19 @@ def run_zero_overlap_twofold(merged_dir: Path) -> dict:
                     idx_w = w_folds[f]
                     # 12k Single vs 12k PU-only vs 6k Full (equal 12k Geant4 call budget on 12k fold!)
                     rng_f = np.random.default_rng(88000 + mu * 10 + f)
-                    p_alt = rng_f.permutation(2500)
-                    Y_null, H_null = Y_r1[idx_q], H_r1[idx_q]
-                    Y_alt = np.vstack([Y_r1[idx_q[:2125]], Y_zw[idx_w]])[p_alt]
-                    H_alt = np.concatenate([H_r1[idx_q[:2125]], H_zw[idx_w]])[p_alt]
+                    ntq, nceq_f = 625, 1875
+                    nw_tr = int(rng_f.binomial(ntq, 0.15))
+                    nw_ce = int(rng_f.binomial(nceq_f, 0.15))
+                    nq_tr, nq_ce = ntq - nw_tr, nceq_f - nw_ce
+                    require(nw_tr + nw_ce <= len(idx_w) and nq_tr + nq_ce <= len(idx_q), "2-fold pool exhausted")
+                    p_tr_f = rng_f.permutation(ntq)
+                    p_ce_f = rng_f.permutation(nceq_f)
+                    Y_null_tr, H_null_tr = Y_r1[idx_q[:ntq]], H_r1[idx_q[:ntq]]
+                    Y_null_ce, H_null_ce = Y_r1[idx_q[ntq:]], H_r1[idx_q[ntq:]]
+                    Y_alt_tr = np.vstack([Y_r1[idx_q[:nq_tr]], Y_zw[idx_w[:nw_tr]]])[p_tr_f]
+                    H_alt_tr = np.concatenate([H_r1[idx_q[:nq_tr]], H_zw[idx_w[:nw_tr]]])[p_tr_f]
+                    Y_alt_ce = np.vstack([Y_r1[idx_q[nq_tr : nq_tr + nq_ce]], Y_zw[idx_w[nw_tr : nw_tr + nw_ce]]])[p_ce_f]
+                    H_alt_ce = np.concatenate([H_r1[idx_q[nq_tr : nq_tr + nq_ce]], H_zw[idx_w[nw_tr : nw_tr + nw_ce]]])[p_ce_f]
 
                     sd_y = np.maximum(np.std(Y11[idx_m[:1500]][H11[idx_m[:1500]]], axis=0), 1e-3)
                     fam = C2FlatAdditiveSpline.create(Y11[idx_m[:1500]][H11[idx_m[:1500]]], sd_y=sd_y)
@@ -629,10 +659,12 @@ def run_zero_overlap_twofold(merged_dir: Path) -> dict:
                     hf = hn[idx_m]
                     href = hr[idx_r]
                     f_rec = {"fold": f}
-                    for rname, (Yq, Hq) in (("null_py8", (Y_null, H_null)), ("alt_py8", (Y_alt, H_alt))):
-                        ntq = 625
-                        A0_qt, A1_qt, _ = absorbing_design_mats(fam, Yq[:ntq], Hq[:ntq], True)
-                        A0_qc, _, _ = absorbing_design_mats(fam, Yq[ntq:], Hq[ntq:], False)
+                    for rname, (Yq_tr, Hq_tr, Yq_ce, Hq_ce) in (
+                        ("null_py8", (Y_null_tr, H_null_tr, Y_null_ce, H_null_ce)),
+                        ("alt_py8", (Y_alt_tr, H_alt_tr, Y_alt_ce, H_alt_ce)),
+                    ):
+                        A0_qt, A1_qt, _ = absorbing_design_mats(fam, Yq_tr, Hq_tr, True)
+                        A0_qc, _, _ = absorbing_design_mats(fam, Yq_ce, Hq_ce, False)
                         br1 = fam.fit_s1_bridge(hf[:3000], A11[:3000], A0_qt, A1_qt, g_k1, B=B_QCD, eps1=0.0, eps2=0.0,
                                                 transport_mode="zero", m_cert=9000, nQ_cert=1875, alpha=0.05)
                         brp = fam.fit_paired_bridge(hf[:3000], A11[:3000], A12[:3000], A0_qt, A1_qt, g_pu, B=B_QCD, eps1=0.0, eps2=0.0,
@@ -754,18 +786,27 @@ def summarize_results(all_rows: list[dict], all_mod: list[dict], n_trials: int) 
                 c_blk["by_obs"][obs] = o_blk
             by_combo[key] = c_blk
 
-    # Global null & coverage ledger
-    null_rows = [r for r in all_rows if r["reg"] in ("null_py8", "null_a14")]
+    # Global null & coverage ledger (strictly separating matched-generator null from cross-tune A14 check
+    # and finite-sample three-stream betting from asymptotic split FLCI).
+    matched_null_rows = [r for r in all_rows if r["reg"] == "null_py8"]
+    matched_null_bet = [r for r in matched_null_rows if r["method"] != "flci_24k"]
+    matched_null_flci = [r for r in matched_null_rows if r["method"] == "flci_24k"]
+    cross_tune_rows = [r for r in all_rows if r["reg"] == "null_a14"]
     alt_rows = [r for r in all_rows if r["reg"] in ("alt_py8", "alt_a14", "alt_hw7")]
     ledger = {
         "total_interval_checks": len(all_rows),
         "total_empty_intervals": int(sum(r["empty"] for r in all_rows)),
-        "null_total_checks": len(null_rows),
-        "null_py8_false_excl_1s": int(sum(r["excl_1s"] for r in all_rows if r["reg"] == "null_py8")),
-        "null_py8_false_excl_2s": int(sum(r["excl_2s"] for r in all_rows if r["reg"] == "null_py8")),
-        "null_a14_false_excl_1s": int(sum(r["excl_1s"] for r in all_rows if r["reg"] == "null_a14")),
-        "null_a14_false_excl_2s": int(sum(r["excl_2s"] for r in all_rows if r["reg"] == "null_a14")),
-        "null_cov_2s": int(sum(r["cov_2s"] for r in null_rows)),
+        "matched_null_bet_checks": len(matched_null_bet),
+        "matched_null_bet_false_excl_1s": int(sum(r["excl_1s"] for r in matched_null_bet)),
+        "matched_null_bet_false_excl_2s": int(sum(r["excl_2s"] for r in matched_null_bet)),
+        "matched_null_flci_checks": len(matched_null_flci),
+        "matched_null_flci_false_excl_1s": int(sum(r["excl_1s"] for r in matched_null_flci)),
+        "matched_null_flci_false_excl_2s": int(sum(r["excl_2s"] for r in matched_null_flci)),
+        "cross_tune_a14_checks": len(cross_tune_rows),
+        "cross_tune_a14_rej_1s": int(sum(r["excl_1s"] for r in cross_tune_rows)),
+        "cross_tune_a14_rej_2s": int(sum(r["excl_2s"] for r in cross_tune_rows)),
+        "matched_null_cov_2s": int(sum(r["cov_2s"] for r in matched_null_rows)),
+        "cross_tune_cov_2s": int(sum(r["cov_2s"] for r in cross_tune_rows)),
         "alt_cov_2s": int(sum(r["cov_2s"] for r in alt_rows)),
         "alt_total_checks": len(alt_rows),
     }
@@ -803,7 +844,8 @@ def run_synthetic_3stream_check(n_rep: int = 10000, seed: int = 20261219) -> dic
     for case, p_tgt, p_ref, B_use in (
         ("sharp_null_B0", 0.5, 0.5, 0.0),
         ("sharp_null_B376", 0.5, 0.5, B),
-        ("boundary_adv_B376", 0.5 * (1.0 + B), 0.5 * (1.0 + B), B),
+        ("boundary_adv_pos_B376", 0.5 * (1.0 + B), 0.5 * (1.0 + B), B),
+        ("boundary_adv_neg_B376", 0.5 * (1.0 - B), 0.5 * (1.0 - B), B),
     ):
         # Single frozen training draw (or fresh per-rep; fresh per-rep tests unconditional validity!)
         for mode in ("k1", "k2"):
@@ -917,11 +959,12 @@ def main():
 
     print(f"[1/4] Pool audit passed: {pool_counts}, descriptor_overlap={pool_audit['descriptor_overlap']}", flush=True)
 
-    # Synthetic 10,000-rep adversarial coverage verification
+    # Synthetic 10,000-rep adversarial coverage verification (both +r and -r boundary tilts)
     synth = run_synthetic_3stream_check(n_rep=10000)
     print(f"[2/4] 10,000-rep synthetic check complete ({time.time()-t0:.1f}s): "
-          f"boundary_adv_k2 false_1s={synth['boundary_adv_B376_k2']['false_excl_1s']}/10000, "
-          f"cov_2s={synth['boundary_adv_B376_k2']['cov_2s']}/10000", flush=True)
+          f"boundary_adv_pos_k2 false_1s={synth['boundary_adv_pos_B376_k2']['false_excl_1s']}/10000, "
+          f"boundary_adv_neg_k2 false_1s={synth['boundary_adv_neg_B376_k2']['false_excl_1s']}/10000, "
+          f"cov_2s={synth['boundary_adv_neg_B376_k2']['cov_2s']}/10000", flush=True)
 
     # Zero-overlap 2-fold non-overlapping check
     twofold = run_zero_overlap_twofold(merged_dir)

@@ -72,6 +72,8 @@ class IndependentQCDRefTests(unittest.TestCase):
 
     def test_synthetic_adversarial_boundary_validity(self):
         res = run_synthetic_3stream_check(n_rep=1000, seed=4242)
+        self.assertIn("boundary_adv_pos_B376_k2", res)
+        self.assertIn("boundary_adv_neg_B376_k2", res)
         for key, val in res.items():
             # Nominal 1-sided Type-I <= 0.05 (allow +3 sigma binomial slack on 1000 reps -> <= 0.072)
             self.assertLessEqual(val["false_excl_1s_rate"], 0.072, f"Type-I excess in {key}: {val}")

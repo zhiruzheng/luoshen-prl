@@ -300,12 +300,14 @@ def check_results_and_paper() -> list[str]:
         ("2.36", int_tex, "Held-out Pythia 8 interaction-included MAE (2.36 pp) in interaction_SM.tex"),
         ("1.49", int_tex, "Held-out Herwig 7 interaction-included MAE (1.49 pp) in interaction_SM.tex"),
         (f"{indep_pf140['pu_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu140 PU12k margin gain (+1.47 GeV) in main_prl.tex"),
-        (f"{indep_pf140['full_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu140 Full margin gain (+1.87 GeV) in main_prl.tex"),
-        (f"{indep_pf140['pu_12k']['excl_1s']}$--${indep_pf140['full_12k']['excl_1s']}", main_tex, "Indep-ref PF mu140 1s excl range (31--65) in main_prl.tex"),
-        (f"{indep_led['null_total_checks']:,}".replace(",", "{,}"), main_tex, "Indep-ref pure-QCD null check count (24,000) in main_prl.tex"),
-        (f"{indep_pf200['pu_12k']['paired_margin_minus_k1']['mean']:.2f}", indep_tex, "Indep-ref PF mu200 PU12k margin gain (+1.81 GeV) in indep_ref_SM.tex"),
-        (f"{indep_pf200['full_12k']['paired_margin_minus_k1']['mean']:.2f}", indep_tex, "Indep-ref PF mu200 Full margin gain (+2.12 GeV) in indep_ref_SM.tex"),
-        ("0/12,000", indep_tex, "Indep-ref zero false null exclusions in indep_ref_SM.tex"),
+        (f"{indep_pf140['full_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu140 Full margin gain (+1.88 GeV) in main_prl.tex"),
+        (f"{indep_pf140['pu_12k']['excl_1s']}$--${indep_pf140['full_12k']['excl_1s']}", main_tex, "Indep-ref PF mu140 1s excl range (41--68) in main_prl.tex"),
+        (f"{indep_led['matched_null_bet_checks']:,}".replace(",", "{,}"), main_tex, "Indep-ref matched-generator betting null check count (9,600) in main_prl.tex"),
+        (f"{indep_pf200['pu_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu200 PU12k margin gain (+1.80 GeV) in main_prl.tex"),
+        (f"{indep_pf200['full_12k']['paired_margin_minus_k1']['mean']:.2f}", main_tex, "Indep-ref PF mu200 Full margin gain (+2.10 GeV) in main_prl.tex"),
+        ("0/9,600", indep_tex, "Indep-ref matched-generator finite-sample null (0/9,600) in indep_ref_SM.tex"),
+        ("0/2,400", indep_tex, "Indep-ref matched-generator FLCI null (0/2,400) in indep_ref_SM.tex"),
+        ("50/10{,}000", indep_tex, "Indep-ref reverse boundary synthetic check (50/10,000) in indep_ref_SM.tex"),
         ("118/118 volumes", supp_tex, "Geant4 zero-overlap geometry verification in supplement.tex"),
         (f"{g4_cpu_ratio:.1f}\\times", supp_tex, "Geant4 CPU ratio (185.2x) in Table S15"),
         (f"{g4_wb_pf:.2f}\\text{{ GeV}}", supp_tex, "Geant4 PF-CHS Witness B (4.35 GeV) in Table S15"),
@@ -333,6 +335,7 @@ def check_results_and_paper() -> list[str]:
         ("Witness B", main_tex, "Self-invented jargon 'Witness B' in main_prl.tex"),
         ("PairedMM-KL", main_tex, "Undefined acronym 'PairedMM-KL' in main_prl.tex"),
         ("\\textsc{Luoshen}", main_tex, "Unneeded brand name in main_prl.tex"),
+        ("24{,}000$ checks", main_tex, "Conflated matched-null + cross-tune 24,000 denominator in main_prl.tex"),
     ]:
         if bad_tok in txt:
             errs.append(f"[REGRESSION] Resolved token '{bad_tok}' ({desc}) reappeared!")
