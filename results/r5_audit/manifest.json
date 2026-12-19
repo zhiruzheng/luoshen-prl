@@ -1,0 +1,17 @@
+{
+  "audit": {
+    "descriptor_overlap": 0,
+    "event_identity_verified": false,
+    "shower_independence_verified": false,
+    "row_ids_available": false,
+    "seed_keys_available": false,
+    "hash": {
+      "g4_py8_nom_32k.npz": "c8c24adb01c6643260ed39395b54d5069a3ea23c14bea49beba2b6da39be0a56",
+      "g4_hw7_pair_10k.npz": "00548e6144c946028be5e5340e901facbd077ba3cdda718b9336d56c82bd1dd2"
+    }
+  },
+  "B": 0.376,
+  "alpha_CI": 0.04,
+  "alpha_cal": 0.01,
+  "trials": 20
+}

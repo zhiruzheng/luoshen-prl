@@ -5,13 +5,34 @@ import sys
 import numpy as np
 
 
+def load_checked(path, names, seen):
+    with np.load(path,allow_pickle=False) as source:
+        d = dict(source)
+    n = len(d["X"])
+    if n < 1 or n != int(d["n_kept"]) or int(d["n_raw"]) < n:
+        raise ValueError("invalid shard counts: "+path)
+    for k in ("X",)+names:
+        if d[k].shape != (n,6) or not np.isfinite(d[k]).all():
+            raise ValueError("bad or unaligned array: "+path)
+    import hashlib
+    digest = hashlib.sha256(d["X"].tobytes()).digest()
+    if digest in seen:
+        raise ValueError("duplicate truth shard: "+path)
+    seen.add(digest)
+    if "max_gen_diff" in d and not 0 <= float(d["max_gen_diff"]) < 1e-4:
+        raise ValueError("invalid truth agreement: "+path)
+    return d
+
+
 def merge_pair(pattern, out_path, crn_pattern=None, crn_out=None):
     files = sorted(glob.glob(pattern))
-    assert len(files) > 0, f"No files matched {pattern}"
+    if not (len(files) > 0):
+        raise ValueError(f'No files matched {pattern}')
     Xs, Y1s, Y2s = [], [], []
     n_raw_tot, max_diff = 0, 0.0
+    seen = set()
     for f in files:
-        d = np.load(f)
+        d = load_checked(f, ("Y1","Y2"), seen)
         Xs.append(d["X"])
         Y1s.append(d["Y1"])
         Y2s.append(d["Y2"])
@@ -20,7 +41,8 @@ def merge_pair(pattern, out_path, crn_pattern=None, crn_out=None):
     X = np.concatenate(Xs, axis=0)
     Y1 = np.concatenate(Y1s, axis=0)
     Y2 = np.concatenate(Y2s, axis=0)
-    assert max_diff < 1e-4, f"FATAL max|X1-X2|={max_diff}"
+    if not (max_diff < 0.0001):
+        raise ValueError(f'FATAL max|X1-X2|={max_diff}')
     np.savez_compressed(out_path, X=X, Y1=Y1, Y2=Y2, n_raw=np.int64(n_raw_tot), max_gen_diff=np.float64(max_diff))
     print(
         f"[MERGED PAIR] {out_path}: N={len(X)}/{n_raw_tot} ({len(X)/n_raw_tot*100:.2f}%), "
@@ -30,10 +52,12 @@ def merge_pair(pattern, out_path, crn_pattern=None, crn_out=None):
 
     if crn_pattern and crn_out:
         cfiles = sorted(glob.glob(crn_pattern))
-        assert len(cfiles) > 0, f"No CRN files matched {crn_pattern}"
+        if not (len(cfiles) > 0):
+            raise ValueError(f'No CRN files matched {crn_pattern}')
         cX, cY1, cYj = [], [], []
+        crn_seen = set()
         for f in cfiles:
-            d = np.load(f)
+            d = load_checked(f, ("Y1","Y1_jes"), crn_seen)
             if "Y1_jes" in d:
                 cX.append(d["X"])
                 cY1.append(d["Y1"])
@@ -43,7 +67,7 @@ def merge_pair(pattern, out_path, crn_pattern=None, crn_out=None):
         cYj = np.concatenate(cYj, axis=0)
         np.savez_compressed(crn_out, X=cX, Y1=cY1, Y1_jes=cYj)
         # Measure CRN shift in whitened metric (whitened by nominal Y1 std)
-        sd_y = np.std(Y1, axis=0)
+        sd_y = np.maximum(np.std(Y1, axis=0), 1e-6)
         diff_w = (cYj - cY1) / sd_y
         norms_w = np.linalg.norm(diff_w, axis=1)
         eps1_6d = float(np.mean(norms_w))
@@ -57,11 +81,13 @@ def merge_pair(pattern, out_path, crn_pattern=None, crn_out=None):
 
 def merge_single(pattern, out_path):
     files = sorted(glob.glob(pattern))
-    assert len(files) > 0, f"No files matched {pattern}"
+    if not (len(files) > 0):
+        raise ValueError(f'No files matched {pattern}')
     Xs, Ys = [], []
     n_raw_tot = 0
+    seen = set()
     for f in files:
-        d = np.load(f)
+        d = load_checked(f, ("Y",), seen)
         Xs.append(d["X"])
         Ys.append(d["Y"])
         n_raw_tot += int(d["n_raw"])
@@ -76,6 +102,12 @@ def merge_single(pattern, out_path):
 
 
 def main():
+    expected = {"nom":24,"obs_closure":10,"obs_a14_nom":10,"obs_a14_jes":10,
+                "obs_zw":4,"obs_hw_nom":16,"obs_hw_jes":16}
+    for label, n in expected.items():
+        names = sorted(glob.glob(f"prod_shards/{label}_*.npz"))
+        if names != [f"prod_shards/{label}_{i:02d}.npz" for i in range(n)]:
+            raise ValueError("incomplete or unexpected shard set "+label)
     os.makedirs("prod_data", exist_ok=True)
     merge_pair(
         "prod_shards/nom_*.npz",

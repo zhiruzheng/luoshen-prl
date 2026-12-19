@@ -67,7 +67,7 @@ def check_syntax_and_hygiene() -> list[str]:
 
 def check_ast_signatures_and_imports() -> list[str]:
     errs = []
-    for p in (REPO / "src", REPO / "experiments"):
+    for p in (REPO / "src", REPO / "experiments", REPO / "experiments" / "r5_audit"):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
     import inpac_certifier_core as core
@@ -194,6 +194,7 @@ def check_results_and_paper() -> list[str]:
 
     main_tex = (PAPER / "main_prl.tex").read_text(encoding="utf-8")
     supp_tex = (PAPER / "supplement.tex").read_text(encoding="utf-8")
+    r5_tex = (PAPER / "r5_audit.tex").read_text(encoding="utf-8")
 
     # Abstract length <= 600 chars
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", main_tex, re.S)
@@ -286,7 +287,13 @@ def check_results_and_paper() -> list[str]:
         (f"{g4_vsb_ca140:.1f}\\%", main_tex, "Geant4 CaloJet mu=140 V_SB (12.2%) in main_prl.tex"),
         (f"-{g4_pf200_k1:.1f}\\%", main_tex, "Geant4 PF-CHS mu=200 m_SD vs k=1 (-18.1%) in main_prl.tex"),
         (f"-{g4_pf200_fl:.1f}\\%", main_tex, "Geant4 PF-CHS mu=200 m_SD vs FLCI (-13.1%) in main_prl.tex"),
-        ("4{,}000/4{,}000", main_tex, "Geant4 total blind coverage (4,000/4,000) in main_prl.tex"),
+        ("2{,}720/2{,}720", main_tex, "Geant4 no-JES blind coverage (2,720/2,720) in main_prl.tex"),
+        ("22.8/22.7", main_tex, "Geant4 R5 PU200 W2 constant-bridge width (22.8/22.7 GeV) in main_prl.tex"),
+        ("13.9/18.0", main_tex, "Geant4 R5 PU200 template-envelope width (13.9/18.0 GeV) in main_prl.tex"),
+        ("8.2/5.8\\%", main_tex, "Geant4 R5 PU200 paired vs single gain (8.2/5.8%) in main_prl.tex"),
+        ("\\input{r5_audit.tex}", supp_tex, "R5 audit section included in supplement.tex"),
+        ("13.79", r5_tex, "Unified 95% CL PF R5 template width (13.79 GeV) in r5_audit.tex"),
+        ("17.86", r5_tex, "Unified 95% CL Calo R5 template width (17.86 GeV) in r5_audit.tex"),
         ("118/118 volumes", supp_tex, "Geant4 zero-overlap geometry verification in supplement.tex"),
         (f"{g4_cpu_ratio:.1f}\\times", supp_tex, "Geant4 CPU ratio (185.2x) in Table S15"),
         (f"{g4_wb_pf:.2f}\\text{{ GeV}}", supp_tex, "Geant4 PF-CHS Witness B (4.35 GeV) in Table S15"),
@@ -319,6 +326,7 @@ def check_results_and_paper() -> list[str]:
         ("Optimal Simulator Replication", bib_tex, "Old Ref. [17] title in refs.bib"),
         ("ensuring $P_{\\mathrm{R4}}\\in\\mathcal{P}_{0.465}$", supp_tex, "Resolved Corollary S2.3 contradiction on B=0.465"),
         ("PU 16k ($c=0.50$)", supp_tex, "Resolved equal-CPU formula c=0.50 -> 18k bug"),
+        ("4,000/4,000", fig_py, "Stale R1-R5 4,000/4,000 box in Fig. S2c"),
     ]:
         if bad_tok in txt:
             errs.append(f"[REGRESSION] Resolved token '{bad_tok}' ({desc}) reappeared!")

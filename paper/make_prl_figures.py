@@ -876,7 +876,7 @@ def make_fig_s2_geant4(g4):
     ax3.legend(loc="upper center", bbox_to_anchor=(0.45, 1.17), ncol=2, frameon=False,
                handlelength=0.9, columnspacing=0.55, borderpad=0.1, fontsize=5.25)
     ax3.text(0.96, 0.92, "(c)", transform=ax3.transAxes, ha="right", fontsize=8.8, fontweight="bold")
-    ax3.text(0.96, 0.35, "All R1–R5 cov.\n4,000/4,000\n($B=0.376$)", transform=ax3.transAxes, ha="right",
+    ax3.text(0.96, 0.35, "R1–R4 hits\n2,720/2,720\n($B=0.376$)", transform=ax3.transAxes, ha="right",
              fontsize=5.2, color=C_NAVY, bbox=dict(facecolor="white", edgecolor="#CBD5E1", pad=1.0, alpha=0.94))
 
     save_prl(fig, "figS2_geant4_anova_and_scaling")

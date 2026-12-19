@@ -1,5 +1,5 @@
 """Final PRL Closure Suite on INPAC:
-  Closure A: 100% Strictly Non-Asymptotic CRN P_0 -> P Transfer Bound (ZERO Gaussian/3-SE approximation!)
+  Closure A: Conditional finite-sample CRN P_0 -> P Transfer Bound (ZERO Gaussian/3-SE approximation!)
              - Closed-form Maurer-Pontil (2009) Empirical-Bernstein UCB on D in [0, D_max] & U=(D-c0)^2 in [0, M_U]
              - Exact Predictable-Betting Supermartingale UCB (Waudby-Smith & Ramdas 2024 / Theorem 4 math!)
              - Re-runs exact 20-trial R5 strict-transfer k=1 vs k=2 paired width comparison with the exact non-asymptotic eps2_P_bet!
@@ -25,7 +25,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
 import numpy as np
 from scipy.optimize import minimize_scalar
-from scipy.stats import t as sp_t
+from scipy.stats import t as sp_t, beta as sp_beta
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.metrics import roc_auc_score
 
@@ -48,14 +48,17 @@ N_OBS = 12000
 
 
 # =============================================================================
-# CLOSURE A: 100% Strictly Non-Asymptotic CRN Transfer UCB
+# CLOSURE A: Conditional finite-sample CRN Transfer UCB
 # =============================================================================
 def maurer_pontil_eb_ucb(Z: np.ndarray, M: float, delta: float) -> float:
     """Exact non-asymptotic Maurer & Pontil (COLT 2009, Thm 4) Empirical-Bernstein UCB
     for i.i.d. Z in [0, M]: P(E[Z] > UCB) <= delta for ALL finite n >= 2.
     """
     n = len(Z)
-    assert float(np.min(Z)) >= -1e-12 and float(np.max(Z)) <= M + 1e-12
+    if n < 2 or not 0 < delta < 1 or not np.isfinite(M) or M <= 0 or np.ndim(Z)!=1:
+        raise ValueError("invalid sample, cap or error probability")
+    if not (float(np.min(Z)) >= -1e-12 and float(np.max(Z)) <= M + 1e-12):
+        raise ValueError('invariant violated: float(np.min(Z)) >= -1e-12 and float(np.max(Z)) <= M + 1e-12')
     zc = np.clip(Z, 0.0, M)
     mu_hat = float(np.mean(zc))
     v_hat = float(np.var(zc, ddof=1))
@@ -64,7 +67,7 @@ def maurer_pontil_eb_ucb(Z: np.ndarray, M: float, delta: float) -> float:
 
 
 def predictable_betting_ucb(Z: np.ndarray, M: float, delta: float, seed: int = 2026) -> float:
-    """100% Strictly Non-Asymptotic Predictable-Betting Supermartingale UCB
+    """Conditional finite-sample Predictable-Betting Supermartingale UCB
     (Waudby-Smith & Ramdas 2024; exact Theorem 4 martingale math) for i.i.d. Z in [0, M].
 
     Under H_0: E[Z] >= mu, for any predictable sequence 0 <= lam_t <= 1 / (M - mu):
@@ -72,16 +75,19 @@ def predictable_betting_ucb(Z: np.ndarray, M: float, delta: float, seed: int = 2
     satisfies E[K_n(mu)] <= 1, hence P(K_n(mu) >= 1/delta) <= delta EXACTLY!
     """
     n = len(Z)
-    assert float(np.min(Z)) >= -1e-12 and float(np.max(Z)) <= M + 1e-12
+    if n < 2 or not 0 < delta < 1 or not np.isfinite(M) or M <= 0 or np.ndim(Z)!=1:
+        raise ValueError("invalid sample, cap or error probability")
+    if not (float(np.min(Z)) >= -1e-12 and float(np.max(Z)) <= M + 1e-12):
+        raise ValueError('invariant violated: float(np.min(Z)) >= -1e-12 and float(np.max(Z)) <= M + 1e-12')
     rng = np.random.default_rng(seed)
     z = np.clip(Z[rng.permutation(n)], 0.0, M)
 
     # Strictly predictable running variance estimate using ONLY past observations Z_1..Z_{t-1}
-    # Start with prior variance (M/4)^2 at t=1 (deterministic, zero data leakage!)
+    # Start with prior variance (0.15*M)^2 at t=1 (deterministic, zero data leakage!)
     csum = np.concatenate([[0.0], np.cumsum(z[:-1])])
     csum2 = np.concatenate([[0.0], np.cumsum((z[:-1]) ** 2)])
     idx = np.arange(n, dtype=float)
-    # Regularized predictable variance: (prior_n * (M/4)^2 + sum_{s<t} (z_s - mean_{s<t})^2) / (prior_n + t - 1)
+    # Regularized predictable variance: (prior_n * (0.15*M)^2 + sum_{s<t} (z_s - mean_{s<t})^2) / (prior_n + t - 1)
     prior_n = 10.0
     prior_v = (0.15 * M) ** 2
     mean_prev = np.where(idx > 0, csum / np.maximum(idx, 1.0), 0.5 * M)
@@ -101,7 +107,7 @@ def predictable_betting_ucb(Z: np.ndarray, M: float, delta: float, seed: int = 2
 
     # Bisection on [mean(z), M]: log_capital(mu) is increasing in mu for mu >= mean(z)
     lo = float(np.mean(z))
-    hi = M - 1e-9
+    hi = M
     if log_capital(hi) < thresh:
         return M
     for _ in range(55):
@@ -113,10 +119,24 @@ def predictable_betting_ucb(Z: np.ndarray, M: float, delta: float, seed: int = 2
     return float(hi)
 
 
+def split_calibration(nom, crn):
+    # The Run-2 merge script takes CRN from nominal shards 00..05.
+    # Verify this mapping and reserve that prefix plus a separate metric pilot.
+    nc = len(crn["X"])
+    if not (nc >= 2 and len(nom["X"]) >= nc+2000+N_CALLS and
+            all(np.array_equal(crn[k],nom[k][:nc]) for k in ("X","Y1"))):
+        raise ValueError("unverified CRN prefix or inadequate independent pool")
+    rows = np.column_stack([nom["X"],nom["Y1"]])
+    if not np.isfinite(rows).all() or len(np.unique(rows,axis=0)) != len(rows):
+        raise ValueError("repeated or invalid nominal record")
+    scale = np.maximum(np.std(rows[nc:nc+2000,6:].astype(float),axis=0,ddof=1),1e-6)
+    return scale, slice(nc+2000,None)
+
+
 def compute_strict_nonasymp_crn(B: float = 0.376, delta_crn: float = 0.005) -> dict:
     d_nom = np.load(BASE / "prod_data/nom_monash_k2.npz")
-    sd_y = np.maximum(np.std(d_nom["Y1"].astype(np.float64), axis=0, ddof=1), 1e-6)
     d_crn = np.load(BASE / "prod_data/nom_monash_crn_jes25.npz")
+    sd_y, _ = split_calibration(d_nom,d_crn)
     Y1_c = d_crn["Y1"].astype(np.float64)
     Yj_c = d_crn["Y1_jes"].astype(np.float64)
 
@@ -125,7 +145,7 @@ def compute_strict_nonasymp_crn(B: float = 0.376, delta_crn: float = 0.005) -> d
     D = norms ** 2
     n_c = len(D)
 
-    # Deterministic physical bounds (chosen a priori for +-2.5% JES; observed max(D)=0.2414, max(N)=0.4913)
+    # Fixed truncation threshold. Exceedances pay the full oscillation of g.
     D_max = 0.50
     N_max = float(np.sqrt(D_max))
     c0_D = 0.01  # a priori deterministic centering constant ~ (2.5% JES scaled)^2
@@ -133,10 +153,20 @@ def compute_strict_nonasymp_crn(B: float = 0.376, delta_crn: float = 0.005) -> d
     M_UD = (D_max - c0_D) ** 2
     M_UN = (N_max - c0_N) ** 2
 
+    if not np.isfinite(D).all() or not 0<delta_crn<0.025 or B<0:
+        raise ValueError("invalid calibration sample")
+    raw_D = D.copy()
+    bad = D>D_max
+    failures = int(bad.sum())
+    # Four moment bounds and one tail bound share the 2*delta_crn allowance.
+    tail_delta = 2*delta_crn/5
+    p0 = 1. if failures==n_c else float(sp_beta.isf(tail_delta,failures+1,n_c-failures))
+    exception_hi = min(1.,float(p0+B*np.sqrt(p0)))
+    D = np.where(bad,0.,D)
+    norms = np.sqrt(D)
     UD = (D - c0_D) ** 2
     UN = (norms - c0_N) ** 2
-    d1 = 0.5 * delta_crn
-    d2 = 0.5 * delta_crn
+    d1 = d2 = tail_delta
 
     # 1. Closed-form Maurer-Pontil Empirical-Bernstein (100% strictly non-asymptotic)
     muD_eb = maurer_pontil_eb_ucb(D, D_max, d1)
@@ -161,12 +191,15 @@ def compute_strict_nonasymp_crn(B: float = 0.376, delta_crn: float = 0.005) -> d
         "B": B,
         "delta_crn": delta_crn,
         "D_max_cap": D_max,
-        "D_obs_max": float(np.max(D)),
-        "N_obs_max": float(np.max(norms)),
+        "D_obs_max": float(np.max(raw_D)),
+        "N_obs_max": float(np.sqrt(raw_D.max())),
+        "n_exception": failures, "exception_hi": exception_hi,
+        "n_scale":2000, "alpha_calibration":2*delta_crn,
+        "scope":"good-pair radii plus oscillation on exceptions, betting used for CI",
         "mean_D_emp": float(np.mean(D)),
         "sd_D_emp": float(np.std(D, ddof=1)),
-        "eps2_P0_raw": float(np.sqrt(np.mean(D))),
-        "eps2_P_raw_plugin": float(np.sqrt(np.mean(D) + B * np.std(D, ddof=1))),
+        "eps2_P0_raw": float(np.sqrt(np.mean(raw_D))),
+        "eps2_P_raw_plugin": float(np.sqrt(np.mean(raw_D) + B * np.std(raw_D, ddof=1))),
         "eps2_P_prev_3SE": 0.11015653795539249,
         "maurer_pontil_EB": {
             "muD_ucb": muD_eb,
@@ -182,7 +215,7 @@ def compute_strict_nonasymp_crn(B: float = 0.376, delta_crn: float = 0.005) -> d
         },
     }
     print(
-        f"[CLOSURE A — 100% Strictly Non-Asymptotic CRN Transfer (n={n_c}, delta={delta_crn}, D_max={D_max}, obs_max={out['D_obs_max']:.4f})]\n"
+        f"[CLOSURE A — Conditional finite-sample CRN Transfer (n={n_c}, delta={delta_crn}, D_max={D_max}, obs_max={out['D_obs_max']:.4f})]\n"
         f"  Raw plug-in (P0 -> P)           : eps2_P = {out['eps2_P_raw_plugin']:.4f}\n"
         f"  Previous 3-SE heuristic         : eps2_P = {out['eps2_P_prev_3SE']:.4f}\n"
         f"  Maurer-Pontil EB (closed-form)  : eps2_P = {eps2_eb:.4f}, eps1_P = {eps1_eb:.4f} (muD_ucb={muD_eb:.5f}, sdD_ucb={np.sqrt(vD_eb):.5f})\n"
@@ -252,8 +285,10 @@ def _run_r5_trial(job):
     )[alpha_pw]
 
     t_true = float(np.mean(np.clip(_G["X_obs_pool"][:, 0], 0.0, M_CAP)))
-    lo2, hi2 = c2["lo"] * M_CAP, c2["hi"] * M_CAP
-    lo1, hi1 = c1["lo"] * M_CAP, c1["hi"] * M_CAP
+    pad2 = _G["exception_hi"]*(br2["g_range"][1]-br2["g_range"][0])
+    lo2, hi2 = max(0., c2["lo"]-pad2)*M_CAP, min(1., c2["hi"]+pad2)*M_CAP
+    pad1 = _G["exception_hi"]*(br1["g_range"][1]-br1["g_range"][0])
+    lo1, hi1 = max(0., c1["lo"]-pad1)*M_CAP, min(1., c1["hi"]+pad1)*M_CAP
     return {
         "tr": tr,
         "w_k2": hi2 - lo2,
@@ -267,7 +302,9 @@ def run_r5_20tr_nonasymp(crn_res: dict) -> dict:
     d_nom = np.load(BASE / "prod_data/nom_monash_k2.npz")
     d_r5 = np.load(BASE / "prod_data/obs_herwig7_jes25.npz")
     X_nom, Y1_nom, Y2_nom = d_nom["X"].astype(np.float64), d_nom["Y1"].astype(np.float64), d_nom["Y2"].astype(np.float64)
-    sd_y = np.maximum(np.std(Y1_nom, axis=0, ddof=1), 1e-6)
+    with np.load(BASE / "prod_data/nom_monash_crn_jes25.npz") as crn:
+        sd_y, blind = split_calibration(d_nom,crn)
+    X_nom,Y1_nom,Y2_nom = X_nom[blind], Y1_nom[blind], Y2_nom[blind]
 
     B = crn_res["B"]
     eps1 = crn_res["exact_betting_supermartingale"]["eps1_P_cert"]
@@ -275,6 +312,7 @@ def run_r5_20tr_nonasymp(crn_res: dict) -> dict:
     alpha_pw = 0.05 - 2.0 * crn_res["delta_crn"]  # exact 0.04 budget split (delta_bet + delta_crn = 0.025 per side)
 
     payload = {
+        "exception_hi": crn_res["exception_hi"],
         "X_nom": X_nom, "Y1_nom": Y1_nom, "Y2_nom": Y2_nom, "sd_y": sd_y,
         "Y_obs_pool": d_r5["Y"].astype(np.float64), "X_obs_pool": d_r5["X"].astype(np.float64),
     }
@@ -491,7 +529,8 @@ def _produce_micro_shard(s: int):
     k1, X1, Y1 = _extract_15d_from_root(str(r1))
     k2, X2, Y2 = _extract_15d_from_root(str(r2))
     mask = k1 & k2
-    assert float(np.max(np.abs(X1[mask] - X2[mask]))) < 1e-4
+    if not (float(np.max(np.abs(X1[mask] - X2[mask]))) < 0.0001):
+        raise ValueError('invariant violated: float(np.max(np.abs(X1[mask] - X2[mask]))) < 0.0001')
 
     # Clean up bulky hepmc & root files immediately
     for p in (hepmc, r1, r2, c1, c2):
@@ -709,7 +748,7 @@ def main():
         "wall_time_s": time.time() - t0,
     }
     out_path = BASE / "results_real_cpp_k2/real_cpp_final_closures.json"
-    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(out, indent=2, allow_nan=False), encoding="utf-8")
     print(f"\nSAVED -> {out_path} ({out['wall_time_s']:.1f}s)", flush=True)
 
 

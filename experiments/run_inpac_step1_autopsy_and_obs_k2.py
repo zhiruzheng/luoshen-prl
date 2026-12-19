@@ -348,7 +348,7 @@ if __name__ == "__main__":
         }
 
     out_obj = {"part1a_witness_autopsy": p1a, "part1b_obs_k1_vs_k2_vs_flci": summary, "wall_s": time.time() - t0}
-    OUT.write_text(json.dumps(out_obj, indent=2), encoding="utf-8")
+    OUT.write_text(json.dumps(out_obj, indent=2, allow_nan=False), encoding="utf-8")
     print("\nDONE ALL STEP 1 in %.1fs" % (time.time() - t0), flush=True)
     for k, v in summary.items():
         print(f"  {k:24s} | rho={v['rho_var_over_rg2']:5.2f} (th -{v['theory_asymp_k2_gain_pct']:4.1f}%) | "

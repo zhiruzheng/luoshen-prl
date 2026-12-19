@@ -1,0 +1,99 @@
+\subsection{Response uncertainty in R5}
+\label{sec:r5_joint}
+The R5 comparison isolates the role of response assumptions. We use $h=\min(160,\max(0,m_{\rm SD}/{\rm GeV}))/160$ and report total widths in GeV. Let $X$ contain the full simulated state needed for the conditional moments below. Assume $P\ll P_0$, $w=dP/dP_0\ge0$, $\E_0w=1$, $\E_0(w-1)^2\le B^2$ with $B=0.376$, $\theta=\E_P h$ and $Q=P K_*$. The radius is a sensitivity parameter. Agreement of a subset of reconstructed or truth variables does not establish membership of the full \textsc{Herwig} law. The cached target mean is an empirical reference.
+
+\paragraph{Aggregate transport control.}
+The bounded-displacement version of Corollary~\ref{cor:crn_transfer} would require control beyond the observed maximum. For the \textsc{Geant4} replay we instead charge an exception for every acceptance flip and every squared standardized displacement above the fixed cutoff $T=1$. Denote its indicator by $I$ and set $Z=D(1-I)$, taking $Z=0$ for two failed reconstructions. Estimate the six scales on a separate 1,000-row block. For $F=Z/T$ and $F=(Z/T)^2$, invert the fixed equal mixture of products
+\[
+ \prod_i\left[1+c\,\frac{u-F_i}{1-u}\right],
+ \qquad c\in\{0.05,0.2,0.5,0.8,0.95\}.
+\]
+At the true mean $u<1$ expectation is one, and each product is increasing in $u$. Use the upper bracket at level $1/\delta$, or one if no crossing occurs. Rescale the two upper limits to $U_1,U_2$ for $\E_0 Z,\E_0 Z^2$. Let $p_0$ be the exact one-sided binomial upper limit for $\E_0 I$. Assign $\delta=0.01/3$ to each limit. By Cauchy--Schwarz and conditional Jensen the transferred budgets are
+\[
+ \epsilon^2=\min(T,U_1+B\sqrt{U_2}),\qquad
+ p=\min(1,p_0+B\sqrt{p_0}).
+\]
+For the calibrated variation, or a target coupling obeying these budgets, pay the smooth transport term on good pairs and $p\,{\rm osc}(g)$ on exceptions. No extrapolation from a positive calibration shift to arbitrary shifts is implied. At pileup 200 the mean counts exceeding $T$ per 2,000 calibration pairs were 27.45 (PF) and 26.55 (Calo), in addition to acceptance flips. Discarding the tail alone would be invalid.
+
+For the spline procedure only, compare the training proxy
+$B\sqrt{[\widehat{\rm Cov}(R_1,R_2)]_+}+\epsilon\,\widehat{\rm RMS}(\nabla g)+\beta_g\epsilon^2/2+p\,{\rm osc}(g)$
+with $B\widehat{\rm SD}(h)$. Here $R_i=h-g(Y_i)$, and $R_2=R_1$ for single draws. Choose $g=0$ on ties or if the latter is smaller. The radius stays fixed. Nominal views of calibration rows may enter spline training because the transport event controls all fitted functions through the same two scalar budgets. Freeze the scale before calibration and the bridge before certification. Conditional on this prefix, the independent certification sample uses $0.02$ in each tail. A union bound gives failure at most $0.01+0.04=0.05$. This training proxy need not minimize realized widths. Selection of a constant bridge establishes no minimax lower bound.
+
+\paragraph{A separate, finite response family.}
+Let $Y_0,\ldots,Y_J$ be a jointly simulated vector given $X$ with template marginals $K_j$. Dependence within this vector is allowed. With $0\le g\le G$ frozen, define for $s=\pm1$
+\[
+ N=s(h-g(Y_0)),\qquad D_s=\max_{0\le j\le J}s\{g(Y_0)-g(Y_j)\},\qquad
+ r=\E[N\mid X],\qquad d=\E[D_s\mid X].
+\]
+The required envelope is $s(h-K_*g)\le r+d$ almost surely for each sign. It holds for $K_*=\sum_j\gamma_j(X)K_j$ with nonnegative weights summing to one. More generally the output may select any member of the coupled vector, even after observing that vector. The pointwise maximum still dominates the selected signed residual. A continuous response family requires a separate envelope argument. An intermediate energy scale alone provides none.
+
+\begin{proposition}[Finite-template calibration]
+For fixed $a>0,c$ and $N'=s(h-g(Y'_0))$ from an independent nominal draw given $X$, set
+\[
+ S=\tfrac12(N+N')+a(N-c)(N'-c),\qquad
+ C=D_s[1+2a(N'-c)+aD_s].
+\]
+For a single draw replace $N'$ by $N$ throughout. Under the envelope,
+\[
+ s\theta\le \E_Q[sg]+\E_0 S+\E_0 C+B^2/(4a).
+\]
+\end{proposition}
+\begin{proof}
+Nonnegativity of $w$ transfers the envelope. Write $\E_P(r+d)=\E_0(r+d)+\E_0[(w-1)(r+d-c)]$ and apply Young's inequality. Expanding the two scores gives
+\[
+ \E[S+C\mid X]=r+d+a(r+d-c)^2+
+ \begin{cases}
+ a\,{\rm Var}(D_s\mid X)&\text{independent replication},\\
+ a\,{\rm Var}(N+D_s\mid X)&\text{single draw}.
+ \end{cases}
+\]
+The first line uses $N'\perp (N,D_s)\mid X$. In both cases the excess is nonnegative. The two expectations may be estimated on disjoint blocks. The proof uses one maximum per event for any fixed finite template list. No multiplicity correction over that list is needed. Additional templates can increase width and reconstruction cost.
+\end{proof}
+
+\paragraph{Pointwise coverage and implementation.}
+Write $[L,U]=[-G,1]$ for $s=1$ and $[-1,G]$ otherwise. With $c\in[L,U]$ and $H=\max(U-c,c-L)$, $S\le U+aH^2$.
+For pairs $C\le G[1+2a(U-c)+aG]$. For singles $N+D_s\le U$ yields $C\le\max_{0\le z\le G}z[1+2a(U-c)-az]$. The score $C$ can be negative. For three independent held-out streams $Z_j=S,sg(Y_{\rm obs}),C$ of sizes $n_j$, freeze centers $b_j$ and $\lambda>0$ with $\lambda(\sup Z_j-b_j)/n_j<1$. Then
+\[
+ L_s=\prod_{j,i}\{1+(\lambda/n_j)(b_j-Z_{ji})\},\qquad
+ \E[L_s\mid{\rm training}]\le \exp\{\lambda\sum_j(b_j-\E Z_j)\}.
+\]
+Independence and $1+x\le e^x$ give this bound. Markov's inequality gives the upper endpoint for $s\theta$,
+\[
+ B^2/(4a)+\sum_j b_j+\{\log(2/\alpha)-\log L_s\}/\lambda .
+\]
+Use both signs and intersect with $[0,1]$, returning the full range upon an empty intersection. The calibration score enters the same product, so there is no separate calibration failure term. The conservative replay uses $\alpha=0.04$ (at least $96\%$), and the standard replay uses $\alpha=0.05$ (at least $95\%$). These statements apply separately to each fixed procedure and estimand. They do not license selecting the narrower reported interval after certification.
+
+For this procedure the nominal reservoir excludes the original 2,000 pilot rows. In each permutation reserve rows $[0,2000)$ exclusively for $C$, train on $[2000,t)$ and certify $S$ on $[t,N)$ with $(N,t)=(24000,6000)$ or $(12000,3000)$. The latter uses two showers per row, including calibration. The shifted reconstruction reuses the first shower and pileup overlay. The independent nominal view uses a second shower and a second overlay. Target training and certification use 1,500 and 4,500 disjoint rows. A ridge fit with penalty $0.0004$ uses an intercept, six rescaled coordinates, their squares, two hinges and a failure indicator, clipped to $[0,0.65]$. Failed rows remain in the sample. The fitted failure value need not vanish here. The template list, cap and fitting rule must be fixed independently of certification in prospective use. The cached views lack original stream identifiers, so index checks cannot establish physical independence. The model assumes independent event rows conditional on any fixed simulation library.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+R5 mean $m_{\rm SD}$, pileup 200 & PF $k=1$ & PF $k=2$ & Calo $k=1$ & Calo $k=2$\\
+\midrule
+Transport with exceptions, spline only & 53.21 & 54.69 & 56.47 & 66.28 \\
+Transport with constant candidate & 22.24 & 22.77 & 22.25 & 22.74 \\
+Two templates, $\alpha=0.04$ & 15.17 & 13.92 & 19.07 & 17.97\\
+Two templates, $\alpha=0.05$ & 15.09 & 13.79 & 19.01 & 17.86\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries are average full widths in GeV over 20 overlapping splits of cached events. The two templates are nominal and $+2.5\%$ JES. The target is the shifted \textsc{Herwig} view, hence an included template. The paired procedure was narrower on every split for each view under either template budget. At zero pileup, PF at $\alpha=0.04$ instead gave $11.17$ versus $11.29$ GeV, with six paired wins. Comparing across response families changes assumptions and fitting. Only the within-row comparison measures the performance difference between the two simulation designs under a common response model. These exploratory checks do not constitute independent replications or a coverage measurement for collider data.
+
+\paragraph{Synthetic interpolation check.}
+Take independent uniform $X\in\{0,1\}$ and $E\in\{-1,1\}$, $h=0.18+0.25X$ and $w=1\pm0.376(2X-1)$. Use $g_z=(h+0.018E)(1+z/100)$ at $z=-2.5,0,1.25,2.5$. Then the intermediate value is bracketed. A deliberately nonmonotone reconstruction adds $0.11$ only at $z=1.25$. With the three templates $-2.5,0,2.5$, this intermediate target gave zero hits in 10,000 synthetic repetitions in each of four designs (two tilt signs and two simulation schemes). Adding that template gave 10,000 hits in each design. This counterexample illustrates a logical boundary. No negative or intermediate \textsc{Geant4} reconstruction was available.
+
+\paragraph{Reproducibility checks.}
+An independent implementation evaluated $C$ as the difference of $z+a(z-c)^2$ at $z=N'+D_s$ and $z=N'$. Across 640 archived intervals at $\alpha=0.04$ the largest absolute endpoint deviation was below $5\times10^{-14}\,$GeV. The 320 index audits found no within-split overlap between template calibration, nominal training and nominal certification, or between target training and certification. An exact discrete check recovered both conditional variance terms. Other tests checked support, the product bound, the cost tail, rejection of malformed arrays and the constant-bridge rule. Replaying the original 2,720 no-shift comparisons left their endpoints unchanged. A correlated substitute for $N'$ can invalidate the cross term, so the template calculation uses full replication.
+
+\paragraph{Sensitivity at fixed transport budgets.}
+As an additional check, a bounded function $f$ can be fitted separately for each sign. With $-\kappa\le f\le0$ use
+\[
+ U_f(y)=\max\{-\kappa,\sup_z[f(z)-\lambda\|z-y\|^2]\},\qquad
+ \E_{P K_0} f\le \E_Q U_f+\lambda\epsilon^2+\kappa p .
+\]
+On a failed reconstruction use $U_f(\varnothing)=f(\varnothing)$. For good pairs the inequality follows by substitution, and the worst exception costs at most $\kappa$. For any fixed $a>0,t$, nonnegative weights give
+\[
+ \E_P u\le t+(1+B^2)/(4a)+a\E_0[(u-t)_+^2],\qquad u=sh-K_0 f .
+\]
+Conditional Jensen bounds the last integrand in expectation by the product of $(sh-f(Y_i)-t)_+$ from two independent draws, or by its square with a single draw. Certify this term and $U_f$ by the same product argument on held-out rows, with $0.01$ reserved for transport calibration. With an affine function clipped on the six standardized coordinates, the paired PF widths at pileup 0 and 40 changed from $22.46$ and $22.56$ GeV for $f=0$ to $21.18$ and $21.79$ GeV. At pileup 200 both rounded widths were $22.52$ GeV. A quadratic sensitivity check gave $22.52$ GeV there. These checks illustrate why the constant-bridge result is specific to a fitting rule and regime.

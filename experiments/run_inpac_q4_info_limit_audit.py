@@ -767,7 +767,7 @@ def main():
 
     report["wall_time_s"] = time.time() - t0
     out_path = base / "results_real_cpp_k2/real_cpp_q4_info_limit_audit.json"
-    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     print(f"\nSAVED -> {out_path} ({report['wall_time_s']:.1f}s)", flush=True)
 
 

@@ -111,10 +111,12 @@ def certify_kl_continuous_h_cond(
         t, eta, b, c_S, c_Q, M_S = best_cfg
         D = m * b
         S_ce, _, _, _ = eval_s(h_cert, mh_ce, gY1_cert, gY2_cert, s, t, eta)
-        assert np.all(S_ce <= M_S + 1e-9 * max(1.0, M_S)), f"Cap exceeded: {S_ce.max()} > {M_S}"
+        if not (np.all(S_ce <= M_S + 1e-09 * max(1.0, M_S))):
+            raise ValueError(f'Cap exceeded: {S_ce.max()} > {M_S}')
         fac_S = 1.0 + b * (c_S - S_ce)
         fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-        assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+        if not (np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+            raise ValueError('invariant violated: np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)')
         U_raw = det_c + t + eta * (B_kl - 1.0) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
         endpoints[sname] = float(U_raw)
     return max(0.0, -endpoints["lower"]), min(1.0, endpoints["upper"])
@@ -192,7 +194,8 @@ def main():
     s["width_meanM_GeV_LQM_W2_k2"] = float(np.mean(w_new_list))
     s["gain_k2_vs_k1_meanM_pct"] = float((1.0 - s["width_meanM_GeV_LQM_W2_k2"] / s["width_meanM_GeV_Archival_k1"]) * 100.0)
     s["gain_LQM_W2_vs_L2W1_meanM_pct"] = float((1.0 - s["width_meanM_GeV_LQM_W2_k2"] / s["width_meanM_GeV_L2W1_k2"]) * 100.0)
-    p_json.write_text(json.dumps(data, indent=2))
+    target = p_json.with_name(p_json.stem+"_continuous_h_rerun.json")
+    target.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf8")
     print(f"PATCHED R4 mean_mass in {time.time()-t0:.1f}s! k=1 {s['width_meanM_GeV_Archival_k1']:.2f} -> k=2 LQM-KL {s['width_meanM_GeV_LQM_W2_k2']:.2f} GeV ({s['gain_k2_vs_k1_meanM_pct']:+.1f}% vs k=1, {s['gain_LQM_W2_vs_L2W1_meanM_pct']:+.1f}% vs L2)")
 
 if __name__ == "__main__":

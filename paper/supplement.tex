@@ -167,7 +167,7 @@ Let $D(X,\omega):=\|Y_{\mathrm{shifted}}(X,\omega)-Y_0(X,\omega)\|_S^2$ denote t
 \begin{equation}
   \epsilon_{2,P}^2 := \E_P[W_{2,S}^2] \le \E_P[a] \le \E_{P_0}[D] + B\sqrt{\Var_{P_0}(D)}.
 \end{equation}
-Given $n_{\mathrm{crn}}$ i.i.d.\ CRN draws $D_1,\dots,D_{n_{\mathrm{crn}}}\in[0,D_{\max}]$ at budget $\delta_{\mathrm{crn}}$ ($\delta_{\mathrm{crn}}/2$ each for mean and centered second moment $(D-c_0)^2$), non-asymptotic upper confidence bounds $\widehat{\mu}_D^{\mathrm{UCB}}$ and $\widehat{\sigma}_D^{\mathrm{UCB}}$ yield $\epsilon_{2,P}^{\mathrm{cert}} := \sqrt{\widehat{\mu}_D^{\mathrm{UCB}} + B\,\widehat{\sigma}_D^{\mathrm{UCB}}}$. On $n_{\mathrm{crn}}=12{,}000$ \textsc{Delphes} $+2.5\%$ JES pairs ($B=0.376$, $\delta_{\mathrm{crn}}=0.005$, raw $\epsilon_{2,P_0}=0.0911$), scanning $D_{\max}$ over an eightfold range $D_{\max}\in\{0.50,0.75,1.00,1.50,2.00,4.00\}$ yields predictable-betting bounds~\cite{WaudbySmithRamdas2024} $\epsilon_{2,P}^{\mathrm{bet}} = 0.1201, 0.1292, 0.1383, 0.1553, 0.1710, 0.2233$ (vs.\ closed-form Maurer--Pontil Empirical Bernstein~\cite{MaurerPontil2009} $0.1298, 0.1423, 0.1543, 0.1763, 0.1960, 0.2608$). Thus the bound depends gently on $D_{\max}$ and holds strictly conditional on the prespecified envelope $D\le D_{\max}$ and the calibrated JES variation family (unmodeled hardware pathologies outside the CRN family remain an external physics modeling assumption).
+Given $n_{\mathrm{crn}}$ i.i.d.\ CRN draws $D_1,\dots,D_{n_{\mathrm{crn}}}\in[0,D_{\max}]$ at budget $\delta_{\mathrm{crn}}$ ($\delta_{\mathrm{crn}}/2$ each for mean and centered second moment $(D-c_0)^2$), non-asymptotic upper confidence bounds $\widehat{\mu}_D^{\mathrm{UCB}}$ and $\widehat{\sigma}_D^{\mathrm{UCB}}$ yield $\epsilon_{2,P}^{\mathrm{cert}} := \sqrt{\widehat{\mu}_D^{\mathrm{UCB}} + B\,\widehat{\sigma}_D^{\mathrm{UCB}}}$. On $n_{\mathrm{crn}}=12{,}000$ \textsc{Delphes} $+2.5\%$ JES pairs ($B=0.376$, $\delta_{\mathrm{crn}}=0.005$, raw $\epsilon_{2,P_0}=0.0911$), scanning $D_{\max}$ over an eightfold range $D_{\max}\in\{0.50,0.75,1.00,1.50,2.00,4.00\}$ yields predictable-betting bounds~\cite{WaudbySmithRamdas2024} $\epsilon_{2,P}^{\mathrm{bet}} = 0.1201, 0.1292, 0.1383, 0.1553, 0.1710, 0.2233$ (vs.\ closed-form Maurer--Pontil Empirical Bernstein~\cite{MaurerPontil2009} $0.1298, 0.1423, 0.1543, 0.1763, 0.1960, 0.2608$). Thus the bound depends gently on $D_{\max}$ and holds strictly conditional on the prespecified envelope $D\le D_{\max}$ and the calibrated JES variation family (unmodeled hardware pathologies outside the CRN family remain an external physics modeling assumption). The \textsc{Geant4} analysis uses a separate exception term in Sec.~\ref{sec:r5_joint}.
 \end{corollary}
 
 \begin{theorem}[Fixed-Sample Coupled Betting Confidence Bounds]
@@ -743,7 +743,7 @@ Crucially, naive fixed-pileup ($R_{11}-R_{21}$) and fixed-shower ($R_{11}-R_{12}
 \begin{figure*}[!htbp]
   \centering
   \includegraphics[width=0.96\textwidth]{figures/figS2_geant4_anova_and_scaling.pdf}
-  \caption{Standalone \textsc{Geant4}~11.2.0 (\texttt{FTFP\_BERT}) $2\times 2$ orthogonal ANOVA, out-of-sample pilot prediction, and equal-budget $W$-exclusion flips ($127{,}600$ calls). (a)~Exact $2\times 2$ ANOVA ($A+V_S+V_B+V_{SB}=100\%$, $20{,}497$ pairs) across both \texttt{PF-CHS-CS} and zero-track pure-calorimeter \texttt{CaloJet-CS}, revealing $V_{SB}=6.9\%$--$15.0\%$ nonlinear shower--pileup interaction. (b)~Strictly disjoint out-of-sample predictive check: $2{,}000$-pair pilot $\hat{\rho}_{\mathrm{pilot}}$ (horizontal 95\% bootstrap bars) predicts blind $24\text{k}$-call realized R4 $k=2$ width reductions across all 40 \textsc{Geant4} benchmarks (Spearman $r_s=0.83$, $p=4.0\times 10^{-11}$). (c)~Blind equal-budget ($24\text{k}$ calls, 20 trials, $B=0.376$) R4 $15\%$ $W$ \textsc{Pythia}~8 exclusion flips across \texttt{PF-CHS} and zero-track \texttt{CaloJet}, with $4{,}000/4{,}000$ observed coverage across all R1--R5 regimes.}
+  \caption{Standalone \textsc{Geant4}~11.2.0 (\texttt{FTFP\_BERT}) $2\times 2$ orthogonal ANOVA, out-of-sample pilot prediction, and equal-budget $W$-exclusion flips ($127{,}600$ calls). (a)~Exact $2\times 2$ ANOVA ($A+V_S+V_B+V_{SB}=100\%$, $20{,}497$ pairs) across both \texttt{PF-CHS-CS} and zero-track pure-calorimeter \texttt{CaloJet-CS}, revealing $V_{SB}=6.9\%$--$15.0\%$ nonlinear shower--pileup interaction. (b)~Strictly disjoint out-of-sample predictive check: $2{,}000$-pair pilot $\hat{\rho}_{\mathrm{pilot}}$ (horizontal 95\% bootstrap bars) predicts blind $24\text{k}$-call realized R4 $k=2$ width reductions across all 40 \textsc{Geant4} benchmarks (Spearman $r_s=0.83$, $p=4.0\times 10^{-11}$). (c)~Blind equal-budget ($24\text{k}$ calls, 20 trials, $B=0.376$) R4 $15\%$ $W$ \textsc{Pythia}~8 exclusion flips across \texttt{PF-CHS} and zero-track \texttt{CaloJet}, with $2{,}720/2{,}720$ empirical hits across R1--R4.}
   \label{fig:g4_anova_scaling}
 \end{figure*}
 
@@ -804,7 +804,7 @@ Detector / $\langle\mu\rangle$ & Observable & $A$ (sys.) [\%] & $V_S$ (shw.) [\%
 
 \begin{table*}[!htbp]
 \centering
-\caption{Blind equal-budget ($24\text{k}$ \textsc{Geant4} calls: $24\text{k}\times 1$ vs.\ $12\text{k}\times 2$, 20 trials, $B=0.376$) certified widths, split-FLCI comparisons, R4 ($15\%$ $W$) \textsc{Pythia}~8 exclusions (evaluated at \textbf{one-sided 95\% CL} via the $\alpha=0.10$ lower endpoint; see Table~\ref{tab:v10_100tr_budget} for unified $100$-trial one-sided and two-sided 95\% CL exclusions), and R5 ($+2.5\%$ JES) coverage boundary on \texttt{PF-CHS-CS} and zero-track \texttt{CaloJet-CS}. Observed coverage is \textbf{4,000/4,000 (100.0\%)}: $2{,}720/2{,}720$ across all no-JES regimes (R1, R2 A14, R3 \textsc{Herwig}~7, R4 $15\%$ $W$) and $1{,}280/1{,}280$ across all $+2.5\%$ JES modes (plug-in and betting-CRN $D_{\max}=1,2$). Bottom block transparently reports the uncalibrated $+2.5\%$ \textsc{Geant4} JES regime where larger standardized shift ($\epsilon_2^{\mathrm{bet}}\approx 0.29$--$0.35$, vs.\ $0.14$ in calibrated \textsc{Delphes}) causes $W_{\mathrm{det}}$ to dominate total width, attenuating \texttt{PF-CHS} $k=2$ gains to $-1.1\%$--$-2.8\%$ (and flipping sign on \texttt{CaloJet} where $2.1\%$--$2.3\%$ acceptance-boundary flips and $W_{\mathrm{det}}$ dominate).}
+\caption{Blind equal-budget ($24\text{k}$ \textsc{Geant4} calls: $24\text{k}\times 1$ vs.\ $12\text{k}\times 2$, 20 trials, $B=0.376$) certified widths, split-FLCI comparisons and R4 ($15\%$ $W$) \textsc{Pythia}~8 exclusions (evaluated at \textbf{one-sided 95\% CL} via the $\alpha=0.10$ lower endpoint; see Table~\ref{tab:v10_100tr_budget} for unified $100$-trial one-sided and two-sided 95\% CL exclusions). The archived no-JES checks contain the reference in $2{,}720/2{,}720$ comparisons. The revised R5 stress test is reported in Sec.~\ref{sec:r5_joint}.}
 \label{tab:g4_blind_cert}
 \tiny
 \setlength{\tabcolsep}{2.2pt}
@@ -824,14 +824,15 @@ Detector & Observable / Regime ($24\text{k}$ G4 calls) & $\langle\mu\rangle = 0$
 \texttt{CaloJet} & R1 $m_J$: vs.\ $k=1$ / vs.\ split FLCI & $\mathbf{-9.5\% / -4.4\%}$ & $\mathbf{-12.0\% / -7.6\%}$ & $\mathbf{-13.0\% / -9.2\%}$ & $\mathbf{-12.6\% / -8.9\%}$ & \textbf{80/80 wins} & 80/80 \\
 \texttt{CaloJet} & R1 $m_{\mathrm{SD}}$: vs.\ $k=1$ / vs.\ split FLCI & $\mathbf{-7.3\% / -1.5\%}$ & $\mathbf{-10.8\% / -6.0\%}$ & $\mathbf{-13.2\% / -9.4\%}$ & $\mathbf{-12.3\% / -9.0\%}$ & \textbf{76/80 wins} & 80/80 \\
 \texttt{CaloJet} & R4 $m_{\mathrm{SD}}$: Py8 excl.\ ($k=1$ / FLCI / $k=2$) & 1 / 2 / \textbf{15} & 0 / 0 / \textbf{4} & 0 / 0 / 0 & 0 / 0 / 0 & R4 cov.\ 80/80 & 80/80 \\
-\midrule
-\texttt{PF-CHS} & R5 $+2.5\%$ JES (plug-in / bet.\ $D_{\max}=1$): $m_{\mathrm{SD}}$ vs.\ $k=1$ & $-1.9\%$ / $-1.1\%$ & $-2.7\%$ / $-1.6\%$ & $-1.3\%$ / $+0.2\%$ & $-2.8\%$ / $-1.7\%$ & $\epsilon_2^{\mathrm{bet}}=0.30$--$0.35$ & 640/640 \\
-\texttt{CaloJet} & R5 $+2.5\%$ JES (plug-in / bet.\ $D_{\max}=1$): $m_J$ vs.\ $k=1$ & $-0.9\%$ / $-0.4\%$ & $+4.6\%$ / $+6.6\%$ & $+3.5\%$ / $+5.0\%$ & $+5.1\%$ / $+6.3\%$ & flip $2.1$--$2.3\%$ & 640/640 \\
+
+
+
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
 
+\input{r5_audit.tex}
 \FloatBarrier
 \subsection{Selective Pileup Re-Overlay, Cost-Aware Budget Allocation, and Prior-Art Distinction}
 \label{sec:selective_pu}
@@ -864,7 +865,7 @@ Fix a measurable bridge $g:\mathcal{Y}\to[g_{\mathrm{lo}},g_{\mathrm{hi}}]$ and 
 
 \begin{table*}[!htbp]
 \centering
-\caption{Phase~1--2 four-strategy orthogonal variance audit ($20{,}497$ pairs, paired-trained 6D spline bridge, max identity error $|V_{SB}-\frac{1}{4}\E[D^2]|=1.28\times 10^{-13}$, 1,000-bootstrap 95\% CIs) and matched-$m$ ($12\text{k}$ unique HepMC, 20 trials, $B=0.376$) finite-sample widths comparing \texttt{Single} ($1\times$ G4), \texttt{Shower-only} ($2\times$ G4), \texttt{PU-only} ($1\times$ G4, 50\% cost), and \texttt{Full} ($2\times$ G4) under both shared fixed and independently trained bridges, plus MinBias library sensitivity (\texttt{2k/10kA/10kB/20k}) and R5 ($+2.5\%$ JES, 20 trials) stress tests. At $\langle\mu\rangle=0$, \texttt{PU-only} reproduces \texttt{Single} to exact $0.00\%$ across all detectors and bridge modes (negative control); observed coverage is $100\%$ in every cell (including $480/480$ per strategy on R5 JES).}
+\caption{Phase~1--2 four-strategy orthogonal variance audit ($20{,}497$ pairs, paired-trained 6D spline bridge tuned at the full evaluation fold $m_{\mathrm{cert}}=20{,}497, n_Q=6{,}000$ vs.\ nominal $m_{\mathrm{cert}}=10{,}000, n_Q=4{,}500$ in Table~\ref{tab:g4_anova}, accounting for the slightly lighter ridge regularization here; max identity error $|V_{SB}-\frac{1}{4}\E[D^2]|=1.28\times 10^{-13}$, 1,000-bootstrap 95\% CIs) and matched-$m$ ($12\text{k}$ unique HepMC, 20 trials, $B=0.376$) finite-sample widths comparing \texttt{Single} ($1\times$ G4), \texttt{Shower-only} ($2\times$ G4), \texttt{PU-only} ($1\times$ G4, 50\% cost), and \texttt{Full} ($2\times$ G4) under both shared fixed and independently trained bridges, plus MinBias library sensitivity (\texttt{2k/10kA/10kB/20k}) and R5 ($+2.5\%$ JES, 20 trials) stress tests. At $\langle\mu\rangle=0$, \texttt{PU-only} reproduces \texttt{Single} to exact $0.00\%$ across all detectors and bridge modes (negative control); observed coverage is $100\%$ in every cell for the R1--R4 comparisons shown.}
 \label{tab:v10_fourway_matched}
 \tiny
 \setlength{\tabcolsep}{2.0pt}
@@ -885,7 +886,7 @@ Detector / $\langle\mu\rangle$ & Obs. & $A / V_S / V_B / V_{SB}$ [\%] & PU Noise
 \texttt{CaloJet} $\mu=200$ & $m_J$ & 55.6 / 6.2 / 29.2 / 9.0 & 86.0\% $[85.0,87.0]$ & 84.1\% & 21.25 & $-6.1\% / -4.2\%$ & $-10.8\% / -11.0\%$ & $-13.9\% / -13.9\%$ & $77.7\% / 79.6\%$ \\
 \midrule
 \multicolumn{10}{l}{\textit{Robustness Checks:} (1)~MinBias library PU noise retention (\texttt{2k / 10kA / 10kB / 20k}, $n_{\mathrm{fid}}=167$): \texttt{PF} $\mu140$ $m_{\mathrm{SD}}$ $94.7 / 85.5 / 94.9 / 83.1\%$; \texttt{Calo} $\mu140$ $95.9 / 96.6 / 94.7 / 90.6\%$; \texttt{Calo} $\mu200$ $97.6 / 95.0 / 94.3 / 100.0\%$.} \\
-\multicolumn{10}{l}{(2)~R5 $+2.5\%$ JES stress test (20 tr, plug-in / bet.\ $D_{\max}=1.0$, \textbf{480/480 cov.\ per strategy}): \texttt{PF} $m_{\mathrm{SD}}$ $\mu140$: \texttt{PU24k} $-2.8\% / -1.6\%$ vs.\ \texttt{Full12k} $-1.8\% / -0.3\%$; $\mu200$: \texttt{PU24k} $-2.7\% / -1.5\%$ vs.\ \texttt{Full12k} $-2.6\% / -1.4\%$.} \\
+\multicolumn{10}{l}{(2)~The separate R5 systematic study in Sec.~\ref{sec:r5_joint} uses full independent draws for the template comparison.}\\
 \bottomrule
 \end{tabular}%
 }

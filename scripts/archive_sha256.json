@@ -1,0 +1,21 @@
+{
+  "real_cpp_final_closures.json": "bf1b545f74cd3b5d2941e13cd675670fb3a4cf652c36d0992613b48c19a0ee40",
+  "real_cpp_fw_cert_exact.json": "425e0b4ad4f4fb2ae3753ec7b6c4e087734310580cfd326086f78a88d6ae4d06",
+  "real_cpp_hllhc_phase2_puppi_benchmark.json": "35f8dddff8b40820bd4e65a15960b4317ebef64e781b85d13111a3e6404cbe93",
+  "real_cpp_k2_delphes_showdown.json": "82d2fd5ed0f52d696e5a9dff602b2f4084c48472636367765732d098559397c6",
+  "real_cpp_modern_baselines.json": "2d81353fa851f2869deccfab2d44d06f179616d69b04c03a5bbaf9ac82088827",
+  "real_cpp_p0_p1_closure.json": "6060276a3e23b3bab4c6bd5ab72e76b0f10f57a213f353dcce670561e174416b",
+  "real_cpp_p0_p1_p2_ult_audit.json": "513b3e6656eedf46d909b257ee608e3f6274ab9b34b7eb7b2ab62e0d058a61b9",
+  "real_cpp_profli_part2_3.json": "8685326bf1517c67058fdfadff6ec902a48a88b6f4ac7ed2b725f27f4bb068ba",
+  "real_cpp_q4_info_limit_audit.json": "7bdaa616967e37d0b8792dd4c289ef16242b9416b2e4c92376395c896a220a0d",
+  "real_cpp_step1_autopsy_and_obs_k2.json": "af912cee7ef92147e1cb00277d6054db82f6ff7d92464289ff6da5e9611ee85f",
+  "real_cpp_step1_null_coverage.json": "b6b24ac62cba3e1fb837c60792f9d3542d7f0114cb7d610d9758920bb31a621e",
+  "real_cpp_strict_lb_and_external_baselines.json": "af2349d341036bae895739f5db8437ed7165986a4abdd207ddb1dec18154cfaf",
+  "real_cpp_v10_selective_resimulation.json": "e0afec4a5c103ffc43201ec8c3b951861b1ce218b46bae6f63081eebd1a8366d",
+  "real_cpp_v3_final_audit.json": "c66b75e70d9d0010aba5d59f46bf75c2f7c72ac4ec7e1219adf3653f8e7f257d",
+  "real_cpp_v6_profli_closures.json": "1aef7327d3ee157637870bf9d582579764a9e15d6bf9ec040e8fbc5f85b5e5ac",
+  "real_cpp_v7_prl_polish.json": "ef5fcc85a58004aee045e117fc4507756639761b2d6af956f7da661609590a30",
+  "real_cpp_v8_s7_and_100tr_excl.json": "19f564c9126925ef3b48c7711ff6f0dc54277512847543a3d3a46cc1e684b7b3",
+  "real_cpp_v9_geant4_closure.json": "a8a20790bc7cfc5e3ac71c1ed09254ef8f1eb993932c7bac320f4026c848d4ba",
+  "real_cpp_witness_truth_genparticle_autopsy.json": "be84204483341d4cfb3b26a655b3ddd207f79aa08e4b85423c3d4dd4acc10858"
+}

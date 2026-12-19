@@ -34,7 +34,10 @@ def huber_dphi(z: np.ndarray | float, eta: float, w_lo: float, w_hi: float) -> n
 
 
 def huber_b_eff_sq(B: float, w_lo: float, w_hi: float) -> float:
-    assert w_lo <= 1.0 <= w_hi
+    if not (np.isfinite(B) and B >= 0 and 0 <= w_lo <= 1.0 <= w_hi):
+        raise ValueError("invalid chi-square radius or weight interval")
+    if w_lo == 1 or w_hi == 1:
+        return 0.0
     return min(B * B, (w_hi - 1.0) * (1.0 - w_lo))
 
 
@@ -101,7 +104,8 @@ def huber_exact_local_curvature(
 def huber_exact_score_upper_bound(
     z_min: float, z_max: float, a_prop: float, b_prop: float, eta: float, w_lo: float, w_hi: float
 ) -> float:
-    assert z_min <= a_prop <= b_prop <= z_max + 1e-12
+    if not (z_min <= a_prop <= b_prop <= z_max + 1e-12):
+        raise ValueError('invariant violated: z_min <= a_prop <= b_prop <= z_max + 1e-12')
     a_c = max(z_min, min(a_prop, z_max))
     b_c = max(a_c, min(b_prop, z_max))
 
@@ -132,14 +136,15 @@ def kl_exact_local_curvature(z_hat: np.ndarray, z_max: np.ndarray | float, eta: 
     e_zh = np.exp(zh / eta)
     small = np.abs(u) < 1e-4
     u_safe = np.where(small, 1.0, u)
-    ratio_exact = 2.0 * (np.exp(u_safe) - 1.0 - u_safe) / (u_safe * u_safe)
+    ratio_exact = 2.0 * (np.expm1(u_safe) - u_safe) / (u_safe * u_safe)
     ratio_taylor = 1.0 + u / 3.0 + (u * u) / 12.0 + (u ** 3) / 60.0
     ratio = np.where(small, ratio_taylor, ratio_exact)
     return (e_zh / eta) * ratio
 
 
 def kl_exact_score_upper_bound(z_min: float, z_max: float, a_prop: float, b_prop: float, eta: float) -> float:
-    assert z_min <= a_prop <= b_prop <= z_max + 1e-12
+    if not (z_min <= a_prop <= b_prop <= z_max + 1e-12):
+        raise ValueError('invariant violated: z_min <= a_prop <= b_prop <= z_max + 1e-12')
     a_c = max(z_min, min(a_prop, z_max))
     b_c = max(a_c, min(b_prop, z_max))
     c_max = float(kl_psi(z_max, eta))
@@ -150,6 +155,8 @@ def kl_exact_score_upper_bound(z_min: float, z_max: float, a_prop: float, b_prop
 
 
 def _hat_1d(x: np.ndarray, knots: np.ndarray) -> np.ndarray:
+    if len(knots) == 1:
+        return np.ones((len(x), 1), dtype=float)
     xc = np.clip(x, knots[0], knots[-1])
     idx = np.clip(np.searchsorted(knots, xc, side="right") - 1, 0, len(knots) - 2)
     t0, t1 = knots[idx], knots[idx + 1]
@@ -225,12 +232,13 @@ def _prepare_proposal_and_bounds(
     mh_ce_raw = mhat_fn(X_cert)
     h_tv, g1_tv, g2_tv = h_tr[n_p:], gY1_tr[n_p:], gY2_tr[n_p:]
 
-    is_discrete = (
-        h_levels is not None
-        and bool(np.all(np.isin(h_tv, h_levels)))
-        and bool(np.all(np.isin(h_cert, h_levels)))
-    )
-    if is_discrete:
+    # Support is declared by design. Never infer it from held-out labels.
+    if h_levels is not None:
+        levels = np.asarray(h_levels, dtype=float)
+        if (levels.ndim != 1 or not levels.size or not np.all(np.isfinite(levels))
+                or len(np.unique(levels)) != len(levels)
+                or not np.all(np.isin(h_tr, levels)) or not np.all(np.isin(h_cert, levels))):
+            raise ValueError("observations inconsistent with declared h_levels")
         m_bounds_by_h = {}
         mh_tv = np.clip(mh_tv_raw, g_lo, g_hi)
         mh_ce = np.clip(mh_ce_raw, g_lo, g_hi)
@@ -322,7 +330,8 @@ class C2FlatAdditiveSpline:
         self.n_red = [nf - 4 for nf in self.n_full]
         self.P_list = []
         for nf, nr in zip(self.n_full, self.n_red):
-            assert nr >= 2
+            if not (nr >= 2):
+                raise ValueError('invariant violated: nr >= 2')
             P = np.zeros((nf, nr), dtype=float)
             P[0:3, 0] = 1.0
             for j in range(1, nr - 1):
@@ -348,6 +357,13 @@ class C2FlatAdditiveSpline:
 
     @classmethod
     def create(cls, Y_ref: np.ndarray, n_inner_per_dim: tuple[int, ...] = (14, 5, 8, 8, 6, 4), sd_y: np.ndarray | None = None):
+        Y_ref = np.asarray(Y_ref, dtype=float)
+        if (Y_ref.ndim != 2 or Y_ref.shape[0] < 2 or Y_ref.shape[1] != len(n_inner_per_dim)
+                or not np.isfinite(Y_ref).all() or any(k < 2 for k in n_inner_per_dim)):
+            raise ValueError("invalid spline reference data or knot count")
+        if sd_y is not None and (np.shape(sd_y) != (Y_ref.shape[1],)
+                                 or not np.isfinite(sd_y).all() or np.any(np.asarray(sd_y) <= 0)):
+            raise ValueError("invalid standardization")
         if sd_y is None:
             sd_y = np.maximum(np.std(Y_ref, axis=0, ddof=1), 1e-6)
         else:
@@ -359,6 +375,10 @@ class C2FlatAdditiveSpline:
             hi = float(np.quantile(u, 0.9995))
             inner = np.unique(np.quantile(u, np.linspace(0.02, 0.98, n_in)))
             inner = inner[(inner > lo + 1e-5) & (inner < hi - 1e-5)]
+            if len(inner) < 2:
+                if hi - lo < 1e-5:
+                    lo, hi = lo - 0.5, hi + 0.5
+                inner = np.linspace(lo, hi, 4)[1:3]
             ks = np.concatenate([[lo] * 4, inner, [hi] * 4])
             knots_list.append(ks)
             lo_list.append(lo)
@@ -489,6 +509,7 @@ class C2FlatAdditiveSpline:
         self, h_tr, A0_1_tr, A0_2_tr, A0_obs_tr, A1_obs_tr, gram_cache,
         B, eps1, eps2, transport_mode="auto", m_cert=12000, nQ_cert=9000, alpha=0.05
     ):
+        transport_mode = _resolve_transport(transport_mode, eps1, eps2, fitting=True)
         n = len(h_tr)
         n_f = int(0.65 * n)
         A1_f, A2_f, h_f = A0_1_tr[:n_f], A0_2_tr[:n_f], h_tr[:n_f]
@@ -521,7 +542,7 @@ class C2FlatAdditiveSpline:
             rms_grad = float(np.sqrt(np.mean(gsq_obs)))
             pen_w1 = eps1 * Lg
             pen_w2 = rms_grad * eps2 + 0.5 * bg * (eps2 ** 2)
-            if eps2 <= 1e-12:
+            if transport_mode == "zero":
                 chosen_mode, pen_det = "zero", 0.0
             elif transport_mode == "w1":
                 chosen_mode, pen_det = "w1", pen_w1
@@ -546,7 +567,7 @@ class C2FlatAdditiveSpline:
             _, gsq_obs = self.eval_val_and_grad_sq(A0_obs_tr, A1_obs_tr, w)
             best_res = {
                 "w": w, "g_range": g_range, "L_g": Lg, "beta_g": bg,
-                "mode": "zero" if eps2 <= 1e-12 else ("w1" if transport_mode == "w1" else "w2"),
+                "mode": "w2" if transport_mode == "auto" else transport_mode,
                 "rms_grad_tr": float(np.sqrt(np.mean(gsq_obs))), "lam": gram_cache["lam_grid"][-1],
             }
         return best_res
@@ -555,6 +576,7 @@ class C2FlatAdditiveSpline:
         self, h_tr, A0_tr, A0_obs_tr, A1_obs_tr, gram_cache,
         B, eps1, eps2, transport_mode="auto", m_cert=24000, nQ_cert=9000, alpha=0.05
     ):
+        transport_mode = _resolve_transport(transport_mode, eps1, eps2, fitting=True)
         n = len(h_tr)
         n_f = int(0.65 * n)
         A_f, h_f = A0_tr[:n_f], h_tr[:n_f]
@@ -584,7 +606,7 @@ class C2FlatAdditiveSpline:
 
             pen_w1 = eps1 * Lg
             pen_w2 = rms_grad * eps2 + 0.5 * bg * (eps2 ** 2)
-            if eps2 <= 1e-12:
+            if transport_mode == "zero":
                 chosen_mode, pen_det = "zero", 0.0
             elif transport_mode == "w1":
                 chosen_mode, pen_det = "w1", pen_w1
@@ -600,22 +622,107 @@ class C2FlatAdditiveSpline:
                     "w": w, "g_range": g_range, "L_g": Lg, "beta_g": bg,
                     "mode": chosen_mode, "rms_grad_tr": rms_grad, "lam": (lam1, lam2),
                 }
+        if best_res is None:
+            raise ArithmeticError("no valid k=1 bridge found")
         return best_res
 
 
 # ===========================================================================
 # 3. Unified k=2 AND Archival k=1 Coupled Betting Certifiers
 # ===========================================================================
+def _resolve_transport(mode, eps1, eps2, fitting=False):
+    if mode not in ("zero", "w1", "w2", "auto") or (mode == "auto" and not fitting):
+        raise ValueError("specify a known, frozen transport mode for certification")
+    if not np.isfinite([eps1, eps2]).all() or min(eps1, eps2) < 0:
+        raise ValueError("invalid transport radius")
+    if eps1 == eps2 == 0:
+        return "zero"
+    if mode == "auto":
+        return "w1" if eps2 == 0 else ("w2" if eps1 == 0 else "auto")
+    if mode == "zero" or (mode == "w1" and eps1 == 0) or (mode == "w2" and eps2 == 0):
+        raise ValueError("active transport radius does not match mode")
+    return mode
+
+
+def _validate_protocol(c):
+    mode = _resolve_transport(c["transport_mode"], c["eps1"], c["eps2"])
+    if c["prior"] not in ("chi2_nonneg", "chi2_zeroslack", "huber", "kl"):
+        raise ValueError("unknown prior")
+    if c["prior"] == "kl":
+        if c["B_kl"] is None or not np.isfinite(c["B_kl"]) or c["B_kl"] < 0:
+            raise ValueError("invalid KL radius")
+    for k in ("B", "L_g", "beta_g"):
+        if not np.isfinite(c[k]) or c[k] < 0:
+            raise ValueError("invalid "+k)
+    alphas = tuple(c["alphas"])
+    if not alphas or any(not (0 < x < 1) for x in alphas) or len(set(alphas)) != len(alphas):
+        raise ValueError("invalid tail allocation")
+    for k in ("g_range", "h_bounds"):
+        lo, hi = c[k]
+        if not np.all(np.isfinite([lo, hi])) or lo > hi:
+            raise ValueError("invalid "+k)
+    def vector(key, n, lo, hi):
+        v = c[key]
+        if (not isinstance(v, np.ndarray) or v.shape != (n,) or n == 0
+                or not np.isfinite(v).all() or np.any(v < lo - 1e-10)
+                or np.any(v > hi + 1e-10)):
+            raise ValueError("invalid vector, length or declared support for "+key)
+    for suffix in ("_tr", "_cert"):
+        n, q = len(c["h"+suffix]), len(c["gY_obs"+suffix])
+        if suffix == "_tr" and (n < 5 or q < 2):
+            raise ValueError("insufficient training data")
+        vector("h"+suffix, n, *c["h_bounds"])
+        for k in ("gY", "gY1", "gY2"):
+            if k+suffix in c:
+                vector(k+suffix, n, *c["g_range"])
+        vector("gY_obs"+suffix, q, *c["g_range"])
+        vector("gsq_obs"+suffix, q, 0.0, c["L_g"]**2 if mode == "w2" else np.inf)
+    if "X_tr" in c and c["prior"] != "chi2_zeroslack":
+        for suffix in ("_tr", "_cert"):
+            x = c["X"+suffix]
+            if x.ndim != 2 or x.shape[0] != len(c["h"+suffix]) or x.shape[1] < 6 or not np.isfinite(x).all():
+                raise ValueError("invalid truth design")
+    return mode, alphas
+
+
+def _checked_interval(endpoints, h_lo, h_hi):
+    if not np.isfinite(list(endpoints.values())).all():
+        raise ArithmeticError("nonfinite confidence endpoint")
+    lo = max(h_lo, -endpoints["lower"])
+    hi = min(h_hi, endpoints["upper"])
+    if hi < lo:
+        raise ArithmeticError("empty confidence set; investigate, do not count as zero width")
+    return {"lo": lo, "hi": hi, "width": hi - lo}
+
+
 def _build_obs_score(g_obs, gsq_obs, g_range, L_g, beta_g, s, eps1, eps2, mode, alpha_Q):
     g_s_max = g_range[1] if s > 0 else -g_range[0]
-    if mode == "zero" or eps2 <= 1e-12:
+    mode = _resolve_transport(mode, eps1, eps2)
+    if mode == "zero":
         return s * g_obs, g_s_max, 0.0
     if mode == "w1":
         return s * g_obs, g_s_max, eps1 * L_g
+    if not np.isfinite(alpha_Q) or alpha_Q <= 0:
+        raise ValueError("W2 needs a strictly positive tuning coefficient")
     G_s = s * g_obs + 0.5 * alpha_Q * gsq_obs
     M_Gs = g_s_max + 0.5 * alpha_Q * (L_g ** 2)
     det_c = (0.5 / alpha_Q + 0.5 * beta_g) * (eps2 ** 2)
     return G_s, M_Gs, det_c
+
+
+def _quadratic_candidates(r1, r2, center, B, half_range, m, delta):
+    """Common TRAINING-only grid. For a single draw set r2=r1.
+
+    Cross moment and mean square use the same denominator and numerical floor.
+    The extra candidate balances B^2/(4a) with the leading finite-sample
+    betting cap a*half_range^2*log(1/delta)/(0.95*m) as the variance vanishes.
+    It is selected using the same training criterion as the original grid.
+    """
+    moment = float(np.mean((r1-center)*(r2-center)))
+    var = max(moment,1e-5)
+    base = B/(2*np.sqrt(var))
+    finite = B/(2*np.sqrt(var+half_range**2*np.log(1/delta)/(.95*m)))
+    return tuple(max(1e-4,base*v) for v in (.5,.75,1.,1.35,1.8))+(max(1e-4,finite),)
 
 
 def _tune_coupled_bet_general(S_tr, c_S, M_S, G_obs_tr, M_Gs, m_cert, nQ_cert, delta):
@@ -642,13 +749,14 @@ def certify_unified_k2(
     X_tr, h_tr, gY1_tr, gY2_tr, gY_obs_tr, gsq_obs_tr,
     g_range, L_g, beta_g, B, eps1, eps2,
     transport_mode="w2", B_kl=None, w_lo=0.0, w_hi=1e6,
-    alphas=(0.05,), h_bounds=(0.0, 1.0), h_levels=(0.0, 1.0),
+    alphas=(0.05,), h_bounds=(0.0, 1.0), h_levels=None,
 ) -> dict:
+    transport_mode, alphas = _validate_protocol(locals())
     m, nQ = len(h_cert), len(gY_obs_cert)
     g_lo, g_hi = g_range
     h_lo, h_hi = h_bounds
     rms_g_tr = float(np.sqrt(max(float(np.mean(gsq_obs_tr)), 1e-10)))
-    alpha_Q_base = eps2 / max(rms_g_tr, 1e-4) if (transport_mode == "w2" and eps2 > 1e-12) else 0.0
+    alpha_Q_base = eps2 / max(rms_g_tr, 1e-4) if (transport_mode == "w2" and eps2 > 0) else 0.0
 
     if prior != "chi2_zeroslack":
         h_tv, g1_tv, g2_tv, mh_tv, mh_ce, m_bounds_by_h, prop_mse_tv = _prepare_proposal_and_bounds(
@@ -657,7 +765,7 @@ def certify_unified_k2(
     else:
         h_tv = g1_tv = g2_tv = mh_tv = mh_ce = m_bounds_by_h = prop_mse_tv = None
 
-    w_lo_eff, w_hi_eff = (0.0, 1e6) if prior == "chi2_nonneg" else (w_lo, w_hi)
+    w_lo_eff, w_hi_eff = (0.0, np.inf) if prior == "chi2_nonneg" else (w_lo, w_hi)
     results_by_alpha = {}
 
     for alpha in alphas:
@@ -670,7 +778,8 @@ def certify_unified_k2(
             G_obs_ce, M_Gs_ce, det_c_ce = _build_obs_score(
                 gY_obs_cert, gsq_obs_cert, g_range, L_g, beta_g, s, eps1, eps2, transport_mode, alpha_Q_base
             )
-            assert abs(M_Gs - M_Gs_ce) < 1e-12 and np.all(G_obs_ce <= M_Gs + 1e-10)
+            if not (abs(M_Gs - M_Gs_ce) < 1e-12 and np.all(G_obs_ce <= M_Gs + 1e-10)):
+                raise ValueError('invariant violated: abs(M_Gs - M_Gs_ce) < 1e-12 and np.all(G_obs_ce <= M_Gs + 1e-10)')
 
             if prior == "chi2_zeroslack":
                 R1_tr, R2_tr = s * (h_tr - gY1_tr), s * (h_tr - gY2_tr)
@@ -679,24 +788,25 @@ def certify_unified_k2(
                 R_max = (h_hi - g_lo) if s > 0 else (-h_lo + g_hi)
                 mu_tr = float(np.clip(0.5 * np.mean(R1_tr + R2_tr), R_min, R_max))
                 H_R = max(R_max - mu_tr, mu_tr - R_min)
-                v_tr = max(float(np.mean((R1_tr - mu_tr) * (R2_tr - mu_tr))), 1e-5)
-                a0 = B / (2.0 * np.sqrt(v_tr))
                 best_pred, best_cfg = np.inf, None
-                for mult in (0.5, 0.75, 1.0, 1.35, 1.8):
-                    a = max(1e-4, a0 * mult)
+                for a in _quadratic_candidates(R1_tr,R2_tr,mu_tr,B,H_R,m,delta):
                     S_tr = 0.5 * (R1_tr + R2_tr) + a * (R1_tr - mu_tr) * (R2_tr - mu_tr)
                     M_S = R_max + a * (H_R ** 2)
                     b, c_S_s, c_Q, pe = _tune_coupled_bet_general(S_tr, float(np.mean(S_tr)), M_S, G_obs_tr, M_Gs, m, nQ, delta)
                     pred = det_c + (B * B) / (4.0 * a) + pe
                     if pred < best_pred:
                         best_pred, best_cfg = pred, (a, b, c_S_s, c_Q, M_S)
+                if best_cfg is None:
+                    raise ArithmeticError("no finite betting candidate")
                 a, b, c_S, c_Q, M_S = best_cfg
                 D = m * b
                 S_ce = 0.5 * (R1_ce + R2_ce) + a * (R1_ce - mu_tr) * (R2_ce - mu_tr)
-                assert np.all(S_ce <= M_S + 1e-10)
+                if not (np.all(S_ce <= M_S + 1e-10)):
+                    raise ValueError('invariant violated: np.all(S_ce <= M_S + 1e-10)')
                 fac_S = 1.0 + b * (c_S - S_ce)
                 fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-                assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+                if not (np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+                    raise ValueError('invariant violated: np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q ')
                 U_raw = det_c + (B * B) / (4.0 * a) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
 
             elif prior in ("chi2_nonneg", "huber"):
@@ -723,19 +833,24 @@ def certify_unified_k2(
                     pred = det_c + t + 0.5 * eta * (1.0 + B_eff2) + pe
                     if pred < best_pred:
                         best_pred, best_cfg = pred, (t, eta, b, c_S_s, c_Q, M_S)
+                if best_cfg is None:
+                    raise ArithmeticError("no finite betting candidate")
                 t, eta, b, c_S, c_Q, M_S = best_cfg
                 D = m * b
                 S_ce, _, _, _ = _eval_huber_scores(
                     h_cert, mh_ce, gY1_cert, gY2_cert, g_lo, g_hi, h_bounds, m_bounds_by_h, s, t, eta, w_lo_eff, w_hi_eff
                 )
-                assert np.all(S_ce <= M_S + 1e-10)
+                if not (np.all(S_ce <= M_S + 1e-10)):
+                    raise ValueError('invariant violated: np.all(S_ce <= M_S + 1e-10)')
                 fac_S = 1.0 + b * (c_S - S_ce)
                 fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-                assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+                if not (np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+                    raise ValueError('invariant violated: np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q ')
                 U_raw = det_c + t + 0.5 * eta * (1.0 + B_eff2) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
 
             elif prior == "kl":
-                assert B_kl is not None
+                if not (B_kl is not None):
+                    raise ValueError('invariant violated: B_kl is not None')
                 rh_tv = s * (h_tv - mh_tv)
                 rm = float(np.max(rh_tv))
                 best_pred, best_cfg = np.inf, None
@@ -762,23 +877,25 @@ def certify_unified_k2(
                     pred = det_c + t + eta * (B_kl - 1.0) + pe
                     if pred < best_pred:
                         best_pred, best_cfg = pred, (t, eta, b, c_S_s, c_Q, M_S)
+                if best_cfg is None:
+                    raise ArithmeticError("no finite betting candidate")
                 t, eta, b, c_S, c_Q, M_S = best_cfg
                 D = m * b
                 S_ce, _, _, _ = _eval_kl_scores(
                     h_cert, mh_ce, gY1_cert, gY2_cert, g_lo, g_hi, h_bounds, m_bounds_by_h, s, t, eta
                 )
-                assert np.all(S_ce <= M_S + 1e-9 * max(1.0, M_S))
+                if not (np.all(S_ce <= M_S + 1e-09 * max(1.0, M_S))):
+                    raise ValueError('invariant violated: np.all(S_ce <= M_S + 1e-09 * max(1.0, M_S))')
                 fac_S = 1.0 + b * (c_S - S_ce)
                 fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-                assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+                if not (np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+                    raise ValueError('invariant violated: np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q ')
                 U_raw = det_c + t + eta * (B_kl - 1.0) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
             else:
                 raise ValueError(prior)
             endpoints[sname] = float(U_raw)
 
-        lo = max(h_lo, -endpoints["lower"])
-        hi = min(h_hi, endpoints["upper"])
-        results_by_alpha[alpha] = {"lo": lo, "hi": hi, "width": max(0.0, hi - lo)}
+        results_by_alpha[alpha] = _checked_interval(endpoints, h_lo, h_hi)
     return results_by_alpha
 
 
@@ -791,12 +908,13 @@ def certify_archival_s1_coupled(
     alphas=(0.05,), h_bounds=(0.0, 1.0),
 ) -> dict:
     """Exact Archival k=1 (Channel J) coupled betting certifier via Jensen upper envelope."""
+    transport_mode, alphas = _validate_protocol(locals())
     m, nQ = len(h_cert), len(gY_obs_cert)
     g_lo, g_hi = g_range
     h_lo, h_hi = h_bounds
     rms_g_tr = float(np.sqrt(max(float(np.mean(gsq_obs_tr)), 1e-10)))
-    alpha_Q = eps2 / max(rms_g_tr, 1e-4) if (transport_mode == "w2" and eps2 > 1e-12) else 0.0
-    w_lo_e, w_hi_e = (0.0, 1e6) if prior == "chi2_nonneg" else (w_lo, w_hi)
+    alpha_Q = eps2 / max(rms_g_tr, 1e-4) if (transport_mode == "w2" and eps2 > 0) else 0.0
+    w_lo_e, w_hi_e = (0.0, np.inf) if prior == "chi2_nonneg" else (w_lo, w_hi)
     results = {}
 
     for alpha in alphas:
@@ -809,7 +927,8 @@ def certify_archival_s1_coupled(
             G_obs_ce, M_Gs_ce, _ = _build_obs_score(
                 gY_obs_cert, gsq_obs_cert, g_range, L_g, beta_g, s, eps1, eps2, transport_mode, alpha_Q
             )
-            assert abs(M_Gs - M_Gs_ce) < 1e-12 and np.all(G_obs_ce <= M_Gs + 1e-10)
+            if not (abs(M_Gs - M_Gs_ce) < 1e-12 and np.all(G_obs_ce <= M_Gs + 1e-10)):
+                raise ValueError('invariant violated: abs(M_Gs - M_Gs_ce) < 1e-12 and np.all(G_obs_ce <= M_Gs + 1e-10)')
             R_tr, R_ce = s * (h_tr - gY_tr), s * (h_cert - gY_cert)
             R_min = (h_lo - g_hi) if s > 0 else (-h_hi + g_lo)
             R_max = (h_hi - g_lo) if s > 0 else (-h_lo + g_hi)
@@ -817,24 +936,25 @@ def certify_archival_s1_coupled(
             if prior == "chi2_zeroslack":
                 mu_tr = float(np.clip(np.mean(R_tr), R_min, R_max))
                 H_R = max(R_max - mu_tr, mu_tr - R_min)
-                v_tr = max(float(np.var(R_tr, ddof=1)), 1e-6)
-                a0 = B / (2.0 * np.sqrt(v_tr))
                 best_p, best_cfg = np.inf, None
-                for mult in (0.5, 0.75, 1.0, 1.35, 1.8):
-                    a = max(1e-4, a0 * mult)
+                for a in _quadratic_candidates(R_tr,R_tr,mu_tr,B,H_R,m,delta):
                     S_tr = R_tr + a * ((R_tr - mu_tr) ** 2)
                     M_S = R_max + a * (H_R ** 2)
                     b, c_S, c_Q, pe = _tune_coupled_bet_general(S_tr, float(np.mean(S_tr)), M_S, G_obs_tr, M_Gs, m, nQ, delta)
                     pred = det_c + (B * B) / (4.0 * a) + pe
                     if pred < best_p:
                         best_p, best_cfg = pred, (a, b, c_S, c_Q, M_S)
+                if best_cfg is None:
+                    raise ArithmeticError("no finite betting candidate")
                 a, b, c_S, c_Q, M_S = best_cfg
                 D = m * b
                 S_ce = R_ce + a * ((R_ce - mu_tr) ** 2)
-                assert np.all(S_ce <= M_S + 1e-10)
+                if not (np.all(S_ce <= M_S + 1e-10)):
+                    raise ValueError('invariant violated: np.all(S_ce <= M_S + 1e-10)')
                 fac_S = 1.0 + b * (c_S - S_ce)
                 fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-                assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+                if not (np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+                    raise ValueError('invariant violated: np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q ')
                 U_raw = det_c + (B * B) / (4.0 * a) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
 
             elif prior in ("chi2_nonneg", "huber"):
@@ -854,17 +974,22 @@ def certify_archival_s1_coupled(
                     pred = det_c + t + 0.5 * eta * (1.0 + B_eff2) + pe
                     if pred < best_p:
                         best_p, best_cfg = pred, (t, eta, b, c_S, c_Q, M_S)
+                if best_cfg is None:
+                    raise ArithmeticError("no finite betting candidate")
                 t, eta, b, c_S, c_Q, M_S = best_cfg
                 D = m * b
                 S_ce = huber_phi(R_ce - t, eta, w_lo_e, w_hi_e)
-                assert np.all(S_ce <= M_S + 1e-10)
+                if not (np.all(S_ce <= M_S + 1e-10)):
+                    raise ValueError('invariant violated: np.all(S_ce <= M_S + 1e-10)')
                 fac_S = 1.0 + b * (c_S - S_ce)
                 fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-                assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+                if not (np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+                    raise ValueError('invariant violated: np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q ')
                 U_raw = det_c + t + 0.5 * eta * (1.0 + B_eff2) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
 
             elif prior == "kl":
-                assert B_kl is not None
+                if not (B_kl is not None):
+                    raise ValueError('invariant violated: B_kl is not None')
                 rm = float(np.max(R_tr))
                 best_p, best_cfg = np.inf, None
                 for eta in np.geomspace(0.10, 8.0, 22):
@@ -878,21 +1003,23 @@ def certify_archival_s1_coupled(
                     pred = det_c + t + eta * (B_kl - 1.0) + pe
                     if pred < best_p:
                         best_p, best_cfg = pred, (t, eta, b, c_S, c_Q, M_S)
+                if best_cfg is None:
+                    raise ArithmeticError("no finite betting candidate")
                 t, eta, b, c_S, c_Q, M_S = best_cfg
                 D = m * b
                 S_ce = kl_psi(R_ce - t, eta)
-                assert np.all(S_ce <= M_S + 1e-9 * max(1.0, M_S))
+                if not (np.all(S_ce <= M_S + 1e-09 * max(1.0, M_S))):
+                    raise ValueError('invariant violated: np.all(S_ce <= M_S + 1e-09 * max(1.0, M_S))')
                 fac_S = 1.0 + b * (c_S - S_ce)
                 fac_Q = 1.0 + (D / nQ) * (c_Q - G_obs_ce)
-                assert np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)
+                if not (np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q > 0.0)):
+                    raise ValueError('invariant violated: np.isfinite(fac_S).all() and np.isfinite(fac_Q).all() and np.all(fac_S > 0.0) and np.all(fac_Q ')
                 U_raw = det_c + t + eta * (B_kl - 1.0) + c_S + c_Q + (np.log(1.0 / delta) - float(np.sum(np.log(fac_S))) - float(np.sum(np.log(fac_Q)))) / D
             else:
                 raise ValueError(prior)
             endpoints[sname] = float(U_raw)
 
-        lo = max(h_lo, -endpoints["lower"])
-        hi = min(h_hi, endpoints["upper"])
-        results[alpha] = {"lo": lo, "hi": hi, "width": max(0.0, hi - lo)}
+        results[alpha] = _checked_interval(endpoints, h_lo, h_hi)
     return results
 
 

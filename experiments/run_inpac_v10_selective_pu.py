@@ -38,7 +38,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RUN_ROOT = Path(os.environ.get("LUOSHEN_G4_RUN_ROOT", str(REPO_ROOT / "data" / "geant4_fullsim")))
 MERGED_DIR = RUN_ROOT / "merged_npz"
-OUT_JSON = Path(os.environ.get("LUOSHEN_V10_OUT_JSON", str(REPO_ROOT / "results" / "real_cpp_v10_selective_resimulation.json")))
+OUT_JSON = Path(os.environ.get("LUOSHEN_V10_OUT_JSON", str(REPO_ROOT / "reruns" / "v10_guarded.json")))
 
 for _p in (REPO_ROOT / "src", REPO_ROOT / "experiments"):
     if str(_p) not in sys.path:
@@ -52,7 +52,9 @@ from inpac_certifier_core import (
     certify_unified_k2,
 )
 from run_inpac_step1_autopsy_and_obs_k2 import ak_cv, eval_obs
-from run_inpac_v9_geant4_closure import _crn_betting_eps2, absorbing_design_mats, df_extract_6d, safe_g_range
+from luoshen_checks import (validate_shard, validate_record, validate_chunks, cache_digest,
+                            require, load_cache, audit_pools, calibrate_crn, write_json)
+from run_inpac_v9_geant4_closure import absorbing_design_mats, df_extract_6d, safe_g_range, r5_guard
 
 OBS_ALL = ["mean_mass", "mean_mSD", "W_1D_step", "W_2D_smooth", "W_2D_mSD_smooth"]
 OBS_CERT = ["mean_mSD", "mean_mass", "W_2D_smooth", "W_2D_mSD_smooth"]
@@ -249,7 +251,8 @@ def _run_block2_combo(task):
         perm = rng.permutation(n_pool)
         idx12 = perm[:12000]
         tr12, ev12 = idx12[:3000], idx12[3000:]
-        assert len(np.intersect1d(tr12, ev12)) == 0
+        if not (len(np.intersect1d(tr12, ev12)) == 0):
+            raise ValueError('invariant violated: len(np.intersect1d(tr12, ev12)) == 0')
 
         nq = 6000
         iq1 = rng.choice(len(X_r1), size=nq, replace=False)
@@ -376,7 +379,8 @@ def _run_block3_chunk(task):
     Y22 = nom[f"{jc}{mu}_ind"][sl].astype(np.float64); H22 = nom[f"{jc}{mu}_ind_has"][sl]
     Y12 = nom[f"{jc}{mu}_fhs"][sl].astype(np.float64); H12 = nom[f"{jc}{mu}_fhs_has"][sl]
     n_pool = len(X_nom)
-    assert n_pool >= 24000, f"Need >=24000 unique blind HepMC events, got {n_pool}"
+    if not (n_pool >= 24000):
+        raise ValueError(f'Need >=24000 unique blind HepMC events, got {n_pool}')
 
     X_r1 = r1d["X"].astype(np.float64); Y_r1 = r1d[f"{jc}{mu}_1"].astype(np.float64); H_r1 = r1d[f"{jc}{mu}_1_has"]
     X_r3 = r3d["X"].astype(np.float64); Y_r3 = r3d[f"{jc}{mu}_1"].astype(np.float64); H_r3 = r3d[f"{jc}{mu}_1_has"]
@@ -385,11 +389,8 @@ def _run_block3_chunk(task):
     # 11 strategies covering exact cost ratios c = C_B/C_S in {0, c_meas(mu), 0.10, 0.25, 0.50, 1.00} + half-G4!
     # Exact equal-CPU formula: m_pu*(1 + 2c) = 12k*(2 + 2c) => m_pu = 24k*(1 + c)/(1 + 2c):
     #   c=1.00 -> 16k, c=0.50 -> 18k, c=0.25 -> 20k, c=0.10 -> 22k, c=0 -> 24k
-    # Plus exact measured standalone equal-CPU:
-    #   detector+overlay (m_eq_det): mu=40 -> 23843, mu=140 -> 23511, mu=200 -> 23281
-    #   full end-to-end incl. Pythia 8 C_X=36.74ms (m_eq_tot): mu=40 -> 23780, mu=140 -> 23452, mu=200 -> 23225
-    m_eq_det = {40: 23843, 140: 23511, 200: 23281}[mu]
-    m_eq_tot = {40: 23780, 140: 23452, 200: 23225}[mu]
+    # Floor the calculated event budget before allocation.
+    m_eq_det, m_eq_tot = cost_budget(mu)
     pu_specs = [
         ("pu_12k", 12000),
         ("pu_16k", 16000),
@@ -404,7 +405,7 @@ def _run_block3_chunk(task):
     # Regimes: r1 (B=0.376 null), r3 (B=0.376 HW7 null), r4_est (B=0.465 estimation cov), r4_excl (B=0.376 alt power)
     regs = ("r1", "r3", "r4_est", "r4_excl")
     rec = {
-        obs: {reg: {m: {"w": [], "cov": 0, "excl_1s": 0, "excl_2s": 0} for m in methods} for reg in regs}
+        obs: {reg: {m: {"w": [], "paired": [], "cov": 0, "excl_1s": 0, "excl_2s": 0} for m in methods} for reg in regs}
         for obs in OBS_CERT
     }
     truths = {}
@@ -420,7 +421,8 @@ def _run_block3_chunk(task):
         perm = rng.permutation(n_pool)
         # Strict uniqueness verification on first trial
         if t == 0:
-            assert len(np.unique(perm[:24000])) == 24000
+            if not (len(np.unique(perm[:24000])) == 24000):
+                raise ValueError('invariant violated: len(np.unique(perm[:24000])) == 24000')
 
         splits = {}
         for _, m_sz in pu_specs:
@@ -549,6 +551,8 @@ def _run_block3_chunk(task):
                     if lo <= th <= hi:
                         sl_r["cov"] += 1
                     if reg == "r4_excl":
+                        sl_r["paired"].append([int(t), float(lo1s-th_py8), float(lo),
+                                               float(hi), float(th_py8), float(th)])
                         if lo1s > th_py8:
                             sl_r["excl_1s"] += 1
                         if th_py8 < lo or th_py8 > hi:
@@ -617,10 +621,11 @@ def _merge_block3_chunks(chunk_list):
     b3 = {}
     for (det, mu), chs in sorted(grouped.items()):
         chs.sort(key=lambda x: x["t_start"])
+        validate_chunks(chs)
         n_pool = chs[0]["n_pool"]
         disjoint_folds = chs[0]["disjoint_folds"]
         rec = {
-            obs: {reg: {m: {"w": [], "cov": 0, "excl_1s": 0, "excl_2s": 0} for m in methods} for reg in regs}
+            obs: {reg: {m: {"w": [], "paired": [], "cov": 0, "excl_1s": 0, "excl_2s": 0} for m in methods} for reg in regs}
             for obs in OBS_CERT
         }
         for ch in chs:
@@ -629,12 +634,14 @@ def _merge_block3_chunks(chunk_list):
                     for m in methods:
                         dst = rec[obs][reg][m]
                         src = ch["rec"][obs][reg][m]
+                        validate_record(src, ch, reg == "r4_excl")
+                        dst["paired"].extend(src["paired"])
                         dst["w"].extend(src["w"])
                         dst["cov"] += src["cov"]
                         dst["excl_1s"] += src["excl_1s"]
                         dst["excl_2s"] += src["excl_2s"]
         n_trials = len(rec[OBS_CERT[0]]["r1"]["k1_24k"]["w"])
-        out = {"det": det, "mu": mu, "n_trials": n_trials, "n_blind_unique_hepmc": int(n_pool), "by_obs": {}, "disjoint_2fold_12k": disjoint_folds}
+        out = {"det": det, "mu": mu, "n_trials": n_trials, "n_blind_rows": int(n_pool), "by_obs": {}, "disjoint_2fold_12k": disjoint_folds}
         for obs in OBS_CERT:
             out["by_obs"][obs] = {}
             for reg in regs:
@@ -658,6 +665,18 @@ def _merge_block3_chunks(chunk_list):
                     if m.startswith("pu_"):
                         denom = wk1.mean() - wfu.mean()
                         entry["eta_cert_vs_k1_pct"] = float(100.0 * (wk1.mean() - wm.mean()) / denom) if abs(denom) > 1e-9 else 0.0
+                    if reg == "r4_excl":
+                        pairs = np.asarray(slot["paired"])
+                        full = np.asarray(rec[obs][reg]["full_12k"]["paired"])
+                        require(np.array_equal(pairs[:, [0,4,5]], full[:, [0,4,5]]),
+                                "different trial IDs, references or target thresholds")
+                        margin, mf = pairs[:,1], full[:,1]
+                        entry.update(
+                            columns=["trial","margin_1s","lo_2s","hi_2s","ref","truth"],
+                            paired=slot["paired"], mean_margin=float(margin.mean()),
+                            mean_midpoint=float(pairs[:,2:4].mean()),
+                            only_full=int(((mf>0)&(margin<=0)).sum()),
+                            only_method=int(((margin>0)&(mf<=0)).sum()))
                     rblk[m] = entry
                 out["by_obs"][obs][reg] = rblk
         b3[f"{det}_mu{mu}"] = out
@@ -671,6 +690,7 @@ def _run_block4a_mblib():
     # 4A: MinBias library sensitivity on Stage A2 convergence shards
     mblib_pu = {}
     shard_dir = RUN_ROOT / "mblib_conv_shards"
+    require(shard_dir.exists(), "missing minimum-bias sensitivity inputs")
     if shard_dir.exists():
         for lname in ("lib2k", "lib10kA", "lib10kB", "lib20k"):
             cdfs = [pd.read_csv(shard_dir / f"conv_{lname}_s{s}.tsv", sep="\t") for s in range(8)]
@@ -717,9 +737,9 @@ def _run_block4b_combo(task):
     for obs in ("mean_mSD", "mean_mass"):
         h_r3, sc, _ = eval_obs(X_r3, obs)
         th = float(h_r3.mean() * sc)
-        modes = ("plug", "bet1")
+        modes = ("plug", "bet1", "bet1_guard")
         mnames = ("k1_24k", "full_12k", "pu_12k", "pu_24k")
-        rec = {md: {m: {"w": [], "cov": 0} for m in mnames} for md in modes}
+        rec = {md: {m: {"w": [], "cov": 0, "zeros": 0} for m in mnames} for md in modes}
 
         for t in range(20):
             rng = np.random.default_rng(330000 + 1000 * mu + (0 if det == "pf" else 500) + 137 * t)
@@ -728,10 +748,10 @@ def _run_block4b_combo(task):
             iq = rng.choice(len(X_r3), size=6000, replace=False)
             Yq, Hq = Y_r5[iq], H_r5[iq]
 
-            sd_y = np.maximum(np.std(Y11[idx24[:3000]][H11[idx24[:3000]]], axis=0), 1e-3)
+            sd_y = np.maximum(np.std(Y11[idx24[2000:3000]][H11[idx24[2000:3000]]], axis=0), 1e-3)
             fam = C2FlatAdditiveSpline.create(Y11[idx24[:3000]][H11[idx24[:3000]]], sd_y=sd_y)
-            eps2_p, eps2_b1, flip_r, _ = _crn_betting_eps2(
-                Y11[idx24[:2000]], H11[idx24[:2000]], Y1j[idx24[:2000]], H1j[idx24[:2000]], sd_y, B_QCD, D_max=1.0
+            cal = calibrate_crn(
+                Y11[idx24[:2000]], H11[idx24[:2000]], Y1j[idx24[:2000]], H1j[idx24[:2000]], sd_y, B_QCD, cap=1.0
             )
             A11, A11d, A11d2 = absorbing_design_mats(fam, Y11[idx24], H11[idx24], True)
             A12, _, _ = absorbing_design_mats(fam, Y12[idx24], H12[idx24], False)
@@ -747,26 +767,37 @@ def _run_block4b_combo(task):
             X24 = X_nom[idx24]
             h24, _, _ = eval_obs(X24, obs)
 
-            for md, eps2_u in (("plug", eps2_p), ("bet1", eps2_b1)):
+            r5_blk.setdefault("calibration_by_obs", {}).setdefault(obs, []).append(cal)
+            for md, eps2_u in (("plug", cal["eps2_plugin"]), ("bet1", cal["eps2"]), ("bet1_guard", cal["eps2"])):
+                alpha_u = 0.04 if md != "plug" else 0.05
+                flip_r = cal["exception_hi"] if md != "plug" else cal["flip_rate"]
                 # k=1
-                br1 = fam.fit_s1_bridge(h24[:6000], A11[:6000], Aqt, A1qt, g_k1, B=B_QCD, eps1=0.0, eps2=eps2_u, transport_mode="w2", m_cert=18000, nQ_cert=4500, alpha=0.05)
+                br1 = fam.fit_s1_bridge(h24[:6000], A11[:6000], Aqt, A1qt, g_k1, B=B_QCD, eps1=0.0, eps2=eps2_u, transport_mode="w2", m_cert=18000, nQ_cert=4500, alpha=alpha_u)
+                eps_single = eps2_u
+                if md=="bet1_guard":
+                    br1,eps_single,zero=r5_guard(br1,h24[:6000],A11[:6000],None,eps2_u,flip_r,B_QCD)
+                    rec[md]["k1_24k"]["zeros"]+=int(zero)
                 gqt, gsqt = fam.eval_val_and_grad_sq(Aqt, A1qt, br1["w"])
                 gqc, gsqc = fam.eval_val_and_grad_sq(Aqc, A1qc, br1["w"])
                 gr1 = safe_g_range(br1["g_range"]); fp1 = (gr1[1] - gr1[0]) * flip_r
-                c1 = certify_archival_s1_coupled("chi2_zeroslack", h24[6000:], A11[6000:] @ br1["w"], gqc, gsqc, h24[:6000], A11[:6000] @ br1["w"], gqt, gsqt, gr1, br1["L_g"], br1["beta_g"], B_QCD, 0.0, eps2_u, transport_mode=br1["mode"], alphas=(0.05,), h_bounds=(0.0, 1.0))
-                lo1, hi1 = max(0.0, c1[0.05]["lo"] - fp1) * sc, min(1.0, c1[0.05]["hi"] + fp1) * sc
+                c1 = certify_archival_s1_coupled("chi2_zeroslack", h24[6000:], A11[6000:] @ br1["w"], gqc, gsqc, h24[:6000], A11[:6000] @ br1["w"], gqt, gsqt, gr1, br1["L_g"], br1["beta_g"], B_QCD, 0.0, eps_single, transport_mode=br1["mode"], alphas=(alpha_u,), h_bounds=(0.0, 1.0))
+                lo1, hi1 = max(0.0, c1[alpha_u]["lo"] - fp1) * sc, min(1.0, c1[alpha_u]["hi"] + fp1) * sc
                 rec[md]["k1_24k"]["w"].append(hi1 - lo1)
                 if lo1 <= th <= hi1:
                     rec[md]["k1_24k"]["cov"] += 1
 
                 for m_nm, m_sz, A2_arr, gr_m in (("full_12k", 12000, A22, g_fu), ("pu_12k", 12000, A12, g_p12), ("pu_24k", 24000, A12, g_p24)):
                     ntr = m_sz // 4
-                    br = fam.fit_paired_bridge(h24[:ntr], A11[:ntr], A2_arr[:ntr], Aqt, A1qt, gr_m, B=B_QCD, eps1=0.0, eps2=eps2_u, transport_mode="w2", m_cert=m_sz - ntr, nQ_cert=4500, alpha=0.05)
+                    br = fam.fit_paired_bridge(h24[:ntr], A11[:ntr], A2_arr[:ntr], Aqt, A1qt, gr_m, B=B_QCD, eps1=0.0, eps2=eps2_u, transport_mode="w2", m_cert=m_sz - ntr, nQ_cert=4500, alpha=alpha_u)
+                    eps_pair = eps2_u
+                    if md=="bet1_guard":
+                        br,eps_pair,zero=r5_guard(br,h24[:ntr],A11[:ntr],A2_arr[:ntr],eps2_u,flip_r,B_QCD)
+                        rec[md][m_nm]["zeros"]+=int(zero)
                     gqt, gsqt = fam.eval_val_and_grad_sq(Aqt, A1qt, br["w"])
                     gqc, gsqc = fam.eval_val_and_grad_sq(Aqc, A1qc, br["w"])
                     gr = safe_g_range(br["g_range"]); fp = (gr[1] - gr[0]) * flip_r
-                    c2 = certify_unified_k2("chi2_zeroslack", X24[ntr:m_sz], h24[ntr:m_sz], A11[ntr:m_sz] @ br["w"], A2_arr[ntr:m_sz] @ br["w"], gqc, gsqc, X24[:ntr], h24[:ntr], A11[:ntr] @ br["w"], A2_arr[:ntr] @ br["w"], gqt, gsqt, gr, br["L_g"], br["beta_g"], B_QCD, 0.0, eps2_u, transport_mode=br["mode"], alphas=(0.05,), h_bounds=(0.0, 1.0))
-                    lo, hi = max(0.0, c2[0.05]["lo"] - fp) * sc, min(1.0, c2[0.05]["hi"] + fp) * sc
+                    c2 = certify_unified_k2("chi2_zeroslack", X24[ntr:m_sz], h24[ntr:m_sz], A11[ntr:m_sz] @ br["w"], A2_arr[ntr:m_sz] @ br["w"], gqc, gsqc, X24[:ntr], h24[:ntr], A11[:ntr] @ br["w"], A2_arr[:ntr] @ br["w"], gqt, gsqt, gr, br["L_g"], br["beta_g"], B_QCD, 0.0, eps_pair, transport_mode=br["mode"], alphas=(alpha_u,), h_bounds=(0.0, 1.0))
+                    lo, hi = max(0.0, c2[alpha_u]["lo"] - fp) * sc, min(1.0, c2[alpha_u]["hi"] + fp) * sc
                     rec[md][m_nm]["w"].append(hi - lo)
                     if lo <= th <= hi:
                         rec[md][m_nm]["cov"] += 1
@@ -779,6 +810,7 @@ def _run_block4b_combo(task):
                     "w_mean": float(np.mean(rec[md][m]["w"])),
                     "vs_k1_pct": float(100.0 * (np.mean(rec[md][m]["w"]) - wk1) / wk1),
                     "cov": int(rec[md][m]["cov"]),
+                    "fallback_count": int(rec[md][m]["zeros"]),
                 }
                 for m in mnames
             }
@@ -812,6 +844,15 @@ MEASURED_CB_TIMING = {
 }
 
 
+def cost_budget(mu):
+    # Historical timing inputs, no assertion of a fresh wall-clock measurement.
+    h = MEASURED_CB_TIMING["hard_scatter_g4_sec_stageB_mean"]
+    c = MEASURED_CB_TIMING["by_mu"][str(mu)]["cb_ms_mean"]/1000
+    g = MEASURED_CB_TIMING["pythia8_gen_ms_per_event"]/1000
+    require(min(h,c,g)>0, "missing cost inputs")
+    return tuple(int(12000*(2*h+2*c+gen)/(h+2*c+gen)) for gen in (0,g))
+
+
 def _all_shard_specs():
     specs = []
     for det in ("pf", "calo"):
@@ -828,20 +869,28 @@ def _all_shard_specs():
 
 
 def _load_globals():
-    _G["nom"] = dict(np.load(MERGED_DIR / "g4_py8_nom_32k.npz"))
-    _G["r1"] = dict(np.load(MERGED_DIR / "g4_py8_r1_10k.npz"))
-    _G["r3"] = dict(np.load(MERGED_DIR / "g4_hw7_pair_10k.npz"))
-    _G["zw"] = dict(np.load(MERGED_DIR / "g4_py8_zw_5k.npz"))
+    files = {"nom": "g4_py8_nom_32k.npz", "r1": "g4_py8_r1_10k.npz",
+             "r3": "g4_hw7_pair_10k.npz", "zw": "g4_py8_zw_5k.npz"}
+    _G.clear()
+    for k, path in files.items():
+        _G[k] = load_cache(MERGED_DIR/path, k in ("nom", "r3"))
+    audit = audit_pools(_G)
+    stamp = {f:cache_digest(MERGED_DIR/f) for f in files.values()}
+    for f in (__file__, calibrate_crn.__code__.co_filename, certify_unified_k2.__code__.co_filename,
+              eval_obs.__code__.co_filename, absorbing_design_mats.__code__.co_filename):
+        stamp[Path(f).name] = cache_digest(f)
     n_total_fid = int(len(_G["nom"]["X"]))
     return {
         "n_raw_generated_hepmc": int(_G["nom"]["n_raw"]),
-        "n_total_fiducial_unique_hepmc": n_total_fid,
+        "n_total_fiducial_rows": n_total_fid,
         "n_pilot_reserved": N_PILOT,
         "n_anova_train": 4000,
         "n_anova_eval": n_total_fid - N_PILOT - 4000,
-        "n_blind_unique_hepmc": n_total_fid - N_PILOT,
-        "pilot_blind_overlap": 0,
-        "shared_shower_across_events": False,
+        "n_blind_rows": n_total_fid - N_PILOT,
+        "pilot_blind_row_overlap": int(np.intersect1d(np.arange(N_PILOT),
+                                                       np.arange(N_PILOT, n_total_fid)).size),
+        "shared_shower_across_events": None,
+        "stamp": stamp, **audit,
     }
 
 
@@ -850,7 +899,7 @@ def main():
     parser = argparse.ArgumentParser(description="V10 Selective Detector Resimulation Audit")
     parser.add_argument("--shard", type=int, default=None, help="Run atomic HTCondor shard index 0..73")
     parser.add_argument("--merge", action="store_true", help="Merge all 74 shards + run Block 1 & 4A")
-    parser.add_argument("--shard-dir", type=str, default=str(RUN_ROOT / "v10_shards"))
+    parser.add_argument("--shard-dir", type=str, default=str(RUN_ROOT / "v10_guarded_shards"))
     args = parser.parse_args()
 
     t0 = time.time()
@@ -859,8 +908,9 @@ def main():
 
     if args.shard is not None:
         idx = args.shard
-        assert 0 <= idx < len(specs), f"Shard {idx} out of range 0..{len(specs)-1}"
-        _load_globals()
+        if not (0 <= idx < len(specs)):
+            raise ValueError(f'Shard {idx} out of range 0..{len(specs) - 1}')
+        inventory = _load_globals()
         spec = specs[idx]
         kind = spec[0]
         if kind == "b2":
@@ -874,9 +924,9 @@ def main():
             raise ValueError(kind)
         shard_dir.mkdir(parents=True, exist_ok=True)
         out_p = shard_dir / f"shard_{idx:03d}.json"
-        tmp_p = shard_dir / f"shard_{idx:03d}.json.tmp"
-        tmp_p.write_text(json.dumps({"idx": idx, "kind": kind, "spec": list(spec), "data": res}), encoding="utf-8")
-        tmp_p.replace(out_p)
+        obj = {"idx": idx, "kind": kind, "spec": list(spec), "data": res, "stamp": inventory["stamp"]}
+        validate_shard(obj, idx, spec, inventory["stamp"])
+        write_json(out_p, obj)
         print(f"SHARD {idx:03d} ({spec}) COMPLETE in {time.time()-t0:.1f}s -> {out_p}", flush=True)
         return
 
@@ -885,10 +935,12 @@ def main():
 
     if args.merge:
         missing = [i for i in range(len(specs)) if not (shard_dir / f"shard_{i:03d}.json").exists()]
-        assert not missing, f"Missing {len(missing)} shards: {missing[:10]}"
+        if not (not missing):
+            raise ValueError(f'Missing {len(missing)} shards: {missing[:10]}')
         b2_list, b3_chunks, b4b_list = [], [], []
         for i in range(len(specs)):
             obj = json.loads((shard_dir / f"shard_{i:03d}.json").read_text(encoding="utf-8"))
+            validate_shard(obj, i, specs[i], inventory["stamp"])
             if obj["kind"] == "b2":
                 b2_list.append(obj["data"])
             elif obj["kind"] == "b3":
@@ -909,6 +961,8 @@ def main():
 
     b2 = {f"{r['det']}_mu{r['mu']}": r for r in b2_list}
     b3 = _merge_block3_chunks(b3_chunks)
+    require(len(b2_list) == len(b2) == 8 and len(b3) == 6 and
+            len(dict(b4b_list)) == len(b4b_list) == 6, "missing or duplicate experiment")
     b4 = {"mblib_pu_sensitivity": _run_block4a_mblib(), "r5_jes_pu_stress": dict(b4b_list)}
     b1 = run_block1_phase1_fourway()
 
@@ -921,14 +975,16 @@ def main():
             "elapsed_sec": float(time.time() - t0),
         },
         "hepmc_inventory_audit": inventory,
-        "cb_timing_benchmark": MEASURED_CB_TIMING,
+        "archived_cb_timing_inputs": MEASURED_CB_TIMING,
+        "guarded_budgets_det_and_total": {str(mu): cost_budget(mu) for mu in [40,140,200]},
+        "r5_method": "fixed-cap pointwise, alpha 0.01 calibration + 0.04 CI, plugin exploratory",
         "block1_phase1_fourway": b1,
         "block2_phase2_matched12k_and_pu0": b2,
         "block3_phase3_4_100tr_budget": b3,
         "block4_robustness": b4,
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    write_json(OUT_JSON, payload)
     print(f"\nALL V10 BLOCKS COMPLETE IN {time.time()-t0:.1f}s -> {OUT_JSON}", flush=True)
 
 
