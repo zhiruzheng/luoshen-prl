@@ -1,0 +1,92 @@
+% Optional inclusion after the selective resimulation results in Sec. S5.4.
+% Copy the matching figures/figS4_interaction_check.pdf beside the other figures.
+% Uses only standard LaTeX, amsmath and graphicx.
+\subsection{How much of the residual moment does pileup resampling remove?}
+\label{sec:resample-check}
+
+We test the contribution of the shower--pileup interaction in a retrospective
+analysis of the cached events. For each view, observable and pileup level,
+we fit one bridge to 600 nominal \textsc{Pythia}~8 events. The remaining
+1,400 pilot events supply the estimates below. Both the fitted function and
+its preprocessing are held fixed on the other 24,497 \textsc{Pythia}~8 events
+and all 8,081 \textsc{Herwig}~7 events. The split is by cache row. The two
+generators use the same detector model. This check reuses simulation samples
+from the Letter and does not constitute a new production campaign.
+
+Write $R_{ij}=h(X)-g(Y_{ij})$, where $i$ indexes the hard-scatter shower and
+$j$ the pileup overlay. Let $M=\mathrm{E}[R^2]>0$. For independent shower
+and overlay inputs given $X$, the fractional reduction in the residual
+second moment from changing only the overlay is
+\begin{equation}
+ d=\frac{M-\mathrm{E}[R_{11}R_{12}]}{M}
+  =\frac{V_B+V_{SB}}{M}.
+\end{equation}
+We compare a main-effect ablation $V_B/M$ with the full expression for $d$.
+The ablation deliberately omits an interaction and is not an alternative
+confidence procedure. Each quantity is estimated by replacing expectations by
+averages on the pilot. In particular, with angle brackets denoting pilot averages,
+\begin{align}
+ \widehat M &= \tfrac14\langle R_{11}^2+R_{12}^2+R_{21}^2+R_{22}^2\rangle,\\
+ \widehat V_B &= \tfrac12\langle (R_{11}-R_{12})(R_{21}-R_{22})\rangle,\\
+ \widehat V_{SB} &= \tfrac14\langle (R_{11}-R_{12}-R_{21}+R_{22})^2\rangle .
+\end{align}
+On the test events we use only two overlays of the first shower and measure
+\begin{equation}
+ \widehat d_{\rm test}=1-
+ \frac{2\sum_i R_{11,i}R_{12,i}}{\sum_i(R_{11,i}^2+R_{12,i}^2)} ,
+\end{equation}
+where $i$ now indexes events after the comma. The same ratio formed on just
+the first shower of the pilot is a direct two-view comparator. Its evaluation
+uses fewer views. All variants use the same bridge trained on paired events.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean absolute prediction error in percentage points of the single-draw
+residual moment. Each of the 30 settings receives equal weight within a generator.
+The last column counts cases where including the interaction improves on the
+main-effect ablation.}
+\begin{tabular}{lcccc}
+\hline
+Test generator & Main effect & With interaction & Direct two-view & Improved \\
+\hline
+\textsc{Pythia}~8 & 9.62 & 2.36 & 2.69 & 28/30 \\
+\textsc{Herwig}~7 & 8.50 & 1.49 & 1.84 & 29/30 \\
+\hline
+\end{tabular}
+\end{table}
+
+The settings comprise five observables, two detector views and three
+nonzero mean pileup levels (40, 140 and 200). At zero pileup the first
+readout is used twice by construction, giving an algebraic control outside
+the comparison. The three reversals occur at 40 in the particle-flow view
+for smooth two-dimensional taggers. The largest increase in absolute error
+is 3.86 percentage points. Substituting the first readout alone for the
+symmetrized second moment in the test denominator gives errors of 9.78
+versus 2.37 points for \textsc{Pythia}~8 and 7.73 versus 1.87 for
+\textsc{Herwig}~7.
+
+To retain dependence across settings, each of 2,000 bootstrap replicates
+uses a common set of resampled row indices for all settings within each
+pool. We resample pilot evaluation and test rows separately. Conditional on
+the fitted bridges and simulation libraries, the central 95\% bootstrap
+ranges for the decrease in mean absolute error relative to the ablation
+are $[4.87,8.18]$ and $[3.28,7.89]$ percentage points, respectively. For
+the direct two-view error minus the four-view error the ranges are
+$[-0.44,1.21]$ and $[-0.45,1.29]$. These ranges describe resampling
+sensitivity conditional on independent rows within pools. They do not
+establish superior accuracy over a direct estimate. The crossed design
+additionally identifies the separate contributions. The predicted quantity
+is a fraction of a residual moment, distinct from finite-sample interval
+narrowing or the probability of excluding a reference value.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.89\linewidth]{figures/figS4_interaction_check.pdf}
+\caption{Measured versus predicted fraction of the residual second moment
+removed by resampling pileup. The dashed line denotes agreement. Each
+vertical segment joins two predictions from the same pilot, with and
+without the interaction. Crosses use only the first shower during pilot
+evaluation. The \textsc{Herwig}~7 comparison uses the \textsc{Pythia}~8
+predictions unchanged.}
+\label{fig:resample-check}
+\end{figure}

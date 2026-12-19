@@ -1,0 +1,275 @@
+{
+  "conditional_bootstrap": {
+    "resamples": 2000,
+    "seed": 20261219,
+    "quantiles": [
+      0.025,
+      0.5,
+      0.975
+    ],
+    "Pythia8": {
+      "B_minus_joint": [
+        4.873661811531995,
+        6.732629662702795,
+        8.17659310502748
+      ],
+      "direct_pair_minus_joint": [
+        -0.44081865000416987,
+        0.3935615047654062,
+        1.2121494730024864
+      ],
+      "B_MAE": [
+        7.686427673632474,
+        9.592539405306239,
+        11.503221687502023
+      ],
+      "joint_MAE": [
+        1.9006916545874235,
+        2.876049088348178,
+        4.186763502865726
+      ],
+      "direct_pair_MAE": [
+        2.12262245576391,
+        3.2659390565739033,
+        4.719700394720439
+      ]
+    },
+    "Herwig7": {
+      "B_minus_joint": [
+        3.2773863326910195,
+        6.081370608540309,
+        7.887188753513593
+      ],
+      "direct_pair_minus_joint": [
+        -0.4546447281850465,
+        0.41293104527563473,
+        1.291820496042745
+      ],
+      "B_MAE": [
+        6.472791503062475,
+        8.417791308807807,
+        10.4582222407601
+      ],
+      "joint_MAE": [
+        1.637062431928958,
+        2.4216960892739365,
+        3.592109922610769
+      ],
+      "direct_pair_MAE": [
+        1.8741137392821097,
+        2.8415468858717343,
+        4.1376415119902505
+      ]
+    }
+  },
+  "sha256": {
+    "g4_py8_nom_32k.npz": "c8c24adb01c6643260ed39395b54d5069a3ea23c14bea49beba2b6da39be0a56",
+    "g4_hw7_pair_10k.npz": "00548e6144c946028be5e5340e901facbd077ba3cdda718b9336d56c82bd1dd2",
+    "real_cpp_v9_geant4_closure.json": "a8a20790bc7cfc5e3ac71c1ed09254ef8f1eb993932c7bac320f4026c848d4ba",
+    "run_inpac_v9_geant4_closure.py": "4a9cf8e02577c731ab3ec397392acd5a3fa1ff973e02e112e12037d3c290f656",
+    "inpac_certifier_core.py": "fb75cf51b990c7b14b4558d39444646c0439267e8d3ed37f43840d934575fe9b",
+    "luoshen_checks.py": "efa2203cbdc5d1570e36f116aeb07136c13ed89f337ef3ad8cc41df4b1cf17f3",
+    "run_inpac_step1_autopsy_and_obs_k2.py": "cc3f3c9a249af0b7e997b0cc8c308fe2075b38ec99aae0eaf572d681c3da67e6",
+    "cross_moment_check.py": "c2aa6a89703dc39babc76ee3890ab617986d986a7844c7f1941e9fb9576d34ee"
+  },
+  "scope": "Retrospective, same stored responses. X descriptor disjointness is not a raw event or RNG audit.",
+  "fit": "Pythia8 [0,600)",
+  "pilot": "Pythia8 [600,2000)",
+  "tests": [
+    "Pythia8 [2000,26497)",
+    "Herwig7 [0,8081)"
+  ],
+  "errors": "percentage points, columns B then B+interaction",
+  "stats": {
+    "Pythia8_all_nonzero": {
+      "cells": 30,
+      "mean_absolute_error": [
+        9.619658678825239,
+        2.355502858270311
+      ],
+      "direct_mae": 2.688904847756213,
+      "median_absolute_error": [
+        9.236093672766161,
+        1.7457157707483884
+      ],
+      "wins": 28,
+      "worst_excess": 3.857736335575053,
+      "first_readout_mae": [
+        9.775694799879599,
+        2.3700347465996696
+      ],
+      "first_readout_wins": 29
+    },
+    "Pythia8_40": {
+      "cells": 10,
+      "mean_absolute_error": [
+        6.732164568803715,
+        1.9560089600885817
+      ],
+      "direct_mae": 2.6270111897723525,
+      "median_absolute_error": [
+        7.084972281475802,
+        1.5059578014749349
+      ],
+      "wins": 8,
+      "worst_excess": 3.857736335575053,
+      "first_readout_mae": [
+        6.709645814137881,
+        1.824123151367965
+      ],
+      "first_readout_wins": 9
+    },
+    "Pythia8_140": {
+      "cells": 10,
+      "mean_absolute_error": [
+        12.676980491946782,
+        2.81465605024176
+      ],
+      "direct_mae": 3.1798884416966215,
+      "median_absolute_error": [
+        11.328250353429029,
+        2.9769285887485744
+      ],
+      "wins": 10,
+      "worst_excess": -1.9013045657543657,
+      "first_readout_mae": [
+        13.067715163587488,
+        3.207046636376956
+      ],
+      "first_readout_wins": 10
+    },
+    "Pythia8_200": {
+      "cells": 10,
+      "mean_absolute_error": [
+        9.44983097572523,
+        2.2958435644805895
+      ],
+      "direct_mae": 2.259814911799668,
+      "median_absolute_error": [
+        8.773895577785769,
+        1.6237658898398752
+      ],
+      "wins": 10,
+      "worst_excess": -1.5936756541066215,
+      "first_readout_mae": [
+        9.549723421913423,
+        2.078934452054088
+      ],
+      "first_readout_wins": 10
+    },
+    "Pythia8_0": {
+      "cells": 10,
+      "mean_absolute_error": [
+        0.0,
+        1.687086219990715e-15
+      ],
+      "direct_mae": 0.0,
+      "median_absolute_error": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "worst_excess": 1.687086219990715e-14,
+      "first_readout_mae": [
+        0.0,
+        1.687086219990715e-15
+      ],
+      "first_readout_wins": 0
+    },
+    "Herwig7_all_nonzero": {
+      "cells": 30,
+      "mean_absolute_error": [
+        8.496189518591194,
+        1.4903212066041647
+      ],
+      "direct_mae": 1.8350807355139311,
+      "median_absolute_error": [
+        7.861505860985197,
+        1.3328926695265881
+      ],
+      "wins": 29,
+      "worst_excess": 3.141980153479084,
+      "first_readout_mae": [
+        7.733404226253684,
+        1.8726593193138394
+      ],
+      "first_readout_wins": 25
+    },
+    "Herwig7_40": {
+      "cells": 10,
+      "mean_absolute_error": [
+        7.1495039429535465,
+        2.101406943670282
+      ],
+      "direct_mae": 2.9727749457125876,
+      "median_absolute_error": [
+        6.873579313350981,
+        1.8829907767877998
+      ],
+      "wins": 9,
+      "worst_excess": 3.141980153479084,
+      "first_readout_mae": [
+        6.735355644725087,
+        2.05334863664816
+      ],
+      "first_readout_wins": 9
+    },
+    "Herwig7_140": {
+      "cells": 10,
+      "mean_absolute_error": [
+        10.247326549647518,
+        1.3194140902272427
+      ],
+      "direct_mae": 1.8250094851105025,
+      "median_absolute_error": [
+        8.41623279962487,
+        0.9757687291537405
+      ],
+      "wins": 10,
+      "worst_excess": -1.5121660272397897,
+      "first_readout_mae": [
+        9.246252206510981,
+        1.6413534997308603
+      ],
+      "first_readout_wins": 9
+    },
+    "Herwig7_200": {
+      "cells": 10,
+      "mean_absolute_error": [
+        8.091738063172517,
+        1.050142585914969
+      ],
+      "direct_mae": 0.7074577757187038,
+      "median_absolute_error": [
+        9.099786411190388,
+        0.8416506908574215
+      ],
+      "wins": 10,
+      "worst_excess": -1.4609028653549503,
+      "first_readout_mae": [
+        7.218604827524985,
+        1.923275821562499
+      ],
+      "first_readout_wins": 7
+    },
+    "Herwig7_0": {
+      "cells": 10,
+      "mean_absolute_error": [
+        0.0,
+        1.687086219990715e-15
+      ],
+      "direct_mae": 0.0,
+      "median_absolute_error": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "worst_excess": 1.687086219990715e-14,
+      "first_readout_mae": [
+        0.0,
+        1.687086219990715e-15
+      ],
+      "first_readout_wins": 0
+    }
+  }
+}

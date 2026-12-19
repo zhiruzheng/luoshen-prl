@@ -1,8 +1,8 @@
-# Luoshen: Information Limits of Particle-Level Measurements and the Role of Repeated Detector Simulation
+# What Should Be Simulated Twice in Collider Unfolding? (*Luoshen*)
 
-Official code, simulation cards, reproducibility ledger, workflow audit documentation, and verification suite accompanying the manuscript:
+Official code, simulation cards, reproducibility ledger, workflow audit documentation, and verification suite accompanying the *Physical Review Letters* submission:
 
-> **Information Limits of Particle-Level Measurements and the Role of Repeated Detector Simulation**
+> **What Should Be Simulated Twice in Collider Unfolding?**
 > Zhiru Zheng$^{1,2}$, Yulei Zhang$^{3,*}$, and Liang Li$^{1,2,*}$
 > $^1$School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China
 > $^2$Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China
@@ -33,12 +33,13 @@ luoshen-prl/
 ├── LICENSE                                # MIT License
 ├── requirements.txt                       # Python dependencies
 ├── paper/
-│   ├── main_prl.tex / main_prl.pdf        # Official APS revtex4-2 PRL manuscript (5 pages exact)
-│   ├── supplement.tex / supplement.pdf    # Supplemental Material (proofs, Figs. S1–S3, Tables S1–S21)
-│   ├── r5_audit.tex                       # Revised R5 response-uncertainty & finite-template calibration section
+│   ├── main_prl.tex / main_prl.pdf        # Official APS revtex4-2 PRL manuscript (5 pages, ~3,080 APS word-equiv., pure vector)
+│   ├── supplement.tex / supplement.pdf    # Supplemental Material (25 pages: proofs, Figs. S1–S4, Tables S1–S22)
+│   ├── r5_audit.tex                       # Revised R5 response-uncertainty & finite-template calibration section (Sec. S5.3)
+│   ├── interaction_SM.tex                 # Retrospective shower–pileup interaction prediction check (Sec. S5.5)
 │   ├── refs.bib                           # BibTeX bibliography
-│   ├── make_prl_figures.py                # Generates all 4 PRL + SM Figs. S1–S3 vector figures from results/
-│   └── figures/                           # Vector PDF & PNG figures (fig1..fig4, figS1..figS3)
+│   ├── make_prl_figures.py                # Generates all 4 PRL + SM Figs. S1–S4 vector figures from results/
+│   └── figures/                           # Pure vector PDF & PNG figures (fig1..fig4, figS1..figS4)
 ├── simulation/
 │   ├── run2_cms/                          # Native C++ Pythia 8 / Herwig 7 configs, Delphes Run-2 CMS cards, shard extractors
 │   ├── hllhc_phase2_puppi/                # Native 14 TeV MinBias generator, Phase-II PUPPI card builder & HTCondor pipeline
@@ -87,6 +88,7 @@ python paper/make_prl_figures.py
 | **Fig. 2(a–c)**, **Sec. S5**, **Fig. S2**, **Tables S15–S17** (127,600-call standalone `Geant4 11.2.0 (FTFP_BERT)` full-shower & $2\times 2$ ANOVA validation) | `run_inpac_v9_geant4_closure.py` | `real_cpp_v9_geant4_closure.json` |
 | **Sec. S5.3 (`r5_audit.tex`)** (Geant4 R5 exception-budget transport, constant-bridge guard, finite-template joint calibration & synthetic non-monotone counterexample) | `experiments/r5_audit/*.py`, `scripts/remeasure_v9_guard.py` | `results/r5_audit/*` |
 | **Fig. 2(c)**, **Sec. S5.4**, **Fig. S3**, **Tables S18–S20** (Selective pileup re-overlay, isolated $C_B(\mu)$ timing, 100-trial equal-CPU showdown, $\mu=0$ negative control & prior-art distinction) | `run_inpac_v10_selective_pu.py` | `real_cpp_v10_selective_resimulation.json` |
+| **Sec. S5.5 (`interaction_SM.tex`)**, **Fig. S4**, **Table S21** (Held-out `Pythia 8` / `Herwig 7` shower–pileup interaction prediction check) | `run_interaction_check.py` | `results/interaction_check/*` |
 
 ---
 

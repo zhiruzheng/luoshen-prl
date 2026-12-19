@@ -126,23 +126,23 @@ def make_fig1(s5, q4, pl, ult, st1, aut):
     axr.axvspan(68, 92, color="#FEF3C7", alpha=0.65, zorder=0)
     ax.fill_between(ed, np.append(lqm_lo, lqm_lo[-1]), np.append(lqm_hi, lqm_hi[-1]),
                     step="post", color="#93C5FD", alpha=0.35, edgecolor=C_BLUE, lw=0.55,
-                    label=r"Cert. 95% band (100%)", zorder=1)
+                    label=r"95% band (contains truth)", zorder=1)
     ax.step(ed, np.append(truth, truth[-1]), where="post", color=C_BLK, lw=1.35,
             label="Truth ($85\\%$ QCD+$15\\%$ $W$)", zorder=3)
     ax.errorbar(centers - 1.3, of_mean, yerr=of_err, fmt="o", color=C_RED, ms=3.1, lw=0.85, capsize=1.5,
-                label=r"OmniFold ($W_1=1.48$, 0% cov.)", zorder=4)
+                label=r"OmniFold ($W_1=1.48$, miss)", zorder=4)
     ax.plot(centers + 1.3, mm_mean, "^", color=C_TEAL, ms=3.6, markeredgecolor="#064E3B", markeredgewidth=0.45,
-            label=r"PairedMM-KL ($W_1=0.37$)", zorder=5)
+            label=r"Paired fit ($W_1=0.37$)", zorder=5)
 
     ax.set_xlim(0, 122)
     ax.set_ylim(0.0, 0.50)
     ax.set_ylabel("Bin probability")
     ax.minorticks_on()
     plt.setp(ax.get_xticklabels(), visible=False)
-    ax.legend(loc="upper right", frameon=False, handlelength=1.2, borderpad=0.15, labelspacing=0.22, fontsize=6.2)
+    ax.legend(loc="upper right", frameon=False, handlelength=1.15, borderpad=0.15, labelspacing=0.22, fontsize=6.0)
     ax.text(0.03, 0.955, "(a)", transform=ax.transAxes, va="top", fontsize=9.0, fontweight="bold", color=C_BLK)
-    ax.text(0.03, 0.85, "Natural Herwig 7:\n$\\Delta m_{\\mathrm{gen}}=-0.14$\n$\\rightarrow\\Delta m_{\\mathrm{rec}}=+0.63$ GeV",
-            transform=ax.transAxes, va="top", fontsize=5.8, color=C_NAVY, linespacing=1.15)
+    ax.text(0.03, 0.84, "Herwig 7 shift:\n$\\Delta m_{\\mathrm{gen}}=-0.14$\n$\\rightarrow\\Delta m_{\\mathrm{rec}}=+0.63$ GeV",
+            transform=ax.transAxes, va="top", fontsize=5.55, color=C_NAVY, linespacing=1.15)
 
     axr.axhline(1.0, color=C_BLK, lw=0.8, ls="--", zorder=2)
     axr.fill_between(ed, np.append(lqm_lo / truth, (lqm_lo / truth)[-1]),
@@ -178,12 +178,12 @@ def make_fig1(s5, q4, pl, ult, st1, aut):
     axb.axvline(tm, color=C_BLUE, ls="--", lw=0.9, alpha=0.8)
     axb.axvline(tp, color=C_NAVY, ls="--", lw=0.9, alpha=0.8)
 
-    axb.plot(tm, 3.0, "D", color=C_BLUE, ms=4.3, zorder=5)
-    axb.plot(tp, 3.0, "D", color=C_NAVY, ms=4.3, zorder=5)
-    axb.annotate("", xy=(tp - 0.14, 3.0), xytext=(tm + 0.14, 3.0),
+    axb.plot(tm, 2.95, "D", color=C_BLUE, ms=4.3, zorder=5)
+    axb.plot(tp, 2.95, "D", color=C_NAVY, ms=4.3, zorder=5)
+    axb.annotate("", xy=(tp - 0.14, 2.95), xytext=(tm + 0.14, 2.95),
                  arrowprops=dict(arrowstyle="<->", color=C_BLK, lw=0.9))
-    axb.text(0.5 * (tm + tp), 3.16, rf"$\Delta_{{\mathrm{{true}}}} = {gap_true:.2f}$ GeV (Macro: 0.09)",
-             ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=C_BLK)
+    axb.text(0.5 * (tm + tp), 3.30, rf"$\Delta_{{\mathrm{{true}}}} = {gap_true:.2f}$ GeV (Macro-only: $\leq 0.09$)",
+             ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=C_BLK)
 
     axb.errorbar(of_p, 2.02, xerr=[[of_p - of_pl], [of_ph - of_p]], fmt="o", color=C_RED, ms=3.5, lw=1.0, capsize=2.0, zorder=5)
     axb.errorbar(of_m, 1.50, xerr=[[of_m - of_ml], [of_mh - of_m]], fmt="o", color=C_RED, mfc="white", ms=3.5, lw=1.0, capsize=2.0, zorder=5)
@@ -196,14 +196,14 @@ def make_fig1(s5, q4, pl, ult, st1, aut):
     axb.plot([ob_pl, ob_ph], [0.80, 0.80], "|", color=C_SLATE, ms=4.5, mew=0.9)
     axb.plot([ob_ml, ob_mh], [0.35, 0.35], "-", color=C_SLATE, lw=1.8, alpha=0.65, solid_capstyle="butt")
     axb.plot([ob_ml, ob_mh], [0.35, 0.35], "|", color=C_SLATE, ms=4.5, mew=0.9, alpha=0.65)
-    axb.text(ob_ph + 0.18, 0.57, "0/2 cov.", va="center", fontsize=6.0, color=C_SLATE,
+    axb.text(ob_ph + 0.18, 0.57, "0/2 hits", va="center", fontsize=6.0, color=C_SLATE,
              bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85))
 
     axb.set_xlim(40.8, 51.6)
-    axb.set_ylim(-0.08, 3.78)
-    axb.set_yticks([0.58, 1.76, 3.0])
+    axb.set_ylim(-0.08, 3.98)
+    axb.set_yticks([0.58, 1.76, 2.95])
     axb.set_yticklabels(["OBU-1D", "OmniFold\n(100-boot)", "Truth\n$P_-, P_+$"])
-    axb.set_xlabel(r"Mean jet mass $\mathbb{E}_P[m_{\mathrm{gen}}]$ [GeV] ($B\leq 0.465$)", labelpad=1.5)
+    axb.set_xlabel(r"Mean jet mass $\mathbb{E}_P[m_{\mathrm{gen}}]$ [GeV] ($\widehat{B}\leq 0.465$)", labelpad=1.5)
     axb.minorticks_on()
     axb.tick_params(axis="y", which="minor", left=False, right=False)
     axb.text(0.025, 0.87, "(b)", transform=axb.transAxes, fontsize=8.8, fontweight="bold", color=C_BLK)
@@ -242,191 +242,115 @@ def make_fig1(s5, q4, pl, ult, st1, aut):
     axc.set_ylim(-0.6, len(items) - 0.35)
     axc.set_yticks(y_c)
     axc.set_yticklabels([lb for lb, _, _ in items], fontsize=6.0)
-    axc.set_xlabel(r"Witness B shift $\Delta/\sigma$ ($P_+ - P_-$, $B=0.465$)", labelpad=1.5)
+    axc.set_xlabel(r"Reweighted-pair shift $\Delta/\sigma$ ($P_+ - P_-$, $B=0.465$)", labelpad=1.5)
     axc.minorticks_on()
     axc.tick_params(axis="y", which="minor", left=False, right=False)
     axc.text(0.975, 0.87, "(c)", transform=axc.transAxes, ha="right", fontsize=8.8, fontweight="bold", color=C_BLK)
-    axc.text(0.97, 0.07, "Reco 15D: all $\\leq 0.06\\sigma$", transform=axc.transAxes, ha="right",
+    axc.text(0.97, 0.07, "Reco 15D: all $\\leq 0.063\\sigma$", transform=axc.transAxes, ha="right",
              fontsize=5.6, color=C_RED, bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.88))
 
     save_prl(fig, "fig1_discovery_counterexample")
 
 
 # =============================================================================
-# FIG. 2: PRINCIPLE + GEANT4 4-WAY ANOVA, 75-PT CROSS-ENGINE RHO SCALING & HL-LHC (7.0 x 2.75 in)
+# FIG. 2: THREE-PANEL PRL CORE STORY — Scaling in rho, 2x2 ANOVA, & Pileup-Only Retention
 # =============================================================================
 def make_fig2(p0, v3, st1, hl, g4, v10=None):
-    fig = plt.figure(figsize=(7.0, 2.78))
-    gs = GridSpec(1, 3, figure=fig, wspace=0.33, width_ratios=[1.05, 1.12, 1.03])
+    from scipy.stats import spearmanr
 
-    # --- Panel (a): Top Principle Schematic + Bottom Geant4 2x2 Orthogonal ANOVA ---
-    sub_a = gs[0, 0].subgridspec(2, 1, height_ratios=[1.52, 1.05], hspace=0.22)
-    ax = fig.add_subplot(sub_a[0])
-    ax.set_xlim(0, 10.0)
-    ax.set_ylim(0, 6.4)
-    ax.axis("off")
-    ax.text(-0.15, 6.18, "(a)", fontsize=9.0, fontweight="bold", color=C_BLK)
-    ax.text(0.95, 6.18, "Fixed detector budget ($N$ calls)", fontsize=6.5, fontweight="bold", color=C_NAVY)
-
-    def box(x, y, w, h, txt, fc_c="#FFFFFF", ec_c=C_BLK, tc=C_BLK, fs=5.7, lw=0.75):
-        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.05,rounding_size=0.14",
-                           facecolor=fc_c, edgecolor=ec_c, lw=lw)
-        ax.add_patch(p)
-        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=fs, color=tc, linespacing=1.15)
-
-    # Single-draw
-    ax.text(0.05, 5.42, r"Single ($N\times 1$)", fontsize=6.1, fontweight="bold", color=C_RED)
-    box(0.05, 3.88, 1.75, 1.18, "Truth\n$X_i$", fc_c="#F8FAFC", ec_c=C_NAVY, fs=5.55)
-    ax.annotate("", xy=(2.32, 4.47), xytext=(1.84, 4.47), arrowprops=dict(arrowstyle="-|>", color=C_BLK, lw=0.75))
-    box(2.36, 3.88, 1.55, 1.18, "Single\n$Y_i$", fc_c="#FEF2F2", ec_c=C_RED, fs=5.55)
-    ax.annotate("", xy=(4.42, 4.47), xytext=(3.95, 4.47), arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=0.75))
-    box(4.46, 3.60, 5.46, 1.74,
-        r"$\mathbb{E}[R_1^2] = \mathbb{E}[r_g^2]$" + "\n" + r"$+\,\mathbb{E}[\mathrm{Var}(g|X)]$" + "\n" + "Persistent noise",
-        fc_c="#FEF2F2", ec_c=C_RED, tc=C_RED, fs=4.95)
-
-    ax.plot([0.05, 9.90], [3.22, 3.22], "--", color=C_SLATE, lw=0.65)
-
-    # Repeated pair
-    ax.text(0.05, 2.72, r"Paired ($(N/2)\times 2$)", fontsize=6.1, fontweight="bold", color=C_TEAL)
-    box(0.05, 0.25, 1.75, 2.12, "Same\nHepMC\n$X_i$", fc_c="#F8FAFC", ec_c=C_NAVY, fs=5.5)
-    ax.annotate("", xy=(2.32, 1.92), xytext=(1.84, 1.56), arrowprops=dict(arrowstyle="-|>", color=C_TEAL, lw=0.75))
-    ax.annotate("", xy=(2.32, 0.72), xytext=(1.84, 1.08), arrowprops=dict(arrowstyle="-|>", color=C_TEAL, lw=0.75))
-    box(2.36, 1.48, 1.55, 0.88, r"$Y_i^{(1)}$", fc_c="#ECFDF5", ec_c=C_TEAL, fs=5.65)
-    box(2.36, 0.28, 1.55, 0.88, r"$Y_i^{(2)}$", fc_c="#ECFDF5", ec_c=C_TEAL, fs=5.65)
-    ax.annotate("", xy=(4.42, 1.62), xytext=(3.95, 1.90), arrowprops=dict(arrowstyle="-|>", color=C_TEAL, lw=0.75))
-    ax.annotate("", xy=(4.42, 1.02), xytext=(3.95, 0.74), arrowprops=dict(arrowstyle="-|>", color=C_TEAL, lw=0.75))
-    box(4.46, 0.28, 5.46, 2.08,
-        r"$\mathbb{E}[R_1 R_2]=\mathbb{E}[r_g^2]$" + "\n" + r"$Y^{(1)}\!\perp\!Y^{(2)}\,|\,X$" + "\n" + r"Strips $V_S+V_B+V_{SB}$",
-        fc_c="#ECFDF5", ec_c=C_TEAL, tc=C_TEAL, fs=5.15, lw=0.90)
-
-    # Bottom sub-panel of (a): Geant4 11.2.0 (FTFP_BERT) 2x2 Orthogonal ANOVA on PF-CHS m_SD
-    axa = fig.add_subplot(sub_a[1])
     fa = g4["part2_anova_and_pilot"]["full_anova_py8"]
-    g4_mus = [0, 40, 140, 200]
-    y_a = np.arange(len(g4_mus))[::-1]
-    A_v = np.array([fa[f"pf_mu{m}_mean_mSD"]["A_pct"] for m in g4_mus])
-    VS_v = np.array([fa[f"pf_mu{m}_mean_mSD"]["VS_pct"] for m in g4_mus])
-    VB_v = np.array([fa[f"pf_mu{m}_mean_mSD"]["VB_pct"] for m in g4_mus])
-    VSB_v = np.array([fa[f"pf_mu{m}_mean_mSD"]["VSB_pct"] for m in g4_mus])
-
-    bh = 0.62
-    axa.barh(y_a, A_v, bh, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label=r"$A$ (sys.)")
-    axa.barh(y_a, VS_v, bh, left=A_v, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label=r"$V_S$")
-    axa.barh(y_a, VB_v, bh, left=A_v + VS_v, color="#F59E0B", alpha=0.92, edgecolor="white", lw=0.4, label=r"$V_B$")
-    axa.barh(y_a, VSB_v, bh, left=A_v + VS_v + VB_v, color=C_RED, alpha=0.88, edgecolor="white", lw=0.4, label=r"$V_{SB}$")
-
-    for yi, av, sv, bv, sbv in zip(y_a, A_v, VS_v, VB_v, VSB_v):
-        axa.text(av * 0.5, yi, f"{av:.0f}%", ha="center", va="center", fontsize=5.1, color="white", fontweight="bold")
-        if sv >= 20.0:
-            axa.text(av + sv * 0.5, yi, f"{sv:.0f}%", ha="center", va="center", fontsize=5.0, color="white", fontweight="bold")
-        if bv >= 22.0:
-            axa.text(av + sv + bv * 0.5, yi, f"{bv:.0f}%", ha="center", va="center", fontsize=5.0, color=C_BLK, fontweight="bold")
-        if sbv >= 10.0:
-            axa.text(av + sv + bv + sbv * 0.5, yi, f"{sbv:.0f}%", ha="center", va="center", fontsize=4.9, color="white", fontweight="bold")
-
-    axa.set_xlim(0, 100)
-    axa.set_ylim(-0.55, 3.62)
-    axa.set_yticks(y_a)
-    axa.set_yticklabels([rf"$\mu\!=\!{m}$" for m in g4_mus], fontsize=5.8)
-    axa.set_xticks([0, 50, 100])
-    axa.set_xticklabels(["0", "50", "100%"], fontsize=6.0)
-    axa.set_xlabel(r"Geant4 $m_{\mathrm{SD}}$ ANOVA ($A+V_S+V_B+V_{SB}$)", fontsize=6.2, labelpad=1.5)
-    axa.tick_params(axis="y", which="both", left=False, right=False)
-    axa.legend(loc="upper center", bbox_to_anchor=(0.50, 1.32), ncol=4, frameon=False,
-               handlelength=0.8, handletextpad=0.25, columnspacing=0.45, borderpad=0.05, fontsize=5.15)
-
-    # --- Panel (b): Cross-Engine Predictive Scaling in rho (ALL 75 collider benchmarks!) ---
-    axb = fig.add_subplot(gs[0, 1])
-    rho_grid = np.linspace(0.0, 1.24, 240)
-    th_curve = (1.0 - 1.0 / np.sqrt(1.0 + rho_grid)) * 100.0
-    axb.plot(rho_grid, th_curve, "--", color=C_BLK, lw=1.05, label=r"Asymp. $W_{\mathrm{res}}$: $1-(1+\rho)^{-1/2}$", zorder=2)
-    axb.axhline(0.0, color=C_SLATE, ls=":", lw=0.7, zorder=1)
-    axb.axvspan(0.0, 0.25, color="#FEF2F2", alpha=0.55, zorder=0)
-
-    # 1. Delphes Run-2 CMS (11 observables, B=0.376)
-    r2_rho, r2_gain = [], []
-    for k, v in st1["part1b_obs_k1_vs_k2_vs_flci"].items():
-        if abs(v["B"] - 0.376) > 1e-3:
-            continue
-        r2_rho.append(v["rho_var_over_rg2"])
-        r2_gain.append(v["gain_k2_vs_k1_pct"])
-    axb.scatter(r2_rho, r2_gain, s=24, marker="o", color=C_NAVY, edgecolor="white", lw=0.4,
-                label="Delphes Run-2 (11)", zorder=5)
-
-    # 2. Delphes Phase-II PUPPI (24 points, mu=0..200)
-    hl_rho, hl_gain = [], []
-    for mu_s in ("0", "60", "140", "200"):
-        for obs_k, v in hl["by_mu"][mu_s]["R4_obs"].items():
-            hl_rho.append(v["rho_mean"])
-            hl_gain.append(v["gain_k2_vs_k1_pct"])
-    axb.scatter(hl_rho, hl_gain, s=22, marker="^", color=C_AMBER, edgecolor="white", lw=0.35,
-                label="Delphes Phase-II (24)", zorder=4)
-
-    # 3. Geant4 11.2.0 (FTFP_BERT) PF-CHS-CS (20 points) & zero-track CaloJet-CS (20 points)
     p34 = g4["part3_4_blind_certification"]
-    pf_rho, pf_gain, ca_rho, ca_gain = [], [], [], []
-    for mu in (0, 40, 140, 200):
-        for obs in ("mean_mass", "mean_mSD", "W_1D_step", "W_2D_smooth", "W_2D_mSD_smooth"):
-            pf_rho.append(fa[f"pf_mu{mu}_{obs}"]["rho"])
-            pf_gain.append(-p34[f"pf_mu{mu}"]["scenarios"]["r4"][obs]["gain_vs_k1_pct"])
-            ca_rho.append(fa[f"calo_mu{mu}_{obs}"]["rho"])
-            ca_gain.append(-p34[f"calo_mu{mu}"]["scenarios"]["r4"][obs]["gain_vs_k1_pct"])
-    axb.scatter(pf_rho, pf_gain, s=25, marker="D", color=C_TEAL, edgecolor="white", lw=0.4,
-                label="Geant4 PF-CHS (20)", zorder=6)
-    axb.scatter(ca_rho, ca_gain, s=21, marker="s", facecolors="white", edgecolors=C_RED, lw=0.85,
-                label="Geant4 CaloJet (20)", zorder=5)
+    series = []
 
-    axb.annotate("Hard bins", xy=(0.11, 0.2), xytext=(0.18, -3.5), fontsize=5.4, color=C_RED,
-                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.6))
-    axb.annotate(r"G4 PF $\mu200$ $m_{\mathrm{SD}}$", xy=(1.147, 17.6), xytext=(0.66, 21.8), fontsize=5.35, color=C_TEAL,
-                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.6))
-    axb.annotate(r"Run-2 $m_{\mathrm{SD}}$", xy=(0.85, 15.9), xytext=(0.64, 9.2), fontsize=5.35, color=C_NAVY,
-                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.6))
+    def add(group, rho_v, gain_v):
+        series.append((group, float(rho_v), float(gain_v)))
 
-    axb.set_xlim(0.0, 1.24)
-    axb.set_ylim(-4.6, 34.0)
-    axb.set_xlabel(r"Noise-to-residual ratio $\rho = \mathbb{E}[\mathrm{Var}(g|X)]/\mathbb{E}[r_g^2]$")
-    axb.set_ylabel(r"$k\!=\!2$ width reduction vs. $k\!=\!1$ [%]")
-    axb.minorticks_on()
-    axb.legend(loc="upper left", frameon=False, handletextpad=0.25, borderpad=0.15, labelspacing=0.20, fontsize=5.35)
-    axb.text(0.965, 0.05, "(b)", transform=axb.transAxes, ha="right", fontsize=9.0, fontweight="bold")
-    axb.text(0.965, 0.16, "75 pts ($r_s=0.95$)", transform=axb.transAxes, ha="right",
-             fontsize=5.4, color=C_NAVY, bbox=dict(facecolor="white", edgecolor="#CBD5E1", pad=0.8, alpha=0.90))
+    for _, t in st1["part1b_obs_k1_vs_k2_vs_flci"].items():
+        if abs(t["B"] - 0.376) < 1e-3:
+            add("Run 2", t["rho_var_over_rg2"], t["gain_k2_vs_k1_pct"])
+    for mu_s in ("0", "60", "140", "200"):
+        for _, t in hl["by_mu"][mu_s]["R4_obs"].items():
+            add("Phase II", t["rho_mean"], t["gain_k2_vs_k1_pct"])
+    for name, pref in (("G4 PF", "pf"), ("G4 Calo", "calo")):
+        for m in (0, 40, 140, 200):
+            for obs in ("mean_mass", "mean_mSD", "W_1D_step", "W_2D_smooth", "W_2D_mSD_smooth"):
+                key = f"{pref}_mu{m}_{obs}"
+                t = p34[f"{pref}_mu{m}"]["scenarios"]["r4"][obs]
+                add(name, fa[key]["rho"], -t["gain_vs_k1_pct"])
+    assert len(series) == 75
+    r_all = float(spearmanr([x[1] for x in series], [x[2] for x in series]).statistic)
 
-    # --- Panel (c): HL-LHC Pileup Scaling — Delphes Phase-II PUPPI + Geant4 11.2.0 ---
-    axc = fig.add_subplot(gs[0, 2])
-    hl_mus = [0, 60, 140, 200]
-    hl_ms = ["0", "60", "140", "200"]
-    g4_ms = [0, 40, 140, 200]
+    mus = [0, 40, 140, 200]
+    anova_rows = [{q: fa[f"pf_mu{m}_mean_mSD"][q + "_pct"] for q in ("A", "VS", "VB", "VSB")} for m in mus]
 
-    g4_pf_k1 = [-p34[f"pf_mu{m}"]["scenarios"]["r1"]["mean_mSD"]["gain_vs_k1_pct"] for m in g4_ms]
-    g4_pf_fl = [-p34[f"pf_mu{m}"]["scenarios"]["r1"]["mean_mSD"]["gain_vs_flci_pct"] for m in g4_ms]
-    hl_msd_k1 = [hl["by_mu"][m]["R4_obs"]["mean_mSD"]["gain_k2_vs_k1_pct"] for m in hl_ms]
-    hl_msd_fl = [hl["by_mu"][m]["R1_null"]["mean_mSD"]["gain_k2_vs_fl_split_pct"] for m in hl_ms]
-    hl_jes_k1 = [hl["by_mu"][m]["R5_JES_betting"]["mean_mSD"]["gain_k2_vs_k1_pct"] for m in hl_ms]
+    b3 = v10["block3_phase3_4_100tr_budget"]
+    ret_rows = []
+    for m in mus[1:]:
+        t = b3[f"pf_mu{m}"]["by_obs"]["mean_mSD"]["r1"]
+        u, f, p = t["k1_24k"]["w_mean"], t["full_12k"]["w_mean"], t["pu_12k"]["w_mean"]
+        ret_rows.append(dict(mu=m, full_gain=100.0 * (1.0 - f / u), pu_gain=100.0 * (1.0 - p / u),
+                             retained=100.0 * (u - p) / (u - f)))
 
-    axc.axhline(0.0, color=C_BLK, ls="--", lw=0.8, zorder=1)
-    axc.axhspan(-3.5, 0.0, color="#FEF2F2", alpha=0.45, zorder=0)
+    navy, teal, blue, ochre, red, ink, faint = "#163b5c", "#007b75", "#4077AD", "#da8624", "#ad4436", "#122734", "#dce4e9"
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(7.10, 2.44), gridspec_kw={"width_ratios": [1.14, 0.95, 1.03]})
+    fig.subplots_adjust(left=0.059, bottom=0.186, top=0.85, right=0.992, wspace=0.322)
 
-    axc.plot(g4_ms, g4_pf_k1, "-D", color=C_TEAL, ms=3.8, lw=1.25, label=r"G4 PF $m_{\mathrm{SD}}$ Full vs. $k\!=\!1$")
-    if v10 is not None:
-        b3_v10 = v10["block3_phase3_4_100tr_budget"]
-        g4_pu12_k1 = [0.0] + [-b3_v10[f"pf_mu{m}"]["by_obs"]["mean_mSD"]["r1"]["pu_12k"]["vs_k1_pct"] for m in (40, 140, 200)]
-        axc.plot(g4_ms, g4_pu12_k1, "-.P", color=C_PURPLE, ms=4.2, lw=1.18, label=r"G4 PF $m_{\mathrm{SD}}$ PU-only (50% G4)")
-    axc.plot(g4_ms, g4_pf_fl, "--D", color=C_TEAL, mfc="white", ms=3.6, lw=1.0, label=r"G4 PF $m_{\mathrm{SD}}$ Full vs. FLCI")
-    axc.plot(hl_mus, hl_msd_k1, "-^", color=C_AMBER, ms=3.8, lw=1.1, label=r"PUPPI $m_{\mathrm{SD}}$ vs. $k\!=\!1$")
-    axc.plot(hl_mus, hl_msd_fl, "--^", color=C_AMBER, mfc="white", ms=3.6, lw=0.95, label=r"PUPPI $m_{\mathrm{SD}}$ vs. FLCI")
-    axc.plot(hl_mus, hl_jes_k1, "-o", color=C_RED, ms=3.3, lw=0.95, label=r"PUPPI+JES vs. $k\!=\!1$")
+    def _head(ax, title_s):
+        ax.set_title(title_s, loc="left", fontweight="bold", fontsize=8.55, pad=6, color=ink)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=faint, lw=0.45)
+        ax.spines["right"].set_visible(False)
+        ax.spines["top"].set_visible(False)
+        ax.tick_params(direction="out", top=False, right=False, length=2.1, labelsize=7.2, colors=ink)
 
-    axc.text(105, -2.55, "FLCI crossover", ha="center", fontsize=5.4, color=C_RED, fontweight="bold")
-    axc.set_xlim(-12, 215)
-    axc.set_ylim(-3.5, 26.8)
-    axc.set_xticks([0, 40, 100, 140, 200])
-    axc.set_xlabel(r"Mean pileup $\langle\mu\rangle$ (PUPPI / G4)")
-    axc.set_ylabel(r"Width gain vs. baseline [%]")
-    axc.minorticks_on()
-    axc.legend(loc="upper left", frameon=False, ncol=1, handlelength=1.45, borderpad=0.10, labelspacing=0.13, fontsize=4.85)
-    axc.text(0.96, 0.91, "(c)", transform=axc.transAxes, ha="right", fontsize=9.0, fontweight="bold")
+    _head(a, "(a)   When does pairing help?")
+    xg = np.linspace(0.0, 1.2, 250)
+    a.plot(xg, 100.0 * (1.0 - 1.0 / np.sqrt(1.0 + xg)), ls="--", lw=1.0, color="#6b7484", zorder=2)
+    a.axhline(0.0, color=ink, lw=0.55)
+    for grp, mk, col in [("Run 2", "o", navy), ("Phase II", "^", ochre), ("G4 PF", "D", teal), ("G4 Calo", "s", red)]:
+        sub = [x for x in series if x[0] == grp]
+        a.scatter([x[1] for x in sub], [x[2] for x in sub], s=14, marker=mk,
+                  facecolors="white" if grp == "G4 Calo" else col,
+                  edgecolors=col if grp == "G4 Calo" else "white",
+                  lw=0.65 if grp == "G4 Calo" else 0.35, label=grp, zorder=4)
+    a.set(xticks=[0, 0.3, 0.6, 0.9, 1.2], xlim=(-0.01, 1.22), yticks=[0, 10, 20, 30, 40], ylim=(-3.6, 44.0),
+          ylabel="Interval width reduction (%)", xlabel=r"Noise-to-residual ratio $\rho$")
+    a.legend(loc="upper left", frameon=False, ncol=2, handletextpad=0.14, handlelength=1.2,
+             columnspacing=0.45, fontsize=6.6, borderpad=0.04, labelspacing=0.28)
+    a.text(1.17, 24.75, "Eq. (4)", ha="right", fontsize=7.0, color="#565e68")
+    a.text(1.175, 2.1, rf"$r_s={r_all:.2f}$", ha="right", fontsize=7.4, color=ink)
+
+    _head(b, "(b)   What can be removed?")
+    xx = np.arange(4)
+    base = np.zeros(4)
+    for key, lab, col in [("A", r"$A$", navy), ("VS", r"$V_S$", blue), ("VB", r"$V_B$", ochre), ("VSB", r"$V_{SB}$", red)]:
+        ys = np.array([z[key] for z in anova_rows])
+        b.bar(xx, ys, bottom=base, width=0.72, color=col, edgecolor="white", lw=0.38, label=lab)
+        for x0, y0, yv in zip(xx, base, ys):
+            if yv >= 11.5:
+                b.text(x0, y0 + yv / 2.0, f"{yv:.0f}", va="center", ha="center",
+                       fontsize=6.75, color="white" if key != "VB" else "#172633")
+        base += ys
+    b.set(ylim=(0, 121), xticks=xx, xticklabels=mus, yticks=[0, 25, 50, 75, 100],
+          ylabel="Share of residual moment (%)", xlabel=r"Mean pileup $\langle\mu\rangle$")
+    b.legend(loc="upper center", frameon=False, ncol=4, handlelength=0.83, handletextpad=0.18,
+             columnspacing=0.56, fontsize=7.0, borderpad=0.06)
+
+    _head(c, "(c)   How much is retained?")
+    w_bar = 0.345
+    for off, key, col, lab in [(-0.5, "full_gain", navy, "Full"), (0.5, "pu_gain", teal, "Pileup only")]:
+        centers = np.arange(3) + w_bar * off
+        heights = [q[key] for q in ret_rows]
+        c.bar(centers, heights, color=col, width=w_bar - 0.018, label=lab)
+        for xc, hv in zip(centers, heights):
+            c.text(xc, hv - 0.78, f"{hv:.1f}", color="white", fontsize=6.3, ha="center", va="top")
+    for j, q in enumerate(ret_rows):
+        c.text(j, max(q["full_gain"], q["pu_gain"]) + 0.6, f"{q['retained']:.1f}%",
+               ha="center", va="bottom", fontsize=7.1, color=teal, fontweight="bold")
+    c.set(xticks=np.arange(3), xticklabels=mus[1:], ylim=(0, 24.6), yticks=[0, 5, 10, 15, 20],
+          ylabel="Interval width reduction (%)", xlabel=r"Mean pileup $\langle\mu\rangle$")
+    c.legend(loc="upper center", frameon=False, ncol=2, handlelength=0.95, handletextpad=0.3,
+             columnspacing=0.8, fontsize=7.2, borderpad=0.10)
 
     save_prl(fig, "fig2_k2_principle_decomp")
 
@@ -435,8 +359,8 @@ def make_fig2(p0, v3, st1, hl, g4, v10=None):
 # FIG. 3: QUANTIFICATION — Capacity, 15D Intervention & Bounds Ladder (7.0 x 2.42 in)
 # =============================================================================
 def make_fig3(q4, fc, pl, ult):
-    fig = plt.figure(figsize=(7.0, 2.42))
-    gs = GridSpec(1, 3, figure=fig, wspace=0.44, width_ratios=[0.95, 0.95, 1.30])
+    fig = plt.figure(figsize=(7.05, 2.42))
+    gs = GridSpec(1, 3, figure=fig, wspace=0.52, width_ratios=[0.92, 0.94, 1.34])
 
     mm = q4["observables"]["mean_mass"]
     m15 = fc["closure_B_micro_features_12k"]
@@ -472,7 +396,7 @@ def make_fig3(q4, fc, pl, ult):
     wb_f = [m15["baseline_6D"]["witness_B_gap_B0465_GeV"], m15["mid_10D"]["witness_B_gap_B0465_GeV"], m15["full_15D"]["witness_B_gap_B0465_GeV"]]
 
     ax2.plot(x2, sd_f, "-o", color=C_NAVY, ms=4.5, lw=1.2, label=r"$\mathrm{SD}(r_g)$ ($-2.0\%$)")
-    ax2.plot(x2, wb_f, "--s", color=C_TEAL, ms=4.2, lw=1.2, label=r"Witness B ($-13.2\%$)")
+    ax2.plot(x2, wb_f, "--s", color=C_TEAL, ms=4.2, lw=1.2, label=r"Reweighted ($-13.2\%$)")
     for xi, (ys, yw) in enumerate(zip(sd_f, wb_f)):
         ax2.text(xi, ys + 0.16, f"{ys:.2f}", ha="center", va="bottom", fontsize=6.5, color=C_NAVY)
         ax2.text(xi, yw - 0.22, f"{yw:.2f}", ha="center", va="top", fontsize=6.5, color=C_TEAL)
@@ -480,19 +404,19 @@ def make_fig3(q4, fc, pl, ult):
     ax2.set_xticklabels(["6D\nbase", "10D\n+cal/MET", "15D\n+trk/PF"])
     ax2.set_ylim(2.95, 7.25)
     ax2.set_xlim(-0.4, 2.4)
-    ax2.set_ylabel("Residual / Witness [GeV]")
+    ax2.set_ylabel("Residual / shift [GeV]")
     ax2.set_xlabel("Observables (12k pairs)")
     ax2.minorticks_on()
     ax2.tick_params(axis="x", which="minor", bottom=False, top=False)
-    ax2.legend(loc="center left", frameon=False, handlelength=1.4, borderpad=0.2, bbox_to_anchor=(0.0, 0.56))
+    ax2.legend(loc="center left", frameon=False, handlelength=1.25, borderpad=0.15, fontsize=6.0, bbox_to_anchor=(0.0, 0.56))
     ax2.text(0.05, 0.90, "(b)", transform=ax2.transAxes, fontsize=9.0, fontweight="bold")
 
     ax3 = fig.add_subplot(gs[0, 2])
     rungs = [
-        "Cert. width\n($16$k$\\times 2$)",
+        "Paired width\n($16$k$\\times 2$)",
         "6D non-neg.\nweak dual",
-        "Delphes\nWitness B",
-        "Ref. model\nLB (TV$\\equiv 0$)*",
+        "Reweighted\n(Delphes)",
+        "Ref. model\nlower bound*",
     ]
     wd = ult["block1_witness_audit"]["exact_24k_split_weak_duals"]
     wb = ult["block1_witness_audit"]["by_radius"]
@@ -510,8 +434,8 @@ def make_fig3(q4, fc, pl, ult):
     ]
     y = np.arange(len(rungs))[::-1]
     h = 0.34
-    b4 = ax3.barh(y + h / 2, r4_v, h, color=C_NAVY, edgecolor=C_BLK, lw=0.5, label="R4 ($B=0.465$)")
-    b1 = ax3.barh(y - h / 2, r1_v, h, color=C_TEAL, edgecolor=C_BLK, lw=0.5, label="R1 ($B=0.376$)")
+    b4 = ax3.barh(y + h / 2, r4_v, h, color=C_NAVY, edgecolor=C_BLK, lw=0.5, label="$15\\%\\,W$ ($B=0.465$)")
+    b1 = ax3.barh(y - h / 2, r1_v, h, color=C_TEAL, edgecolor=C_BLK, lw=0.5, label="Closure ($B=0.376$)")
     b4[-1].set_color(C_RED)
     b1[-1].set_color("#EF4444"); b1[-1].set_alpha(0.68)
 
@@ -519,14 +443,14 @@ def make_fig3(q4, fc, pl, ult):
         ax3.text(v4 + 0.14, br4.get_y() + br4.get_height() / 2, f"{v4:.2f}", va="center", fontsize=6.5, fontweight="bold", color=C_BLK)
         ax3.text(v1 + 0.14, br1.get_y() + br1.get_height() / 2, f"{v1:.2f}", va="center", fontsize=6.5, color=C_TEAL if v1 > 3.8 else C_RED)
     ax3.axvline(r4_v[-1], color=C_RED, ls=":", lw=0.85, alpha=0.7)
-    ax3.set_xlim(0, 10.3)
+    ax3.set_xlim(0, 11.4)
     ax3.set_ylim(-0.55, 3.92)
     ax3.set_yticks(y)
-    ax3.set_yticklabels(rungs)
+    ax3.set_yticklabels(rungs, fontsize=6.8)
     ax3.set_xlabel(r"Width / bound ($\chi^2$ ball) [GeV]")
     ax3.minorticks_on()
     ax3.tick_params(axis="y", which="minor", left=False, right=False)
-    ax3.legend(loc="lower right", frameon=False, handlelength=1.1, borderpad=0.2, fontsize=6.3)
+    ax3.legend(loc="lower right", frameon=False, handlelength=1.0, borderpad=0.15, fontsize=5.85)
     ax3.text(0.04, 0.90, "(c)", transform=ax3.transAxes, fontsize=9.0, fontweight="bold")
 
     save_prl(fig, "fig3_information_limits")
@@ -546,21 +470,21 @@ def make_fig4(v3, pl, st1, hl):
     hl140_msd = hl["by_mu"]["140"]["R1_null"]["mean_mSD"]
 
     entries = [
-        ("R1", p2["R1_Real_Closure"]["FLCI_32kx1_split_GeV"], p2["R1_Real_Closure"]["FLCI_32kx1_nosplit_GeV"],
+        ("Closure", p2["R1_Real_Closure"]["FLCI_32kx1_split_GeV"], p2["R1_Real_Closure"]["FLCI_32kx1_nosplit_GeV"],
          p2["R1_Real_Closure"]["Luoshen_16kx2_nonasymp_GeV"], p2["R1_Real_Closure"]["OBU_Coarse1D_32kx1_GeV"],
          p2["R1_Real_Closure"]["Luoshen_vs_FLCI_split_pct"]),
-        ("R3\nHW7", p2["R3_Real_Herwig7"]["FLCI_32kx1_split_GeV"], p2["R3_Real_Herwig7"]["FLCI_32kx1_nosplit_GeV"],
+        ("Herwig\n7", p2["R3_Real_Herwig7"]["FLCI_32kx1_split_GeV"], p2["R3_Real_Herwig7"]["FLCI_32kx1_nosplit_GeV"],
          p2["R3_Real_Herwig7"]["Luoshen_16kx2_nonasymp_GeV"], p2["R3_Real_Herwig7"]["OBU_Coarse1D_32kx1_GeV"],
          p2["R3_Real_Herwig7"]["Luoshen_vs_FLCI_split_pct"]),
-        ("R4*\n$W$", p2["R4_Real_BoostedW_BSM"]["FLCI_32kx1_split_GeV"], p2["R4_Real_BoostedW_BSM"]["FLCI_32kx1_nosplit_GeV"],
+        ("15% $W$*\n", p2["R4_Real_BoostedW_BSM"]["FLCI_32kx1_split_GeV"], p2["R4_Real_BoostedW_BSM"]["FLCI_32kx1_nosplit_GeV"],
          p2["R4_Real_BoostedW_BSM"]["Luoshen_16kx2_nonasymp_GeV"], p2["R4_Real_BoostedW_BSM"]["OBU_Coarse1D_32kx1_GeV"],
          p2["R4_Real_BoostedW_BSM"]["Luoshen_vs_FLCI_split_pct"]),
-        ("R5\nCRN", p2["R5_strict_P0_to_P_CRN"]["FLCI_32kx1_split_GeV"], p2["R5_strict_P0_to_P_CRN"]["FLCI_32kx1_nosplit_GeV"],
+        ("+2.5%\nJES", p2["R5_strict_P0_to_P_CRN"]["FLCI_32kx1_split_GeV"], p2["R5_strict_P0_to_P_CRN"]["FLCI_32kx1_nosplit_GeV"],
          p2["R5_strict_P0_to_P_CRN"]["Luoshen_16kx2_nonasymp_GeV"], p2["R5_strict_P0_to_P_CRN"]["OBU_Coarse1D_32kx1_GeV"],
          p2["R5_strict_P0_to_P_CRN"]["Luoshen_vs_FLCI_split_pct"]),
-        (r"$\mu140$" + "\n$m_J$", hl140_m["w_fl_split_mean"], hl140_m["w_fl_nosplit_mean"],
+        ("PU140\n$m_J$", hl140_m["w_fl_split_mean"], hl140_m["w_fl_nosplit_mean"],
          hl140_m["w_k2_mean"], np.nan, hl140_m["gain_k2_vs_fl_split_pct"]),
-        (r"$\mu140$" + "\n$m_{\\mathrm{SD}}$", hl140_msd["w_fl_split_mean"], hl140_msd["w_fl_nosplit_mean"],
+        ("PU140\n$m_{\\mathrm{SD}}$", hl140_msd["w_fl_split_mean"], hl140_msd["w_fl_nosplit_mean"],
          hl140_msd["w_k2_mean"], np.nan, hl140_msd["gain_k2_vs_fl_split_pct"]),
     ]
 
@@ -573,10 +497,10 @@ def make_fig4(v3, pl, st1, hl):
 
     ax1.bar(x - w, v_sp, w, color=C_ORANGE, edgecolor=C_BLK, lw=0.45, label=r"FLCI ($32$k$\times 1$, split)")
     ax1.bar(x, v_ns, w, color="#F59E0B", edgecolor=C_BLK, lw=0.45, alpha=0.85, label=r"FLCI ($32$k$\times 1$, no-split)")
-    ax1.bar(x + w, v_lu, w, color=C_TEAL, edgecolor=C_BLK, lw=0.55, label=r"Luoshen ($16$k$\times 2$, ours)")
+    ax1.bar(x + w, v_lu, w, color=C_TEAL, edgecolor=C_BLK, lw=0.55, label=r"Paired ($16$k$\times 2$, ours)")
     valid_ob = [(x[i] - w, v_ob[i]) for i in range(len(entries)) if np.isfinite(v_ob[i])]
     ax1.plot([p[0] for p in valid_ob], [p[1] for p in valid_ob], "s", color=C_SLATE, mfc="white",
-             ms=3.6, mew=0.9, zorder=6, label="OBU-1D (0/2 Witness B)")
+             ms=3.6, mew=0.9, zorder=6, label="OBU-1D (misses Fig. 1b)")
 
     # Divider between Run-2 and HL-LHC Phase-II PUPPI
     ax1.axvline(0.5 * (x[3] + x[4]), color=C_SLATE, ls="--", lw=0.75)
@@ -654,13 +578,13 @@ def make_fig4(v3, pl, st1, hl):
     ax2.set_xticks([0, 5, 10, 15, 20])
     ax2.set_yticks(y)
     ax2.set_yticklabels([r[0] for r in rows], fontsize=6.0)
-    ax2.set_xlabel(r"R4 ($15\%\,W$) 95% CL exclusions / 20 ($B=0.376$)")
+    ax2.set_xlabel(r"Fixed-reference exclusions / 20 ($15\%\,W$, $B=0.376$)")
     ax2.minorticks_on()
     ax2.tick_params(axis="y", which="minor", left=False, right=False)
     ax2.legend(loc="upper center", bbox_to_anchor=(0.48, 1.15), ncol=3, frameon=False,
                handlelength=0.95, columnspacing=0.65, borderpad=0.15, fontsize=5.65)
     ax2.text(0.97, 0.93, "(b)", transform=ax2.transAxes, ha="right", fontsize=9.0, fontweight="bold")
-    ax2.text(0.97, 0.03, "R1/R3 null cov.: 20/20", transform=ax2.transAxes, ha="right", va="bottom",
+    ax2.text(0.97, 0.03, "Null closure hits: 20/20", transform=ax2.transAxes, ha="right", va="bottom",
              fontsize=5.55, color=C_NAVY, bbox=dict(facecolor="white", edgecolor="#CBD5E1", pad=1.2, alpha=0.92))
 
     save_prl(fig, "fig4_fair_baselines_and_exclusion")
@@ -1009,6 +933,56 @@ def make_fig_s3_selective_pu(v10):
     save_prl(fig, "figS3_selective_pu_reoverlay")
 
 
+# =============================================================================
+# FIG. S4: RETROSPECTIVE SHOWER-PILEUP INTERACTION PREDICTION CHECK (Sec. S5.5)
+# =============================================================================
+def make_fig_s4_interaction_check():
+    import csv
+
+    csv_path = BASE / "results" / "interaction_check" / "cross_moment_cells.csv"
+    if not csv_path.exists():
+        return
+    with csv_path.open(encoding="utf-8") as fp:
+        cells = list(csv.DictReader(fp))
+    navy, teal, red, ink, faint = "#163b5c", "#007b75", "#ad4436", "#122734", "#dce4e9"
+    fig, axs = plt.subplots(1, 2, figsize=(6.45, 3.17), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.105, bottom=0.145, right=0.984, top=0.805, wspace=0.114)
+    for ax, sample, title_s in zip(
+        axs, ["Pythia8", "Herwig7"], ["(a)   Pythia 8, held-out rows", "(b)   Herwig 7, unchanged fit"]
+    ):
+        ax.set_title(title_s, loc="left", fontweight="bold", fontsize=8.55, pad=6, color=ink)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=faint, lw=0.45)
+        ax.spines["right"].set_visible(False)
+        ax.spines["top"].set_visible(False)
+        ax.tick_params(direction="out", top=False, right=False, length=2.1, labelsize=7.2, colors=ink)
+        rows0 = [t for t in cells if t["test"] == sample and int(t["mu"]) > 0]
+        vals = lambda k: np.array([float(t[k]) for t in rows0])
+        true_v = vals("test_pct")
+        ax.plot([0, 65], [0, 65], color="#67717b", lw=0.8, ls="--")
+        for i in range(len(true_v)):
+            ax.plot([true_v[i], true_v[i]], [vals("pilot_B")[i], vals("pilot_BplusInteraction")[i]],
+                    lw=0.5, color="#BDCDD6", zorder=1)
+        for name, k, col, mk in [
+            ("Main effect only", "pilot_B", red, "o"),
+            ("Main effect + interaction", "pilot_BplusInteraction", teal, "D"),
+            ("Two-view estimate", "pilot_direct", navy, "+"),
+        ]:
+            kw = {"color": col, "lw": 0.78} if mk == "+" else {
+                "facecolors": "none" if mk == "o" else col,
+                "edgecolors": col if mk == "o" else "white",
+                "lw": 0.65 if mk == "o" else 0.35,
+            }
+            ax.scatter(true_v, vals(k), s=19 if mk == "+" else 15, marker=mk, zorder=4, label=name, **kw)
+        ax.set(xlim=(0, 65), ylim=(0, 65), xticks=range(0, 61, 10), yticks=range(0, 61, 10),
+               xlabel="Measured share removed (%)")
+        ax.text(0.955, 0.06, "30 settings", transform=ax.transAxes, fontsize=7.2, color=navy, ha="right")
+    axs[0].set_ylabel("Pilot prediction (%)")
+    fig.legend(*axs[0].get_legend_handles_labels(), ncol=3, loc="upper center", bbox_to_anchor=(0.52, 1.017),
+               frameon=False, handletextpad=0.35, columnspacing=1.3, fontsize=8.0)
+    save_prl(fig, "figS4_interaction_check")
+
+
 def main():
     s5, p0, v3, q4, fc, pl, ult, st1, aut, hl, v7, g4, v10 = load_all()
     make_fig1(s5, q4, pl, ult, st1, aut)
@@ -1018,6 +992,7 @@ def main():
     make_fig_s1_b_frontier(v7)
     make_fig_s2_geant4(g4)
     make_fig_s3_selective_pu(v10)
+    make_fig_s4_interaction_check()
     print("ALL PRL + SM FIGURES GENERATED SUCCESSFULLY!")
 
 

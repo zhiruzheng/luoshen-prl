@@ -195,6 +195,7 @@ def check_results_and_paper() -> list[str]:
     main_tex = (PAPER / "main_prl.tex").read_text(encoding="utf-8")
     supp_tex = (PAPER / "supplement.tex").read_text(encoding="utf-8")
     r5_tex = (PAPER / "r5_audit.tex").read_text(encoding="utf-8")
+    int_tex = (PAPER / "interaction_SM.tex").read_text(encoding="utf-8")
 
     # Abstract length <= 600 chars
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", main_tex, re.S)
@@ -255,58 +256,47 @@ def check_results_and_paper() -> list[str]:
     v10_pf200_pu12_eta = v10_b3["pf_mu200"]["by_obs"]["mean_mSD"]["r1"]["pu_12k"]["eta_cert_vs_k1_pct"]
 
     checks = [
-        (f"{wb_gap:.2f}", main_tex, "Witness B self-norm gap (4.61 GeV)"),
-        (f"+{of_rec:.2f}", main_tex, "100-boot OmniFold recovery (+0.41 GeV)"),
-        (f"{aut_auc:.3f}", main_tex, "Truth autopsy leak-free AUC (0.508)"),
-        ("0.063\\sigma", main_tex, "Exact 0.063 sigma 15D reco shift bound in main_prl.tex"),
-        ("640/640$ JES coverage", main_tex, "Unified 640/640 Phase-II JES coverage in main_prl.tex"),
-        (f"{u100_m_both}/100", main_tex, "100-trial unified-seed m_J Both excl (87/100) in main_prl.tex"),
-        (f"{r4_rho_140:.2f}", main_tex, "Phase-II mu=140 R4 mSD rho (0.63)"),
-        (f"{r1_rho_140:.2f}", main_tex, "Phase-II mu=140 R1 mSD rho (0.65)"),
-        (f"{r4_gain_140:.1f}", main_tex, "Phase-II mu=140 R4 mSD vs k=1 (12.8%)"),
-        (f"{r1_fl_140:.1f}", main_tex, "Phase-II mu=140 R1 mSD vs FLCI (6.2%)"),
-        (f"-{jes_bet_140_msd:.1f}\\%", main_tex, "Repaired Phase-II mu=140 betting-CRN mSD (-5.9%)"),
-        (f"{ex_m_both}/20", main_tex, "Run-2 m_J simultaneous Py8+HW7 excl (19/20)"),
-        ("nonnegative-$\\chi^2$ LQM", main_tex, "Exact chi2_nonneg label for Table S7 in main_prl.tex"),
+        ("What Should Be Simulated Twice in Collider Unfolding?", main_tex, "PRL title in main_prl.tex"),
+        ("What Should Be Simulated Twice in Collider Unfolding?", supp_tex, "Matched SM title in supplement.tex"),
+        (f"{wb_gap:.2f}", main_tex, "Reweighted pair self-norm gap (4.61 GeV)"),
+        (f"{of_rec:.2f}", main_tex, "100-boot OmniFold recovery (0.41 GeV)"),
+        ("$0.063$ standard deviations", main_tex, "Exact 0.063 SD 15D reco shift bound in main_prl.tex"),
+        (f"{r1_rho_140:.2f}", main_tex, "Phase-II mu=140 nominal closure mSD rho (0.65)"),
+        (f"{r1_fl_140:.1f}\\%", main_tex, "Phase-II mu=140 R1 mSD vs FLCI (6.2%)"),
+        ("127,600 standalone \\textsc{Geant4}", main_tex, "Geant4 total calls (127,600) in main_prl.tex"),
+        ("0.95", main_tex, "75-setting Spearman rank correlation (0.95) in main_prl.tex"),
+        ("0.83", main_tex, "Disjoint 2k pilot rank correlation (0.83) in main_prl.tex"),
+        (f"{v10_pf200_pu12_eta:.1f}\\%", main_tex, "V10 PF mu=200 PU12k retention (84.5%) in main_prl.tex"),
+        ("81.5\\%", main_tex, "V10 Calo mu=200 PU12k retention (81.5%) in main_prl.tex"),
+        ("22.8/22.7", main_tex, "Geant4 R5 PU200 constant-bridge width (22.8/22.7 GeV) in main_prl.tex"),
+        ("13.8/17.9", main_tex, "Geant4 R5 PU200 unified 95% template width (13.8/17.9 GeV) in main_prl.tex"),
+        ("15.1/19.0", main_tex, "Geant4 R5 PU200 unified 95% single template width (15.1/19.0 GeV) in main_prl.tex"),
+        ("3.48", main_tex, "Reference model LB at B=0.376 (3.48 GeV) in main_prl.tex"),
+        ("4.24", main_tex, "Reference model LB at B=0.465 (4.24 GeV) in main_prl.tex"),
+        ("87 of 100", main_tex, "V10 PF mu=140 PU12k 1-sided exclusion (87/100) in main_prl.tex"),
+        ("95 of 100", main_tex, "V10 PF mu=140 Full 1-sided exclusion (95/100) in main_prl.tex"),
+        ("25 versus 47", main_tex, "V10 PF mu=200 PU vs Full 1-sided exclusion (25 vs 47) in main_prl.tex"),
+        ("Yulei Zhang", main_tex, "Co-corresponding author Yulei Zhang in main_prl.tex"),
+        ("Yulei Zhang", supp_tex, "Co-corresponding author Yulei Zhang in supplement.tex"),
         ("chi2\\_nonneg", supp_tex, "Exact chi2_nonneg label for Table S7 in supplement.tex"),
         (f"\\textbf{{{s7_m_2d:.2f}}}", supp_tex, "Prespecified zero-slack Table S7 E[m] B_2D width (4.48 GeV)"),
         (f"\\mathbf{{{u100_m_both}/100}}", supp_tex, "100-trial unified-seed m_J Both excl (87/100) in supplement.tex"),
-        ("Yulei Zhang", main_tex, "Co-corresponding author Yulei Zhang in main_prl.tex"),
-        ("Yulei Zhang", supp_tex, "Co-corresponding author Yulei Zhang in supplement.tex"),
         (f"+{r5_prof_bias:.2f}", supp_tex, "R5 Profiled-JES MM-KL bias (+1.09 GeV) in Table S12"),
         (f"{r5_prof_cov}/20", supp_tex, "R5 Profiled-JES MM-KL coverage (0/20) in Table S12"),
         (f"{r1_prof_cov}/20", supp_tex, "R1+JES Profiled-JES MM-KL coverage (20/20) in Table S12"),
         (f"{of_w1_128:.3f}", supp_tex, "Tuned [128,128] OmniFold R4 W1 (1.266) in Table S14"),
         (f"{of_w1_gbdt:.3f}", supp_tex, "Boosted-tree GBDT OmniFold R4 W1 (1.718) in Table S14"),
         (f"\\textbf{{{m_b376_s3}}}", supp_tex, "Simultaneous B=0.376 frontier m_J Both excl (17/20) in Table S13"),
-        ("127{,}600", main_tex, "Geant4 total calls (127,600) in main_prl.tex"),
-        (f"{g4_cpu_ratio:.1f}\\times", main_tex, "Measured Geant4/Pythia8 CPU ratio (185.2x) in main_prl.tex"),
-        (f"{g4_wb_pf:.2f}\\text{{ GeV}}", main_tex, "Geant4 PF-CHS Witness B gap (4.35 GeV) in main_prl.tex"),
-        (f"{g4_wb_calo:.2f}\\text{{ GeV}}", main_tex, "Geant4 CaloJet Witness B gap (7.28 GeV) in main_prl.tex"),
-        (f"{g4_vsb_pf140:.1f}\\%", main_tex, "Geant4 PF-CHS mu=140 V_SB (15.0%) in main_prl.tex"),
-        (f"{g4_vsb_ca140:.1f}\\%", main_tex, "Geant4 CaloJet mu=140 V_SB (12.2%) in main_prl.tex"),
-        (f"-{g4_pf200_k1:.1f}\\%", main_tex, "Geant4 PF-CHS mu=200 m_SD vs k=1 (-18.1%) in main_prl.tex"),
-        (f"-{g4_pf200_fl:.1f}\\%", main_tex, "Geant4 PF-CHS mu=200 m_SD vs FLCI (-13.1%) in main_prl.tex"),
-        ("2{,}720/2{,}720", main_tex, "Geant4 no-JES blind coverage (2,720/2,720) in main_prl.tex"),
-        ("22.8/22.7", main_tex, "Geant4 R5 PU200 W2 constant-bridge width (22.8/22.7 GeV) in main_prl.tex"),
-        ("13.9/18.0", main_tex, "Geant4 R5 PU200 template-envelope width (13.9/18.0 GeV) in main_prl.tex"),
-        ("8.2/5.8\\%", main_tex, "Geant4 R5 PU200 paired vs single gain (8.2/5.8%) in main_prl.tex"),
         ("\\input{r5_audit.tex}", supp_tex, "R5 audit section included in supplement.tex"),
+        ("\\input{interaction_SM.tex}", supp_tex, "Interaction check section included in supplement.tex"),
         ("13.79", r5_tex, "Unified 95% CL PF R5 template width (13.79 GeV) in r5_audit.tex"),
         ("17.86", r5_tex, "Unified 95% CL Calo R5 template width (17.86 GeV) in r5_audit.tex"),
+        ("2.36", int_tex, "Held-out Pythia 8 interaction-included MAE (2.36 pp) in interaction_SM.tex"),
+        ("1.49", int_tex, "Held-out Herwig 7 interaction-included MAE (1.49 pp) in interaction_SM.tex"),
         ("118/118 volumes", supp_tex, "Geant4 zero-overlap geometry verification in supplement.tex"),
         (f"{g4_cpu_ratio:.1f}\\times", supp_tex, "Geant4 CPU ratio (185.2x) in Table S15"),
         (f"{g4_wb_pf:.2f}\\text{{ GeV}}", supp_tex, "Geant4 PF-CHS Witness B (4.35 GeV) in Table S15"),
-        (f"{v10_pf140_ex_pu12}/100", main_tex, "V10 PU12k 1-sided R4 exclusion (87/100) in main_prl.tex"),
-        (f"{v10_pf140_ex_pu12_2s}/100", main_tex, "V10 PU12k 2-sided R4 exclusion (78/100) in main_prl.tex"),
-        (f"{v10_pf200_mj_eq:.2f}\\%", main_tex, "V10 PF mu=200 m_J exact equal-CPU crossover (-0.77%) in main_prl.tex"),
-        (f"{v10_pf200_w2d_eq:.2f}\\%", main_tex, "V10 PF mu=200 W_2D exact equal-CPU crossover (-1.51%) in main_prl.tex"),
-        (f"{v10_ca200_h2d_eq:.2f}\\%", main_tex, "V10 Calo mu=200 h_2D exact equal-CPU crossover (-1.24%) in main_prl.tex"),
-        (f"{v10_ca200_msd_eq:.2f}\\%", main_tex, "V10 Calo mu=200 m_SD exact equal-CPU parity (-0.36%) in main_prl.tex"),
-        (f"{v10_pf200_pu12_eta:.1f}\\%", main_tex, "V10 PF mu=200 PU12k retention (84.5%) in Fig. 2 caption"),
-        ("23{,}281", main_tex, "Exact measured equal-CPU unique-event count (23,281) in main_prl.tex"),
-        ("9{,}600/9{,}600", main_tex, "V10 per-strategy 9,600/9,600 R1-R4 coverage in main_prl.tex"),
-        ("prop:selective_pu", supp_tex, "Proposition S5.1 selective PU proof in supplement.tex"),
+        ("prop:selective_pu", supp_tex, "Proposition S5.2 selective PU proof in supplement.tex"),
         ("tab:prior_art", supp_tex, "Prior-Art Distinction Table S20 in supplement.tex"),
     ]
     for tok, txt, desc in checks:
@@ -327,6 +317,9 @@ def check_results_and_paper() -> list[str]:
         ("ensuring $P_{\\mathrm{R4}}\\in\\mathcal{P}_{0.465}$", supp_tex, "Resolved Corollary S2.3 contradiction on B=0.465"),
         ("PU 16k ($c=0.50$)", supp_tex, "Resolved equal-CPU formula c=0.50 -> 18k bug"),
         ("4,000/4,000", fig_py, "Stale R1-R5 4,000/4,000 box in Fig. S2c"),
+        ("Witness B", main_tex, "Self-invented jargon 'Witness B' in main_prl.tex"),
+        ("PairedMM-KL", main_tex, "Undefined acronym 'PairedMM-KL' in main_prl.tex"),
+        ("\\textsc{Luoshen}", main_tex, "Unneeded brand name in main_prl.tex"),
     ]:
         if bad_tok in txt:
             errs.append(f"[REGRESSION] Resolved token '{bad_tok}' ({desc}) reappeared!")
@@ -341,6 +334,7 @@ def check_results_and_paper() -> list[str]:
         "figS1_B_sensitivity_frontier.pdf",
         "figS2_geant4_anova_and_scaling.pdf",
         "figS3_selective_pu_reoverlay.pdf",
+        "figS4_interaction_check.pdf",
     ]
     for f in figs:
         if not (PAPER / "figures" / f).exists():
