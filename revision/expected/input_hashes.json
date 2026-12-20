@@ -1,0 +1,16 @@
+{
+  "results/r5_audit/guard_summary.csv": "5dc1a3452c210c5448cd516fb20a28c2fdd1ab94c3db07db103af80ba141092c",
+  "results/r5_audit/template_summary.csv": "3d88d179a5e3d03a10e4f21810c4f7b4ca5611770d340b4161da22ef11210e34",
+  "results/real_cpp_k2_delphes_showdown.json": "82d2fd5ed0f52d696e5a9dff602b2f4084c48472636367765732d098559397c6",
+  "results/real_cpp_step1_autopsy_and_obs_k2.json": "af912cee7ef92147e1cb00277d6054db82f6ff7d92464289ff6da5e9611ee85f",
+  "results/real_cpp_v6_profli_closures.json": "1aef7327d3ee157637870bf9d582579764a9e15d6bf9ec040e8fbc5f85b5e5ac",
+  "results/real_cpp_witness_truth_genparticle_autopsy.json": "be84204483341d4cfb3b26a655b3ddd207f79aa08e4b85423c3d4dd4acc10858",
+  "verification/evidence/01/matched_trials.csv": "9deafe803746c474fa46950a325fed7221db3a7c9db7404c6d718661989223c6",
+  "verification/evidence/01/paired_direct.csv": "fc5c15ae3e68020e8829abe1089aff1113942dbb0e23efc02c72ea9ccb028de0",
+  "verification/evidence/07/S19_history_intervals.csv.gz": "3325c6fb01f6b86eb34fdaf909aecc96b3752ec0d76f7cc05ae1903eeda2f102",
+  "verification/evidence/07/S19_production_reaggregated.csv": "731e9babafa4a95bcc4fd5b02c6ee8483c02ff9d19bf683d1f36210c2c2ba302",
+  "verification/evidence/07/cost_full_precision.csv": "a91e15710766675d950bcf31b843825cf2f6f44c9a22607d7c4a0bfca4cfd592",
+  "verification/evidence/08/attempt_summary.csv": "f41ef213e3f2c3a45d46b722986227a18298a6a739c1c027018b2cef3d716be2",
+  "verification/evidence/08/attempt_trials.csv": "712813bc4dd186f3b36fba79e73a684e97ed0129ea7eba2af476c4e4d74e017a",
+  "verification/evidence/08/projection.csv": "131d629012a8b532535cf935a7452c8ac381472b327f5e2e7cd90bdcdaaea8fa"
+}

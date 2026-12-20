@@ -1,0 +1,10 @@
+!ibu/aggregate_draws.npz
+/rebuilt/
+/fresh/
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*Notes.bib
+/paper/*.bbl
+/paper/*.blg

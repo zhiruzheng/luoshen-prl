@@ -1,0 +1,171 @@
+\documentclass[aps,prl,reprint,superscriptaddress,amsmath,floatfix]{revtex4-2}
+
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Kzero}{\mathcal{K}_0}
+\newcommand{\Ktrue}{\mathcal{K}_{\mathrm{true}}}
+
+\begin{document}
+
+\title{What Should Be Simulated Twice in Collider Unfolding?}
+
+\author{Zhiru Zheng}
+\affiliation{School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China}
+\affiliation{Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China}
+
+\author{Yulei Zhang}
+\thanks{Co-corresponding author.}
+\affiliation{Department of Physics, University of Washington, Seattle, WA 98195, USA}
+
+\author{Liang Li}
+\email[Corresponding author: ]{liangliphy@sjtu.edu.cn}
+\affiliation{School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China}
+\affiliation{Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China}
+
+
+\begin{abstract}
+For a jet produced at high pileup, much of the benefit of a second detector simulation comes from changing the other collisions in the bunch crossing. In simulated $Z+$jets events, two readouts of the same particles separate detector fluctuations from the prediction error that persists at fixed particle content. At equal numbers of detector calls, pairing narrows intervals for mean jet mass by $14$--$15\%$ in five settings. Redrawing pileup alone removes both its own variance and its interaction with the shower from the residual cross moment. In a standalone \textsc{Geant4} full-shower simulation with a CMS-inspired detector at mean pileup 200, this recovers $84.5\%$ of the width reduction for mean Soft Drop mass at $59\%$ of the estimated cost of full replication, including a pilot and reusing an existing pileup library. At matched cost, two overlays per shower also reduce the variance of a binned response matrix.
+\end{abstract}
+
+\maketitle
+
+Consider a jet with a soft branch just below the Soft Drop threshold~\cite{Larkoski2014SoftDrop}. A small deposit from another proton-proton collision can push the branch across the cut. The whole branch then enters the groomed mass. In simulation we can change the surrounding collisions, or pileup, while keeping every energy deposit from the hard scatter fixed.
+
+This distinction matters for unfolding, where we infer particle-level quantities from detector signals~\cite{DAgostini1995,Hocker1996SVD,Schmitt2012TUnfold}, often using many observables at once~\cite{Andreassen2020OmniFold,Huetsch2024CFM,H12022OmniFold,ATLAS2024OmniFold}. Every detector call spent repeating a collision could have sampled a new one. Yet a repeated call tells us something a new collision cannot tell us directly. It measures how much the prediction changes when the particles of interest stay exactly the same.
+
+\textit{Two jets of the same mass.---}Even a perfectly known detector can give different mass responses for two populations of jets. A jet rich in neutral hadrons and a jet carrying most of its energy in charged tracks can have the same mass and momentum. Write $X$ for the full particle-level final state, $Z(X)$ for the mass and momentum, and $Y$ for the reconstructed observables. The response used in an unfolding based on $Z$ averages the microscopic detector kernel $\Kzero$ over the particle population $P$,
+\begin{equation}
+  K_P(Y\mid Z) = \int \Kzero(Y\mid X)\,P(dX\mid Z).
+  \label{eq:coarse_kernel}
+\end{equation}
+Changing $P(dX\mid Z)$ can change this average without changing the detector. This source of uncertainty is distinct from regularization bias~\cite{Kuusela2015,Canelli2026PracticalGuide} and finite response statistics~\cite{Zhu2025Response}.
+
+We study boosted $pp\to Z(\to\nu\bar{\nu})+\text{jets}$ at $\sqrt{s}=14\,$TeV. At a generation threshold of $180\,$GeV we compare \textsc{Pythia}~8.310~\cite{Pythia8} and \textsc{Herwig}~7.2.3~\cite{Herwig7} using the same CMS card in \textsc{Delphes}~3.5.1~\cite{Delphes3} and anti-$k_t$ jets with $R=0.8$~\cite{Cacciari2008AntiKt}. The mean mass error $m_{\rm rec}-m_{\rm gen}$ is $0.765\pm0.080\,$GeV higher for \textsc{Herwig} (one Monte Carlo standard error)~\cite{SM}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig1.png}
+  \caption{Fast simulation. (a)~Widths for mean jet mass over 20 newly generated blocks per setting. Each method uses 32,000 detector attempts, counting failures. Labels give the generation threshold in GeV and target. Settings share events within blocks. (b)~The second row preserves the first row's particle-level spectrum in 1 GeV bins while redistributing weights within each bin. Bars give one jackknife standard error across 60 shards. (c)~Particle and readout shifts in two separate studies of 12,000 pairs each, in nominal standard deviations.}
+  \label{fig:discovery}
+\end{figure*}
+
+We can isolate the effect of population changes within a mass bin by simulating each collision twice. Using the first readout, we form two populations by exponential weighting. One favors events whose particle-level mass is underpredicted, the other events whose mass is overpredicted. We measure the response on the second readout, then swap the readouts and average. On 179,992 new pairs, the particle-level means differ by $4.51\,$GeV for masses clipped at $160\,$GeV. Only $0.34\,$GeV of that separation appears in the reconstructed means [Fig.~\ref{fig:discovery}(b)].
+
+We then redistribute the weights uniformly within each $1\,$GeV particle-level mass bin. Both mass histograms stay fixed. The reconstructed separation grows to $4.19\,$GeV, close to the $4.45\,$GeV obtained by tilting the mass itself ($4.61\,$GeV at particle level)~\cite{SM}.
+
+The particle content offers a clue. In a separate study, the heavier population carries $1.45\,$GeV more neutral mass and contains more soft particles ($p_T<2\,$GeV) [Fig.~\ref{fig:discovery}(c)]. A classifier using six reconstructed variables barely distinguishes individual events in the two populations before redistribution (area under the receiver operating characteristic curve 0.514). The difference in mean score is nevertheless measurable in two disjoint samples of 12,000 events each (permutation $p=0.00005$).
+
+\textit{What a repeat measures.---}We seek the mean $\theta(P)=\E_P h(X)$ from $n_Q$ observations drawn from $Q=P\Ktrue$ and $N$ detector calls at a nominal model $P_0\Kzero$. Let $g(Y)$ predict $h(X)$ from the readout. At fixed $X$, averaging over the detector leaves the residual $r_g(X)=h(X)-(\Kzero g)(X)$. For a common response $\Ktrue=\Kzero$,
+$\theta(P)=\E_Q g+\E_P r_g$. The first term is accessible in data. For the second we substitute $\E_{P_0}r_g$. By Cauchy--Schwarz the resulting bias is at most $B\,\SD_{P_0}(r_g)$ for $D_{\chi^2}(P\Vert P_0)\le B^2$.
+
+The difficulty is that we observe $R_j=h(X)-g(Y^{(j)})$ in simulation. For fixed square-integrable $g$, the nominal second moment is
+\begin{equation}
+  \E[R_1^2] = \E[r_g(X)^2] + \E[\Var(g(Y)\mid X)].
+  \label{eq:k1_bias}
+\end{equation}
+More collisions give a more precise estimate of this sum. To measure its first term directly, spend the same $N$ calls on two conditionally independent readouts of each of $N/2$ collisions. Multiplying the two residuals gives
+\begin{equation}
+  \E[R_1 R_2] = \E[r_g(X)^2],
+  \label{eq:k2_identity}
+\end{equation}
+because the readout fluctuations have zero conditional mean. Here expectations are under $P_0\Kzero$. Write $A=\E[r_g^2]$ and $V=\E[\Var(g(Y)\mid X)]$. For $A,B>0$, replacing $2B\sqrt{A+V}$ by $2B\sqrt A$ in the uncentered residual bound yields the fractional reduction
+\begin{equation}
+  \rho := \frac{\E[\Var(g(Y)\mid X)]}{\E[r_g(X)^2]}, \qquad \Delta W_{\mathrm{res}}^{\mathrm{asymp}} = 1 - (1+\rho)^{-1/2}.
+  \label{eq:rho_law}
+\end{equation}
+The fraction in Eq.~\eqref{eq:rho_law} increases with the share of prediction error due to readout fluctuations. This suggests ranking observables by $\rho$ before committing a large sample. The cost is a smaller sample of distinct collisions for training and inference.
+
+We fit $g$ on training events and freeze it. Our implementation, \textsc{Luoshen}, uses a coupled betting product on separate events to bound the residual and data contributions~\cite{WaudbySmithRamdas2024,ICMLTheoryCompanion,SM}. Coverage assumes independent rows, the specified conditional draws and valid discrepancy budgets. We measure gain by $1-\overline W_{\rm repeat}/\overline W_{\rm single}$, using mean full widths at fixed response assumptions and readout counts. We assess midpoint errors separately against the sample truth mean.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig2.png}
+  \caption{Simulation design. (a)~Reduction in full width at equal detector-call counts in 75 settings. The dashed curve is the residual contribution alone [Eq.~\eqref{eq:rho_law}]. (b)~Residual second moments for particle-flow mean Soft Drop mass. Repeating only the overlay removes $V_B+V_{SB}$. (c)~Width reductions from 24,000 single draws in 100 overlapping closure splits. Bold percentages give the ratio of reductions using unrounded means.}
+  \label{fig:k2_principle}
+\end{figure*}
+
+In the first test, each design receives 32,000 detector attempts, including failures, and the same 12,000 observations. We generate 20 blocks at each of two hard-process thresholds, 180 and 210 GeV. Each block supplies nominal closure (R1) and a 15\% hadronic $W$ mixture (R4). At 180 GeV we include an alternate tune (R2). Guided by earlier comparisons of six particle-level observables, we fix the sensitivity radius at $B=0.376$ for the QCD targets R1 and R2 and $0.465$ for the mixture R4~\cite{SM}.
+
+Pairing narrows the interval for mean jet mass in every block [Fig.~\ref{fig:discovery}(a)]. The mean reduction ranges from $14.0$ to $15.0\%$. For example, the width falls from $7.56$ to $6.50\,$GeV in nominal closure at 180 GeV.
+
+Pileup lets us vary the size of the fluctuations. In Phase-II fast simulation with \textsc{PUPPI}~\cite{Bertolini2014PUPPI}, $\rho$ for mean Soft Drop mass $m_{\rm SD}$ rises from 0.23 at zero pileup to 0.65 at mean pileup 140 in nominal closure.
+
+To vary the shower and the pileup separately, we use a standalone \textsc{Geant4}~11.2.0 full-shower simulation~\cite{Geant4} with a CMS-inspired detector. We overlay deposits in calorimeter cells and apply constituent subtraction~\cite{Berta2014ConstituentSub}. We compare calorimetry alone with particle flow (PF) using simulation-assisted tracking and idealized charged pileup removal.
+
+Across 75 settings the rank correlation of $\rho$ with the measured width reduction is 0.946 [Fig.~\ref{fig:k2_principle}(a)]. From a disjoint pilot of just 2,000 events we obtain rank correlations of 0.826 across 40 mixture settings and 0.583 across 24 nominal settings. At fixed detector view and pileup, the pilot correctly orders 67 of 80 and 30 of 36 observable pairs, respectively~\cite{SM}.
+
+\textit{One shower, two pileup environments.---}Return to the soft branch near the grooming threshold. The same energy deposit can decide the fate of that branch in one shower and have little effect in another. At fixed $X$ we simulate two hard-scatter showers and draw two pileup overlays, all independently. We reconstruct each shower $i$ with each overlay $j$. The four residuals $R_{ij}$ give the orthogonal decomposition
+\begin{equation}
+  M = \E[R^2] = A + V_S + V_B + V_{SB},
+  \label{eq:crossed}
+\end{equation}
+where $V_S$ and $V_B$ are the pure shower and pileup contributions and $V_{SB}$ is their interaction. For PF mean $m_{\rm SD}$ at pileup 200, they account for $5.4\%$, $36.0\%$ and $12.0\%$ of $M$, respectively [Fig.~\ref{fig:k2_principle}(b)].
+
+Now hold the shower $S$ fixed. Two fresh overlays are independent conditional on $X,S$, so
+\begin{equation}
+  \E[R_{11}R_{12}] = \E[\E(R\mid X,S)^2] = A + V_S \ge A.
+  \label{eq:partial}
+\end{equation}
+The interaction drops out along with the pure pileup term. By construction it averages to zero over pileup for each shower separately. Including $V_{SB}$ in the predicted reduction of $M$ improves agreement with held-out measurements in 28 of 30 \textsc{Pythia} and 29 of 30 \textsc{Herwig} settings~\cite{SM}.
+
+Event reuse is familiar in simulation~\cite{CMS2017JES,Hautmann2016JetMixing,Muller2018ReDecay,Vaselli2024Oversampling,Janon2013PickFreeze}. Equation~\eqref{eq:partial} tells us exactly what sharing the shower costs in the unfolding bound. The cross moment exceeds $A$ by $V_S$. At pileup 40, we get a narrower interval for PF mean $m_{\rm SD}$ by repeating the shower alone. At 140 and 200 we gain more by repeating pileup alone~\cite{SM}.
+
+At 24,000 readouts, redrawing pileup retains $43.2\%$, $76.7\%$ and $84.5\%$ of the full width reduction at pileup 40, 140 and 200 [Fig.~\ref{fig:k2_principle}(c)]. At 200 the pilot predicts $59.9\%$ from the pure pileup term and $87.8\%$ including the interaction. Calorimetry alone, using no tracks, retains $81.5\%$ at the same pileup~\cite{SM}. The PF widths are $14.65\,$GeV for single readouts, $12.06\,$GeV for full pairs and $12.47\,$GeV for pairs sharing a shower.
+
+Drawing two overlays per shower cuts the hard-shower count from 24,000 to 12,000. For preselected events with an existing pileup library, the estimated cost falls from 46.9 to 24.3 core-hours. Including a fresh crossed pilot brings the totals to 55.0 and 32.3 core-hours~\cite{SM}.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig3.png}
+  \caption{Run-2 mean mass. (a)~Conditional residual standard deviation by predictor. (b)~Changing the reconstructed inputs in a separate sample of 12,000 pairs. (c)~The first two rows bound the residual contribution alone on 47,998 evaluation pairs. The shaded row gives lower bounds on expected interval width for clipped mass in a Gaussian model. Upper and lower bounds concern different experiments.}
+  \label{fig:info_limits}
+  \vspace{6pt}
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig4.png}
+  \caption{(a)~Mean jet-mass widths on 20 aligned splits of the original Run-2 pools, with 32,000 calls after calibration. Percentages compare paired with single. (b)~Reductions for particle-flow observables in nominal $Z+$jets at 24,000 readouts over 100 splits. (c)~Mean Soft Drop mass in shifted \textsc{Herwig} events over 20 splits. Each row compares designs within one response model. Panels (b) and (c) use standalone \textsc{Geant4}. Splits overlap within each panel.}
+  \label{fig:implications}
+\end{figure*}
+
+\textit{Residual ambiguity.---}A second readout tells us how much of the prediction error fluctuates. How much of the remaining error can we remove by looking more closely at the jet? For Run-2 jet mass the estimated $\SD(r_g)$ is $6.28\,$GeV for an additive spline, $6.03\,$GeV for a radial basis predictor and $6.06\,$GeV for boosted trees [Fig.~\ref{fig:info_limits}(a)]. In a separate test, increasing the number of reconstructed inputs from 6 to 15 reduces the reweighted mass gap from $4.47$ to $3.88\,$GeV [Fig.~\ref{fig:info_limits}(b)]. Using nonnegativity of the density ratio, we bound the positive part of the conditional residual. At $B=0.465$ a paired product lowers the upper limit from $7.65\,$GeV by Jensen's inequality to $6.09\,$GeV [Fig.~\ref{fig:info_limits}(c)]~\cite{SM}.
+
+A Gaussian reference model isolates exact ambiguity. Shifting mass and an unobserved composition coordinate in opposite directions preserves their measured sum. Under identical observed laws, any interval covering each mean with probability at least $1-\alpha$ has expected width at least $(1-2\alpha)|\theta_+-\theta_-|$~\cite{Donoho1994,CaiLow2004}. A nonnegative tilt along the hidden direction gives 95\% lower bounds of about $3.54$ and $4.37\,$GeV for clipped mass at $B=0.376$ and $0.465$ in this model~\cite{SM}.
+
+\textit{Designing a measurement.---}Returning to the original Run-2 samples, we align the event selections across methods. Paired intervals for mean jet mass are $6.9$--$9.5\%$ narrower than split fixed-length confidence intervals (FLCI)~\cite{ArmstrongKolesar2018,ArmstrongKolesar2020} across R1--R4, including the \textsc{Herwig} target R3 [Fig.~\ref{fig:implications}(a)].
+
+For nominal QCD jets in the PF reconstruction at pileup 200, full pairing narrows intervals for mean Soft Drop and ungroomed mass by $17.7\%$ and $15.6\%$. Combining each mass with $\tau_{21}$ in a smooth $W$ score gives reductions of $8.7\%$ and $7.8\%$ [Fig.~\ref{fig:implications}(b)]. Redrawing pileup alone retains $80$--$85\%$ of the gain across these four observables.
+
+A narrower interval and a more accurate point estimate need not go together. In the five settings of Fig.~\ref{fig:discovery}(a), the interval midpoint has a larger root mean squared error under pairing. For narrow mass bins with small $\rho$, the full interval can also widen~\cite{SM}.
+
+A common calibration shift persists across readouts. In Run-2 R5 we vary the ordinary jet scale and calibrate the response with common random numbers, accounting for exceptions. The width falls from $13.64$ to $13.19\,$GeV. Table~S12C compares the centers of these intervals with one-parameter profile fits~\cite{Chan2023ProfiledUnfolding,Zhu2025ProfileOmniFold,SM}.
+
+In standalone \textsc{Geant4} we raise electromagnetic and hadronic calorimeter energies by $2.5\%$ while keeping track momenta fixed. At pileup 200, a broad response allowance selects a constant predictor for PF mean $m_{\rm SD}$. Then $V=0$ in Eq.~\eqref{eq:k1_bias} and the width grows from $22.24$ to $22.77\,$GeV. For a response family comprising the nominal and shifted templates, pairing reduces the width from $15.09$ to $13.79\,$GeV [Fig.~\ref{fig:implications}(c)].
+
+\textit{Bayesian unfolding.---}We use the same showers in four iterations of Bayesian unfolding~\cite{DAgostini1995}. In a bootstrap of PF events at pileup 200, two overlays per shower reduce the weighted sum of migration-probability variances by $22.4\%$ relative to single readouts at equal cost. For fixed data, the standard deviation of the unfolded binned mean Soft Drop mass falls from $0.185$ to $0.159\,$GeV. With 6,000 resampled observations the root mean squared error falls from $0.568$ to $0.558\,$GeV (Fig.~S7)~\cite{SM}.
+
+{\clubpenalty=10000 \textit{Allocating a simulation budget.---}At matched cost, redrawing pileup alone yields narrower \textsc{Luoshen} intervals than full replication in none of the eight PF and calorimeter comparisons at pileup 40, three at 140 and six at 200~\cite{SM}. Of the estimated 55 core-hours at pileup 200, the crossed pilot takes 8.1. The remaining 46.9 suffice for 12,000 events with two showers each or about 23,200 events with one shower and two overlays each. The corresponding intervals for PF mean Soft Drop mass are $12.06$ and $12.11\,$GeV wide.\par}
+
+\begin{acknowledgments}
+Computations used the SJTU INPAC cluster. Generative AI assisted with code development, numerical checks, figure preparation and manuscript editing.
+
+\textit{Data availability.---}The earlier simulation checks are archived at \href{https://github.com/zhiruzheng/luoshen-prl/tree/f8c73a83cd9c3023f3406ca1fb04f296c157588c}{\nolinkurl{github.com/zhiruzheng/luoshen-prl}} (verification commit \texttt{f8c73a8}). The accompanying files include the response resampling analysis and aggregate results. The event-level inputs and worker logs are not part of the public archive.
+\end{acknowledgments}
+
+\bibliography{refs}
+
+\end{document}
