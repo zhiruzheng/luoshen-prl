@@ -1,0 +1,13 @@
+{
+  "flags": {
+    "mb_pair_repeats": 0,
+    "mb_track_repeats": 0,
+    "same_event_common_input_mu40": 940
+  },
+  "compiler": "13.3.0",
+  "instances": 39516325,
+  "empty": 3542542,
+  "source_sha": "bab78f37af0d8898b1aa9d45d6585a95756387f4309f2606cd6c8110b46bd663",
+  "rows": 312000,
+  "identical_pairs": 0
+}

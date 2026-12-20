@@ -1,0 +1,17 @@
+panel,label,metric,value_GeV
+a,rung1_1D_spline,residual_sd,6.412168896632271
+a,rung2_6D_additive_spline,residual_sd,6.279411663929116
+a,rung3_6D_universal_kernel,residual_sd,6.02847893724253
+a,rung4_6D_landweber_gbdt,residual_sd,6.055773368530852
+b,baseline_6D,sd_hepmc_GeV,6.143974685310122
+b,mid_10D,sd_hepmc_GeV,6.039366229277249
+b,full_15D,sd_hepmc_GeV,6.022015340148653
+b,baseline_6D,witness_B_gap_B0465_GeV,4.471367931867805
+b,mid_10D,witness_B_gap_B0465_GeV,3.914496908698178
+b,full_15D,witness_B_gap_B0465_GeV,3.87956732382754
+c,Jensen upper,B=0.465,7.646080744384209
+c,Paired upper,B=0.465,6.089828923563374
+c,Model lower,B=0.465,4.368121709986739
+c,Jensen upper,B=0.376,6.259368332488666
+c,Paired upper,B=0.376,4.952992661370854
+c,Model lower,B=0.376,3.539407625217302

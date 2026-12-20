@@ -1,0 +1,9 @@
+*.txt text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.cc text eol=lf
+*.hpp text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.jobs text eol=lf
+*.tcl text eol=lf

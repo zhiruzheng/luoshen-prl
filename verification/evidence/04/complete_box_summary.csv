@@ -1,0 +1,91 @@
+protocol,method,inputs,assumptions,trials,independent_refits,mean_bin_width_pp,max_width_pp,sim_target,sim_R1,sim_draw,target_bins,R1_bins
+S4,archive_OF,32k x 1,trial-0 SE floor and five-trial scatter,5,20,2.322857143180235,3.835367191560074,0,0,0,6.2,3.6
+S4,archive_IBU,32k x 1,data and MC Poisson,5,500,1.7794140424511788,2.462351367117066,5,0,5,10.0,4.4
+S4,archive_KL,16k x 2,empirical KL 0.0979,5,0,22.40961784907344,34.75449701562374,5,5,5,10.0,10.0
+S4,KL_0.0979,32k x 1,target-derived KL 0.0979 with zero transport,5,0,22.42113076398241,34.004881587713925,5,5,5,10.0,10.0
+S4,KL_0.0979,16k x 2,target-derived KL 0.0979 with zero transport,5,0,22.40961784907387,34.75449701564166,5,5,5,10.0,10.0
+S4,L2_0.465,16k x 2,empirical chi-square norm 0.465 with zero transport,5,0,21.719837461358345,35.32202573916272,5,5,5,10.0,10.0
+S4,KL_0.0979,16k x 1,target-derived KL 0.0979 with zero transport,5,0,22.82635369699535,34.61111107670951,5,5,5,10.0,10.0
+S4,KL_0.08,32k x 1,fixed KL 0.08 with zero transport,5,0,20.700733773066936,30.93345482930295,5,5,5,10.0,10.0
+S4,KL_0.08,16k x 2,fixed KL 0.08 with zero transport,5,0,20.726808568167918,31.55248965928762,5,5,5,10.0,10.0
+S4,KL_0.08,16k x 1,fixed KL 0.08 with zero transport,5,0,21.091113575485682,31.57114262496723,5,5,5,10.0,10.0
+S4,OF_refit,32k x 1,"Poisson, data and MC",5,100,2.5351386382425343,5.477792000012233,0,0,0,6.4,3.6
+S4,OF_fixed_point_refit_SE,32k x 1,"Poisson, data and MC original center with trial-specific SE",5,100,2.5351386382425347,5.477792000012233,0,0,0,6.6,3.8
+S4,IBU_refit,32k x 1,"Poisson, data and MC",5,500,1.779414042451179,2.462351367117066,5,0,5,10.0,4.4
+S4,OF_stat_plus_HW,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,3.901582470326447,10.506631369533025,0,0,0,8.0,6.6
+S4,OF_stat_plus_max,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,5.142001030562275,10.886183315093511,1,2,1,9.2,8.6
+S4,OF_stat_plus_2max,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,9.100184369638512,19.596360200126124,3,4,3,9.6,9.6
+S4,OF_refit,16k x 1,"Poisson, data and MC",5,100,2.215416387642624,3.451280559004993,0,0,0,5.8,3.0
+S4,IBU_refit,16k x 1,"Poisson, data and MC",5,500,2.027055068149118,2.602381727222322,3,0,4,9.6,4.4
+S4,OF_stat_plus_HW,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,3.6734641560003505,9.455280995159821,0,0,0,6.6,5.8
+S4,OF_stat_plus_max,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,4.975777264348674,9.875323950736774,0,1,0,8.4,8.0
+S4,OF_stat_plus_2max,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,8.996406702562272,19.05335584759972,2,3,3,9.2,9.2
+S4,OF_refit,16k x 2,"Poisson, both draws clustered by truth event",5,100,2.6272707517586844,4.531102146037144,0,0,0,7.2,4.0
+S4,IBU_refit,16k x 2,"Poisson, both draws clustered by truth event",5,500,1.937671027598482,2.540046641092897,4,0,3,9.8,4.8
+S4,OF_stat_plus_HW,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,3.9753301534391197,9.896177452919915,0,0,1,8.4,6.8
+S4,OF_stat_plus_max,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,5.173196044349739,10.298252891352272,2,1,2,9.2,8.0
+S4,OF_stat_plus_2max,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,9.11436613221855,19.275952856798355,4,3,3,9.8,9.4
+S4,OF_baseline_64_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.532706912210881,5.287572297210144,0,0,0,6.4,4.6
+S4,OF_mlp64_ES_it3,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.8570026396140995,3.4981440031018565,0,0,0,5.2,2.0
+S4,OF_mlp128_ES_it4,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.2777421103114945,3.8958539738287863,0,0,0,5.6,3.2
+S4,OF_mlp128_ES_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.082398699632451,4.311453324392045,0,0,0,5.6,2.4
+S4,OF_gbdt_it4,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.3172718506388066,2.135275778520734,0,0,0,5.2,4.0
+S4,OF_gbdt_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.317493434168313,2.2334519824631527,0,0,0,6.0,4.0
+S14,KL_0.0979,32k x 1,target-derived KL 0.0979 with zero transport,5,0,22.522488967941364,33.78884060608984,5,5,5,10.0,10.0
+S14,KL_0.0979,16k x 2,target-derived KL 0.0979 with zero transport,5,0,22.493557827690182,34.76173048575568,5,5,5,10.0,10.0
+S14,L2_0.465,16k x 2,empirical chi-square norm 0.465 with zero transport,5,0,21.785237642208173,35.05118261471992,5,5,5,10.0,10.0
+S14,KL_0.0979,16k x 1,target-derived KL 0.0979 with zero transport,5,0,22.939473334095045,34.664709425005405,5,5,5,10.0,10.0
+S14,KL_0.08,32k x 1,fixed KL 0.08 with zero transport,5,0,20.732170701979012,30.784600880614526,5,5,5,10.0,10.0
+S14,KL_0.08,16k x 2,fixed KL 0.08 with zero transport,5,0,20.749485568365422,31.575561580169165,5,5,5,10.0,10.0
+S14,KL_0.08,16k x 1,fixed KL 0.08 with zero transport,5,0,21.175556808588386,31.494936229606186,5,5,5,10.0,10.0
+S14,OF_refit,32k x 1,"Poisson, data and MC",5,100,2.2105153666394455,3.5598282106998695,0,0,0,7.0,1.8
+S14,OF_fixed_point_refit_SE,32k x 1,"Poisson, data and MC original center with trial-specific SE",5,100,2.2105153666394455,3.5598282106998695,0,0,0,6.8,2.2
+S14,IBU_refit,32k x 1,"Poisson, data and MC",5,500,1.8250370991963596,2.4667542394198714,5,0,5,10.0,4.6
+S14,OF_stat_plus_HW,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,4.073604289572885,9.005022311025307,3,0,3,9.4,7.4
+S14,OF_stat_plus_max,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,5.746494783856756,15.059024050121078,3,2,3,9.4,8.6
+S14,OF_stat_plus_2max,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,10.685142721485647,29.511760299710478,3,3,3,9.6,9.2
+S14,OF_refit,16k x 1,"Poisson, data and MC",5,100,2.2264652330843573,3.694335293952511,0,0,0,6.4,3.2
+S14,IBU_refit,16k x 1,"Poisson, data and MC",5,500,2.1210894829958145,2.965266980918879,5,0,5,10.0,4.4
+S14,OF_stat_plus_HW,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,4.084999799200841,9.093272144424292,1,1,1,8.8,7.0
+S14,OF_stat_plus_max,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,5.757481238417432,15.111961382051769,1,3,1,9.0,8.8
+S14,OF_stat_plus_2max,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,10.693318313106108,29.53880782052767,3,3,3,9.6,9.2
+S14,OF_refit,16k x 2,"Poisson, both draws clustered by truth event",5,100,2.8202732597881144,4.976765111183612,0,0,0,7.0,4.4
+S14,IBU_refit,16k x 2,"Poisson, both draws clustered by truth event",5,500,1.9623877095695061,2.7319480174675945,5,0,5,10.0,4.4
+S14,OF_stat_plus_HW,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,4.516412235801379,8.795354694022716,3,1,3,9.4,7.8
+S14,OF_stat_plus_max,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,6.072302292718104,14.934592150900167,3,2,3,9.6,8.6
+S14,OF_stat_plus_2max,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,10.88293097745598,29.44846062800519,3,3,3,9.6,9.2
+S14,OF_baseline_64_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.792906143472453,4.787634787944606,0,0,0,7.6,3.6
+S14,OF_mlp64_ES_it3,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.9613360239154265,3.377388518991981,0,0,0,5.6,2.2
+S14,OF_mlp128_ES_it4,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.412533739002902,4.214849194098935,0,0,0,6.4,3.4
+S14,OF_mlp128_ES_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.3163322036925016,5.245098228166197,0,0,0,6.0,1.8
+S14,OF_gbdt_it4,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.3407374329610728,2.4432363336790357,0,0,0,5.8,3.8
+S14,OF_gbdt_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.360388000633662,2.017213157168518,0,0,0,5.6,4.2
+S14P,KL_0.0979,32k x 1,target-derived KL 0.0979 with zero transport,5,0,22.402764456274717,33.85907644661784,5,5,5,10.0,10.0
+S14P,KL_0.0979,16k x 2,target-derived KL 0.0979 with zero transport,5,0,22.389853477364532,34.84759158290011,5,5,5,10.0,10.0
+S14P,L2_0.465,16k x 2,empirical chi-square norm 0.465 with zero transport,5,0,21.69468173929009,35.214756317382204,5,5,5,10.0,10.0
+S14P,KL_0.0979,16k x 1,target-derived KL 0.0979 with zero transport,5,0,22.820755271488668,34.66567590745229,5,5,5,10.0,10.0
+S14P,KL_0.08,32k x 1,fixed KL 0.08 with zero transport,5,0,20.649057190995894,30.775857993223234,5,5,5,10.0,10.0
+S14P,KL_0.08,16k x 2,fixed KL 0.08 with zero transport,5,0,20.686413920760984,31.56548201858219,5,5,5,10.0,10.0
+S14P,KL_0.08,16k x 1,fixed KL 0.08 with zero transport,5,0,21.07696082077877,31.495938194524513,5,5,5,10.0,10.0
+S14P,OF_refit,32k x 1,"Poisson, data and MC",5,100,2.19472700552953,4.038047422686208,0,0,0,7.0,2.4
+S14P,OF_fixed_point_refit_SE,32k x 1,"Poisson, data and MC original center with trial-specific SE",5,100,2.19472700552953,4.038047422686208,0,0,0,6.8,2.8
+S14P,IBU_refit,32k x 1,"Poisson, data and MC",5,500,1.8434943364642673,2.4604913754332767,5,0,5,10.0,4.6
+S14P,OF_stat_plus_HW,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,4.044800990426458,8.329593468899771,3,0,3,9.2,7.0
+S14P,OF_stat_plus_max,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,5.642862935536161,15.640272987747988,3,2,3,9.4,8.2
+S14P,OF_stat_plus_2max,32k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,10.464253659419118,30.653274246191632,3,2,3,9.6,9.2
+S14P,OF_refit,16k x 1,"Poisson, data and MC",5,100,2.3003354563504432,3.8223037628867362,0,0,0,6.6,4.2
+S14P,IBU_refit,16k x 1,"Poisson, data and MC",5,500,2.0791872960236732,2.779988223633861,5,0,5,10.0,4.4
+S14P,OF_stat_plus_HW,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,4.089530296532681,8.293231887374297,1,1,1,8.8,7.0
+S14P,OF_stat_plus_max,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,5.679918137219049,15.620938093210135,1,2,1,9.0,8.4
+S14P,OF_stat_plus_2max,16k x 1,"Poisson, data and MC plus auxiliary generator variation in quadrature, no JES",5,100,10.4851573489905,30.64341348141325,4,3,4,9.8,9.6
+S14P,OF_refit,16k x 2,"Poisson, both draws clustered by truth event",5,100,2.7365393468541535,5.212210971538672,0,0,0,7.4,3.8
+S14P,IBU_refit,16k x 2,"Poisson, both draws clustered by truth event",5,500,1.9585009273376834,2.6285296024296914,5,0,5,10.0,4.8
+S14P,OF_stat_plus_HW,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,4.4596117046714046,8.196133234835834,2,0,2,9.0,7.2
+S14P,OF_stat_plus_max,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,5.974824988490546,15.569605382838775,2,2,2,9.4,8.8
+S14P,OF_stat_plus_2max,16k x 2,"Poisson, both draws clustered by truth event plus auxiliary generator variation in quadrature, no JES",5,100,10.682300075571199,30.617277714687148,3,3,3,9.6,9.6
+S14P,OF_baseline_64_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.6150486563150768,4.253397549699428,0,0,0,7.6,3.0
+S14P,OF_mlp64_ES_it3,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.124877753730002,3.6474511243721017,0,0,0,5.8,2.4
+S14P,OF_mlp128_ES_it4,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.338072628998865,4.626594948120071,0,0,0,6.2,3.2
+S14P,OF_mlp128_ES_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,2.42415918781171,4.419252345563557,0,0,0,6.6,2.8
+S14P,OF_gbdt_it4,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.4160211752702978,2.4018309069240296,0,0,0,6.6,4.4
+S14P,OF_gbdt_it6,32k x 1,"Poisson, data and MC, V7 fit seed schedule",5,75,1.3831045607977246,2.1715516582297867,0,0,0,6.2,4.0

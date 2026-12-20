@@ -1,0 +1,8 @@
+{
+  "n_raw": 12000,
+  "neither": 0,
+  "only_nom": 0,
+  "only_shift": 0,
+  "both": 12000,
+  "leading_axis_moved_gt_1e-5": 0
+}

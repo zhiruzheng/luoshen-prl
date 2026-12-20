@@ -1,0 +1,15 @@
+{
+  "design": "A historical grid and budget; B release grid; C release budget; D both release",
+  "rows_per_arm": 105600,
+  "max_width_error_vs_historical": 7.200497975645703e-10,
+  "max_width_error_vs_release": 0.0,
+  "historical_count_mismatches": 0,
+  "grid_only_changed_counts": 23,
+  "grid_only_changed_widths": 960,
+  "budget_only_changed_counts": 1,
+  "budget_only_changed_widths": 92,
+  "both_changed_counts": 24,
+  "both_changed_widths": 960,
+  "budget_after_grid_changed_counts": 1,
+  "budget_after_grid_changed_widths": 93
+}

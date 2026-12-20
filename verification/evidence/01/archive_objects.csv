@@ -1,0 +1,130 @@
+source,file,sha256,format,endpoint_candidates,example
+git,results/independent_qcd_ref/summary.json,875805ef6b9bfce1abf15534fd4beedddd75e739c0f572f58e43878e82e33510,.json,0,
+git,results/independent_qcd_ref/trials.csv,3512718b6f207157dba5517bb7f0abcd385114afc4611bd45376dbb995774200,.csv,1,"('det,mu,obs,reg,trial,method,margin_1s,lo_2s,hi_2s,width_2s,ref_hat,true_delta,excl_1s,excl_2s,cov_2s,empty', [])"
+git,results/interaction_check/cross_moment_cells.csv,e424536a6e902bbf74103d2af41ff166d34903e5d4a02cfc287a3c9371b731b3,.csv,1,"('test,view,mu,error_direct,obs,n_test,pilot_direct,pilot_M,pilot_S,pilot_B,pilot_interaction,pilot_BplusInteraction,pilot_v9_max_error,test_M,test_pct,test_first_only,error_B,error_BplusInteraction', [])"
+git,results/interaction_check/cross_moment_summary.json,ffd8b0ce856909ba547d7a4a8e0696fc2232a950b69dccc5e35d8447350e3cfd,.json,0,
+git,results/r5_audit/audit_templates.json,49bb513fc62e1ed65a8ddc5c355d326c13d30bfc114004f9fe4f0487ac7fdda2,.json,0,
+git,results/r5_audit/broad_summary.csv,446e52954d525439e25a4e70094d92e93e6b62838f4a21157ae7b42d563bbfcb,.csv,1,"('view,mu,obs,k,prev_constant,online_prior,online_readout,positive,quadratic,readout,readout_wins,readout_losses,readout_gain,gain_q10,gain_q90,selected_lo,selected_hi', [])"
+git,results/r5_audit/guard_summary.csv,5dc1a3452c210c5448cd516fb20a28c2fdd1ab94c3db07db103af80ba141092c,.csv,1,"('cell,obs,k,old,w_mean,vs_k1_pct,cov,fallback_count', [])"
+git,results/r5_audit/manifest.json,8aa993857267b3ec34b397edc183af07cfb1dbe37109db9cb5551fdd84dcf639,.json,0,
+git,results/r5_audit/synthetic.json,6e673c7f14e56808981f2565725b55cfd75e9726cf138bd6887862c903e4c228,.json,0,
+git,results/r5_audit/template_summary.csv,3d88d179a5e3d03a10e4f21810c4f7b4ca5611770d340b4161da22ef11210e34,.csv,1,"('view,mu,obs,alpha,single,paired,wins,gain_pct,gain_min,gain_q10,gain_q90,gain_max,hit', [])"
+git,results/r5_audit/unchanged.json,5647f1779b78fab6946ea7d0c46556dfb236269c7929db43388afa25646ff37a,.json,0,
+git,results/real_cpp_final_closures.json,bf1b545f74cd3b5d2941e13cd675670fb3a4cf652c36d0992613b48c19a0ee40,.json,0,
+git,results/real_cpp_fw_cert_exact.json,425e0b4ad4f4fb2ae3753ec7b6c4e087734310580cfd326086f78a88d6ae4d06,.json,0,
+git,results/real_cpp_hllhc_phase2_puppi_benchmark.json,35f8dddff8b40820bd4e65a15960b4317ebef64e781b85d13111a3e6404cbe93,.json,0,
+git,results/real_cpp_k2_delphes_showdown.json,82d2fd5ed0f52d696e5a9dff602b2f4084c48472636367765732d098559397c6,.json,5,"('regimes/R1_Real_Closure/summary', ['W1_ibu_mean', 'W1_mm_mean', 'W1_of_mean', 'cov_ibu_pw10', 'cov_ibu_sim10', 'cov_k1_pw10', 'cov_k1_sim10', 'cov_l2w1_pw10', 'cov_l2w1_sim10', 'cov_lqm_pw10', 'cov_lqm_sim10', 'cov_of_pw10'])"
+git,results/real_cpp_modern_baselines.json,2d81353fa851f2869deccfab2d44d06f179616d69b04c03a5bbaf9ac82088827,.json,0,
+git,results/real_cpp_p0_p1_closure.json,6060276a3e23b3bab4c6bd5ab72e76b0f10f57a213f353dcce670561e174416b,.json,0,
+git,results/real_cpp_p0_p1_p2_ult_audit.json,513b3e6656eedf46d909b257ee608e3f6274ab9b34b7eb7b2ab62e0d058a61b9,.json,0,
+git,results/real_cpp_profli_part2_3.json,8685326bf1517c67058fdfadff6ec902a48a88b6f4ac7ed2b725f27f4bb068ba,.json,0,
+git,results/real_cpp_q4_info_limit_audit.json,7bdaa616967e37d0b8792dd4c289ef16242b9416b2e4c92376395c896a220a0d,.json,0,
+git,results/real_cpp_step1_autopsy_and_obs_k2.json,af912cee7ef92147e1cb00277d6054db82f6ff7d92464289ff6da5e9611ee85f,.json,0,
+git,results/real_cpp_step1_null_coverage.json,b6b24ac62cba3e1fb837c60792f9d3542d7f0114cb7d610d9758920bb31a621e,.json,0,
+git,results/real_cpp_strict_lb_and_external_baselines.json,af2349d341036bae895739f5db8437ed7165986a4abdd207ddb1dec18154cfaf,.json,0,
+git,results/real_cpp_v10_selective_resimulation.json,e0afec4a5c103ffc43201ec8c3b951861b1ce218b46bae6f63081eebd1a8366d,.json,0,
+git,results/real_cpp_v3_final_audit.json,c66b75e70d9d0010aba5d59f46bf75c2f7c72ac4ec7e1219adf3653f8e7f257d,.json,0,
+git,results/real_cpp_v6_profli_closures.json,1aef7327d3ee157637870bf9d582579764a9e15d6bf9ec040e8fbc5f85b5e5ac,.json,0,
+git,results/real_cpp_v7_prl_polish.json,ef5fcc85a58004aee045e117fc4507756639761b2d6af956f7da661609590a30,.json,0,
+git,results/real_cpp_v8_s7_and_100tr_excl.json,19f564c9126925ef3b48c7711ff6f0dc54277512847543a3d3a46cc1e684b7b3,.json,0,
+git,results/real_cpp_v9_geant4_closure.json,a8a20790bc7cfc5e3ac71c1ed09254ef8f1eb993932c7bac320f4026c848d4ba,.json,0,
+git,results/real_cpp_witness_truth_genparticle_autopsy.json,be84204483341d4cfb3b26a655b3ddd207f79aa08e4b85423c3d4dd4acc10858,.json,0,
+git,results/independent_qcd_ref/summary.json,b4cd062169a93a08ffad240ba330f300b554176fb4516b8a5dece0b2b78cb823,.json,0,
+git,results/independent_qcd_ref/trials.csv,0c397248b14a7aecfa80f785e9929e5db4f7e2c021c188fd42d016c4680b5e7c,.csv,1,"('det,mu,obs,reg,trial,method,margin_1s,lo_2s,hi_2s,width_2s,ref_hat,true_delta,excl_1s,excl_2s,cov_2s,empty', [])"
+production,results_real_cpp_k2/real_cpp_final_closures.json,bf1b545f74cd3b5d2941e13cd675670fb3a4cf652c36d0992613b48c19a0ee40,.json,0,
+production,results_real_cpp_k2/real_cpp_fw_cert_exact.json,425e0b4ad4f4fb2ae3753ec7b6c4e087734310580cfd326086f78a88d6ae4d06,.json,0,
+production,results_real_cpp_k2/real_cpp_hllhc_phase2_puppi_benchmark.json,35f8dddff8b40820bd4e65a15960b4317ebef64e781b85d13111a3e6404cbe93,.json,0,
+production,results_real_cpp_k2/real_cpp_k2_delphes_showdown.json,82d2fd5ed0f52d696e5a9dff602b2f4084c48472636367765732d098559397c6,.json,5,"('regimes/R1_Real_Closure/summary', ['W1_ibu_mean', 'W1_mm_mean', 'W1_of_mean', 'cov_ibu_pw10', 'cov_ibu_sim10', 'cov_k1_pw10', 'cov_k1_sim10', 'cov_l2w1_pw10', 'cov_l2w1_sim10', 'cov_lqm_pw10', 'cov_lqm_sim10', 'cov_of_pw10'])"
+production,results_real_cpp_k2/real_cpp_modern_baselines.json,2d81353fa851f2869deccfab2d44d06f179616d69b04c03a5bbaf9ac82088827,.json,0,
+production,results_real_cpp_k2/real_cpp_p0_p1_closure.json,6060276a3e23b3bab4c6bd5ab72e76b0f10f57a213f353dcce670561e174416b,.json,0,
+production,results_real_cpp_k2/real_cpp_p0_p1_p2_ult_audit.json,513b3e6656eedf46d909b257ee608e3f6274ab9b34b7eb7b2ab62e0d058a61b9,.json,0,
+production,results_real_cpp_k2/real_cpp_profli_part2_3.json,8685326bf1517c67058fdfadff6ec902a48a88b6f4ac7ed2b725f27f4bb068ba,.json,0,
+production,results_real_cpp_k2/real_cpp_profli_part3_and_cert.json,3320bf13ef67c6d5a5855dfa8237d5e12c5e05463ab5811dbd151db1af111520,.json,0,
+production,results_real_cpp_k2/real_cpp_q4_info_limit_audit.json,7bdaa616967e37d0b8792dd4c289ef16242b9416b2e4c92376395c896a220a0d,.json,0,
+production,results_real_cpp_k2/real_cpp_step1_autopsy_and_obs_k2.json,af912cee7ef92147e1cb00277d6054db82f6ff7d92464289ff6da5e9611ee85f,.json,0,
+production,results_real_cpp_k2/real_cpp_step1_null_coverage.json,b6b24ac62cba3e1fb837c60792f9d3542d7f0114cb7d610d9758920bb31a621e,.json,0,
+production,results_real_cpp_k2/real_cpp_strict_lb_and_external_baselines.json,af2349d341036bae895739f5db8437ed7165986a4abdd207ddb1dec18154cfaf,.json,0,
+production,results_real_cpp_k2/real_cpp_v3_final_audit.json,c66b75e70d9d0010aba5d59f46bf75c2f7c72ac4ec7e1219adf3653f8e7f257d,.json,0,
+production,results_real_cpp_k2/real_cpp_v6_profli_closures.json,1aef7327d3ee157637870bf9d582579764a9e15d6bf9ec040e8fbc5f85b5e5ac,.json,0,
+production,results_real_cpp_k2/real_cpp_v7_prl_polish.json,ef5fcc85a58004aee045e117fc4507756639761b2d6af956f7da661609590a30,.json,0,
+production,results_real_cpp_k2/real_cpp_v8_s7_and_100tr_excl.json,19f564c9126925ef3b48c7711ff6f0dc54277512847543a3d3a46cc1e684b7b3,.json,0,
+production,results_real_cpp_k2/real_cpp_witness_truth_genparticle_autopsy.json,be84204483341d4cfb3b26a655b3ddd207f79aa08e4b85423c3d4dd4acc10858,.json,0,
+production,results_real_cpp_k2/v6_shards/shard_00.json,ca1b3e29aa86127fbaff329be55659a40f29021a9390c5442374e1b1120e6953,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_01.json,69f8b6858bbe51ea4b1539b61a5a3dddbbdc1bcc7f06a8922c2980f580823ba8,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_02.json,8a7e372454ddb2ba76121856321e61cbc462a9e707927a8b3ccd9d335607f25f,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_03.json,89c49c95b832f8e1b1bf83a7ac39fa1f74393b98d97ff12e1ca4b3b08c5a2c39,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_04.json,683820af835e3c922f2129a8b5bef2ee1f71ee0d71a30e43666e025e64ae0cab,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_05.json,d8ca9b8a9374a75cfd9a123de74947ceb63468246f5bb6f55ef4bce88ccf27d8,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_06.json,952b45ffb068476fe3fb030b4d83a0eabad6f75fd854c0b047510da0410205c6,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_07.json,938d4e94a942ce82737e7844d7a7a3fc8a0047a860fcaaffcd35ac8c2af115a7,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_08.json,e4c690df652dedf0102d2a65f766053de72ee45f0e468244f8feaf84e3a86d73,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_09.json,d894b442e33f331f5e33aa16de084416b753c4537ae92b8813775aa73b55462f,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_10.json,3e7f3a20825048e20c7ecae509559887bca7e11a691d6534319e1cb336dd18a3,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_11.json,7cda17c240b53d68f554c47b7a89f45c60d5f14ec9b6f4e11f59ad31cd5a8953,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_12.json,2f5e96ee6dc6d317e77c6dad2cd8c72648f0b1c41ae226ef2f5704758c05835e,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_13.json,08f6a6d615139137d1a143ad44d8266575bff7a1aef6d03f87c86000c19f2230,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_14.json,f62763d1dfeaa920efd8fccf7b325c411da14385249536b3940dce1455d61b70,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_15.json,f09812528936348cddce809821b5b50ec6d41de76f17655d080c3ec9ccad4d04,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_16.json,ff4eba304922f95777a2b4634dbffdb101d45e94b0ba2f280068fdf80b52a922,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_17.json,c9c3a2e12ae4b402ab67ff05e42cd3b72f4aa8ba6477ccf29e79965a66c09511,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_18.json,cc8c1bcbe7d83507f474ec015295ed102dba409e12dae38a1aaae0902b6b62da,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_19.json,3970d63e51ece5463a41be09c5f3224433d28c47898c5b28a633e58318f1593d,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_20.json,d556d088c8bf8b93ccc3cd9afca33fb2f5a09403ccb3534a6cb6cf11a3f46265,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_21.json,83e74ee4093cb70d20092d125896865184b19a0d5af38cef5b049dfe285af725,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_22.json,5a729bd7d975ba4eaf0a622631ee101a58575f3d4f2b958de822b1d2fa37222e,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_23.json,771bbc7d26ebd8f4f2dd63b15c0058ee231684176740d8a9e06e9ada444b5cbb,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_24.json,3909bf85229ed5246ee63f084931ff13b36fc277e5e766cffb16aa97a7c62962,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_25.json,5cc16c650c12531dde9fc03a927d3e8cba4cf29e85429612d109bf1d8f67a3e5,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_26.json,edb90c3821f4b66151197acd7edbfd59fb98b49d2a7f63b8f2feeced816b9265,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_27.json,d0a701e15e69698a6b827d77f03cc333431736178c28968120a9cf217b55ed02,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_28.json,28189e60c836ac679e733de5d9b5616a7bcd796b5a717336256bc2a3f10b5cfd,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+production,results_real_cpp_k2/v6_shards/shard_29.json,95d517090920ba6f046da4bea1ec512f74940eb0fa29fef8315c5b42ba5361d9,.json,20,"('b2c/0/2/W_1D_step', ['hi_fl', 'hi_k1', 'hi_k2', 'lo_fl', 'lo_k1', 'lo_k2', 'w_fl', 'w_k1', 'w_k2'])"
+working_snapshot,summary.json,2e47a2c7c181fcf1877eb8535941bdc8d76e050a374662302ef8d49ddd9cff32,.json,0,
+working_snapshot,trials.csv,9529167654ae26fe2b0a1b4d162b283ffdb0a5d2cb7b9e93fbad1d73a519117f,.csv,1,"('det,mu,obs,reg,trial,method,margin_1s,lo_2s,hi_2s,width_2s,ref_hat,true_delta,excl_1s,excl_2s,cov_2s,empty\r', [])"
+working_snapshot,cross_moment_cells.csv,e424536a6e902bbf74103d2af41ff166d34903e5d4a02cfc287a3c9371b731b3,.csv,1,"('test,view,mu,error_direct,obs,n_test,pilot_direct,pilot_M,pilot_S,pilot_B,pilot_interaction,pilot_BplusInteraction,pilot_v9_max_error,test_M,test_pct,test_first_only,error_B,error_BplusInteraction', [])"
+working_snapshot,cross_moment_summary.json,ffd8b0ce856909ba547d7a4a8e0696fc2232a950b69dccc5e35d8447350e3cfd,.json,0,
+working_snapshot,audit_templates.json,49bb513fc62e1ed65a8ddc5c355d326c13d30bfc114004f9fe4f0487ac7fdda2,.json,0,
+working_snapshot,broad_summary.csv,446e52954d525439e25a4e70094d92e93e6b62838f4a21157ae7b42d563bbfcb,.csv,1,"('view,mu,obs,k,prev_constant,online_prior,online_readout,positive,quadratic,readout,readout_wins,readout_losses,readout_gain,gain_q10,gain_q90,selected_lo,selected_hi', [])"
+working_snapshot,guard_summary.csv,5dc1a3452c210c5448cd516fb20a28c2fdd1ab94c3db07db103af80ba141092c,.csv,1,"('cell,obs,k,old,w_mean,vs_k1_pct,cov,fallback_count', [])"
+working_snapshot,manifest.json,8aa993857267b3ec34b397edc183af07cfb1dbe37109db9cb5551fdd84dcf639,.json,0,
+working_snapshot,synthetic.json,6e673c7f14e56808981f2565725b55cfd75e9726cf138bd6887862c903e4c228,.json,0,
+working_snapshot,template_summary.csv,3d88d179a5e3d03a10e4f21810c4f7b4ca5611770d340b4161da22ef11210e34,.csv,1,"('view,mu,obs,alpha,single,paired,wins,gain_pct,gain_min,gain_q10,gain_q90,gain_max,hit', [])"
+working_snapshot,unchanged.json,5647f1779b78fab6946ea7d0c46556dfb236269c7929db43388afa25646ff37a,.json,0,
+working_snapshot,real_cpp_final_closures.json,bf1b545f74cd3b5d2941e13cd675670fb3a4cf652c36d0992613b48c19a0ee40,.json,0,
+working_snapshot,real_cpp_fw_cert_exact.json,425e0b4ad4f4fb2ae3753ec7b6c4e087734310580cfd326086f78a88d6ae4d06,.json,0,
+working_snapshot,real_cpp_hllhc_phase2_puppi_benchmark.json,35f8dddff8b40820bd4e65a15960b4317ebef64e781b85d13111a3e6404cbe93,.json,0,
+working_snapshot,real_cpp_k2_delphes_showdown.json,82d2fd5ed0f52d696e5a9dff602b2f4084c48472636367765732d098559397c6,.json,5,"('regimes/R1_Real_Closure/summary', ['W1_ibu_mean', 'W1_mm_mean', 'W1_of_mean', 'cov_ibu_pw10', 'cov_ibu_sim10', 'cov_k1_pw10', 'cov_k1_sim10', 'cov_l2w1_pw10', 'cov_l2w1_sim10', 'cov_lqm_pw10', 'cov_lqm_sim10', 'cov_of_pw10'])"
+working_snapshot,real_cpp_modern_baselines.json,2d81353fa851f2869deccfab2d44d06f179616d69b04c03a5bbaf9ac82088827,.json,0,
+working_snapshot,real_cpp_p0_p1_closure.json,6060276a3e23b3bab4c6bd5ab72e76b0f10f57a213f353dcce670561e174416b,.json,0,
+working_snapshot,real_cpp_p0_p1_p2_ult_audit.json,513b3e6656eedf46d909b257ee608e3f6274ab9b34b7eb7b2ab62e0d058a61b9,.json,0,
+working_snapshot,real_cpp_profli_part2_3.json,8685326bf1517c67058fdfadff6ec902a48a88b6f4ac7ed2b725f27f4bb068ba,.json,0,
+working_snapshot,real_cpp_q4_info_limit_audit.json,7bdaa616967e37d0b8792dd4c289ef16242b9416b2e4c92376395c896a220a0d,.json,0,
+working_snapshot,real_cpp_step1_autopsy_and_obs_k2.json,af912cee7ef92147e1cb00277d6054db82f6ff7d92464289ff6da5e9611ee85f,.json,0,
+working_snapshot,real_cpp_step1_null_coverage.json,b6b24ac62cba3e1fb837c60792f9d3542d7f0114cb7d610d9758920bb31a621e,.json,0,
+working_snapshot,real_cpp_strict_lb_and_external_baselines.json,af2349d341036bae895739f5db8437ed7165986a4abdd207ddb1dec18154cfaf,.json,0,
+working_snapshot,real_cpp_v10_selective_resimulation.json,e0afec4a5c103ffc43201ec8c3b951861b1ce218b46bae6f63081eebd1a8366d,.json,0,
+working_snapshot,real_cpp_v3_final_audit.json,c66b75e70d9d0010aba5d59f46bf75c2f7c72ac4ec7e1219adf3653f8e7f257d,.json,0,
+working_snapshot,real_cpp_v6_profli_closures.json,1aef7327d3ee157637870bf9d582579764a9e15d6bf9ec040e8fbc5f85b5e5ac,.json,0,
+working_snapshot,real_cpp_v7_prl_polish.json,ef5fcc85a58004aee045e117fc4507756639761b2d6af956f7da661609590a30,.json,0,
+working_snapshot,real_cpp_v8_s7_and_100tr_excl.json,19f564c9126925ef3b48c7711ff6f0dc54277512847543a3d3a46cc1e684b7b3,.json,0,
+working_snapshot,real_cpp_v9_geant4_closure.json,a8a20790bc7cfc5e3ac71c1ed09254ef8f1eb993932c7bac320f4026c848d4ba,.json,0,
+working_snapshot,real_cpp_witness_truth_genparticle_autopsy.json,be84204483341d4cfb3b26a655b3ddd207f79aa08e4b85423c3d4dd4acc10858,.json,0,
+working_snapshot,archive_sha256.json,dbcc5059f08f3cb5e4eae1d255144f0b039c4d0dde7157cb2716b0697c5badf8,.json,0,
+working_snapshot,real_cpp_final_closures.json,bf1b545f74cd3b5d2941e13cd675670fb3a4cf652c36d0992613b48c19a0ee40,.json,0,
+working_snapshot,real_cpp_fw_cert_exact.json,425e0b4ad4f4fb2ae3753ec7b6c4e087734310580cfd326086f78a88d6ae4d06,.json,0,
+working_snapshot,real_cpp_hllhc_phase2_puppi_benchmark.json,35f8dddff8b40820bd4e65a15960b4317ebef64e781b85d13111a3e6404cbe93,.json,0,
+working_snapshot,real_cpp_k2_delphes_showdown.json,82d2fd5ed0f52d696e5a9dff602b2f4084c48472636367765732d098559397c6,.json,5,"('regimes/R1_Real_Closure/summary', ['W1_ibu_mean', 'W1_mm_mean', 'W1_of_mean', 'cov_ibu_pw10', 'cov_ibu_sim10', 'cov_k1_pw10', 'cov_k1_sim10', 'cov_l2w1_pw10', 'cov_l2w1_sim10', 'cov_lqm_pw10', 'cov_lqm_sim10', 'cov_of_pw10'])"
+working_snapshot,real_cpp_modern_baselines.json,2d81353fa851f2869deccfab2d44d06f179616d69b04c03a5bbaf9ac82088827,.json,0,
+working_snapshot,real_cpp_p0_p1_closure.json,6060276a3e23b3bab4c6bd5ab72e76b0f10f57a213f353dcce670561e174416b,.json,0,
+working_snapshot,real_cpp_p0_p1_p2_ult_audit.json,513b3e6656eedf46d909b257ee608e3f6274ab9b34b7eb7b2ab62e0d058a61b9,.json,0,
+working_snapshot,real_cpp_profli_part1.json,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,unparsed,0,
+working_snapshot,real_cpp_profli_part2_3.json,8685326bf1517c67058fdfadff6ec902a48a88b6f4ac7ed2b725f27f4bb068ba,.json,0,
+working_snapshot,real_cpp_q4_info_limit_audit.json,7bdaa616967e37d0b8792dd4c289ef16242b9416b2e4c92376395c896a220a0d,.json,0,
+working_snapshot,real_cpp_step1_autopsy_and_obs_k2.json,af912cee7ef92147e1cb00277d6054db82f6ff7d92464289ff6da5e9611ee85f,.json,0,
+working_snapshot,real_cpp_step1_null_coverage.json,b6b24ac62cba3e1fb837c60792f9d3542d7f0114cb7d610d9758920bb31a621e,.json,0,
+working_snapshot,real_cpp_strict_lb_and_external_baselines.json,af2349d341036bae895739f5db8437ed7165986a4abdd207ddb1dec18154cfaf,.json,0,
+working_snapshot,real_cpp_v3_final_audit.json,c66b75e70d9d0010aba5d59f46bf75c2f7c72ac4ec7e1219adf3653f8e7f257d,.json,0,
+working_snapshot,real_cpp_v6_profli_closures.json,1aef7327d3ee157637870bf9d582579764a9e15d6bf9ec040e8fbc5f85b5e5ac,.json,0,
+working_snapshot,real_cpp_v7_prl_polish.json,ef5fcc85a58004aee045e117fc4507756639761b2d6af956f7da661609590a30,.json,0,
+working_snapshot,real_cpp_v8_s7_and_100tr_excl.json,19f564c9126925ef3b48c7711ff6f0dc54277512847543a3d3a46cc1e684b7b3,.json,0,
+working_snapshot,real_cpp_witness_truth_genparticle_autopsy.json,be84204483341d4cfb3b26a655b3ddd207f79aa08e4b85423c3d4dd4acc10858,.json,0,

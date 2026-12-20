@@ -1,0 +1,30 @@
+{
+  "n_crn": 12000,
+  "B": 0.376,
+  "delta_crn": 0.005,
+  "D_max_cap": 0.5,
+  "D_obs_max": 0.253234504645295,
+  "N_obs_max": 0.5032241097615405,
+  "n_exception": 0,
+  "exception_hi": 0.009073298656566217,
+  "n_scale": 2000,
+  "alpha_calibration": 0.01,
+  "scope": "good-pair radii plus oscillation on exceptions, betting used for CI",
+  "mean_D_emp": 0.009073466700252995,
+  "sd_D_emp": 0.00916276707514238,
+  "eps2_P0_raw": 0.0952547463397651,
+  "eps2_P_raw_plugin": 0.11188684963169948,
+  "eps2_P_prev_3SE": 0.11015653795539249,
+  "maurer_pontil_EB": {
+    "muD_ucb": 0.010056009109557631,
+    "sdD_ucb": 0.020980296479308172,
+    "eps2_P_cert": 0.1339574581192757,
+    "eps1_P_cert": 0.10767325031298358
+  },
+  "exact_betting_supermartingale": {
+    "muD_ucb": 0.00948178483941739,
+    "sdD_ucb": 0.01589477084357285,
+    "eps2_P_cert": 0.12433108491684926,
+    "eps1_P_cert": 0.10489683479551849
+  }
+}

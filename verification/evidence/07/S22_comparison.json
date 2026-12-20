@@ -1,0 +1,29 @@
+{
+  "archive": "3512718b6f207157dba5517bb7f0abcd385114afc4611bd45376dbb995774200",
+  "replay": "9529167654ae26fe2b0a1b4d162b283ffdb0a5d2cb7b9e93fbad1d73a519117f",
+  "rows": 60000,
+  "changed": {
+    "margin_1s": 0,
+    "lo_2s": 0,
+    "hi_2s": 0,
+    "width_2s": 0,
+    "ref_hat": 0,
+    "true_delta": 0,
+    "excl_1s": 0,
+    "excl_2s": 0,
+    "cov_2s": 0,
+    "empty": 0
+  },
+  "max_abs": {
+    "margin_1s": 0.0,
+    "lo_2s": 0.0,
+    "hi_2s": 0.0,
+    "width_2s": 0.0,
+    "ref_hat": 0.0,
+    "true_delta": 0.0,
+    "excl_1s": 0.0,
+    "excl_2s": 0.0,
+    "cov_2s": 0.0,
+    "empty": 0.0
+  }
+}

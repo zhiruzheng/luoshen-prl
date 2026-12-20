@@ -1,0 +1,7 @@
+{
+  "shards": 60,
+  "trial_widths": 105600,
+  "cells": 1056,
+  "max_numeric_error": 0.0,
+  "old_per_trial_endpoints": false
+}

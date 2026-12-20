@@ -1,0 +1,11 @@
+{
+  "scope": "instrumentation_only",
+  "events": 5,
+  "views": 420,
+  "production_tier": null,
+  "identity": "83dcc364bf5423ffbe7d21ad78bc66e08db9d45a807aebef029c240b8220930d",
+  "response": "31bf06b875c6fc00daf7daab9efa6d2cd0bab63e4ca16593c24dab3d3c03f77d",
+  "zero_pileup": "unchanged",
+  "gain_with_occupancy": null,
+  "note": "Existing detector check only. Repeated views of five events cannot measure a width gain."
+}

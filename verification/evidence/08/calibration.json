@@ -1,0 +1,24 @@
+{
+  "mu": 45.70901383669213,
+  "raw_mean": 45.80678010993969,
+  "n": 47999,
+  "changed": 141,
+  "raw_sd": 22.315614504926998,
+  "sigma_m": 21.580220139446467,
+  "sigma_zeta": 5.493511837875526,
+  "sigma_det": 5.914429872438507,
+  "original_chi2": {
+    "0.376": 3.484661648458296,
+    "0.465": 4.239757554900409
+  },
+  "original_KL": {
+    "0.376": 3.6030972675750763,
+    "0.465": 4.455958056974496
+  },
+  "source_files": {
+    "nom_monash_k2.npz": "8a785ab4c6dcc6f9cfb022b4b9431d0835cef5947b247ac9149e6833fc4ca322",
+    "real_cpp_strict_lb_and_external_baselines.json": "af2349d341036bae895739f5db8437ed7165986a4abdd207ddb1dec18154cfaf",
+    "real_cpp_q4_info_limit_audit.json": "7bdaa616967e37d0b8792dd4c289ef16242b9416b2e4c92376395c896a220a0d"
+  },
+  "clipped_f64": "74ea8d2f797b4c0a6ee100f1b14dabda39c84190424be00f95771695d00dfdcc"
+}

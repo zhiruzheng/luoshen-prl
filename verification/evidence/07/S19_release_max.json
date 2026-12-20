@@ -1,0 +1,9 @@
+{
+  "w_mean": 0.018534496235730558,
+  "w_sd": 0.026508062951479505,
+  "cov": 0,
+  "excl_1s": 2,
+  "excl_2s": 2,
+  "eta_cert_vs_k1_pct": 39.32617767244295,
+  "changed_exclusion_cells": 24
+}

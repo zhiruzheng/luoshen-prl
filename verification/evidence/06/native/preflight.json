@@ -1,0 +1,19 @@
+{
+  "controls": [
+    {
+      "channel": "p",
+      "pilot": 4,
+      "certified": 24,
+      "fit": 187,
+      "evaluation": 563
+    },
+    {
+      "channel": "c",
+      "pilot": 4,
+      "certified": 24,
+      "fit": 187,
+      "evaluation": 563
+    }
+  ],
+  "estimator": "9a365e3b065e9e369e3ba3403c890ff2e10f1a3a73d3720a8121218b2460b404"
+}

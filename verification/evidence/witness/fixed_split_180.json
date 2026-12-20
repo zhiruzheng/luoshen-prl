@@ -1,0 +1,9 @@
+{
+  "cut": 180,
+  "n_fit": 107996,
+  "n_test": 179989,
+  "overlap_uid": 0,
+  "shared_X6": 0,
+  "train": "6afd8b6d1a8306ca026c7a0e3dac4603d61397fa399e2aac7ec450b8761c75e2",
+  "test": "d6f43c13fc74550c31df868fed10688b4954747b3b28110e5121e2856b55ce69"
+}

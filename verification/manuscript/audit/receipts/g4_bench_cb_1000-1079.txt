@@ -1,0 +1,79 @@
+    // -------------------------------------------------------------------------
+    if (mode == "bench_cb") {
+        std::string in_hepmc = argv[2];
+        std::string mb_path = argv[3];
+        double c_hcal = std::stod(argv[4]);
+        long base_seed = std::stol(argv[5]);
+        auto mb_lib = loadMinBiasLibrary(mb_path, 0, 0);
+        if (mb_lib.empty()) {
+            std::cerr << "Failed to load MB lib\n";
+            return 1;
+        }
+        std::vector<ShowerSnapshot> snaps;
+        HepMC::IO_GenEvent ascii_in(in_hepmc, std::ios::in);
+        double cs_sum = 0.0;
+        int n_hs = 10;
+        for (int ie = 0; ie < n_hs; ++ie) {
+            HepMC::GenEvent* hevt = ascii_in.read_next_event();
+            if (!hevt) break;
+            double unit_to_gev = (hevt->momentum_unit() == HepMC::Units::MEV) ? 0.001 : 1.0;
+            g_current_primaries.clear();
+            for (auto it = hevt->particles_begin(); it != hevt->particles_end(); ++it) {
+                const auto* p = *it;
+                if (p->status() != 1) continue;
+                int pdg = p->pdg_id();
+                int apdg = std::abs(pdg);
+                if (apdg == 12 || apdg == 14 || apdg == 16) continue;
+                const auto& mom = p->momentum();
+                double px = mom.px() * unit_to_gev, py = mom.py() * unit_to_gev, pz = mom.pz() * unit_to_gev, e = mom.e() * unit_to_gev;
+                double pt = std::hypot(px, py);
+                double pm = std::sqrt(px * px + py * py + pz * pz);
+                if (pm <= 1e-6) continue;
+                double eta = 0.5 * std::log(std::max(1e-12, pm + pz) / std::max(1e-12, pm - pz));
+                if (std::abs(eta) >= 2.8 || pt <= 0.10) continue;
+                double phi = std::atan2(py, px);
+                int q3 = 0;
+                if (auto* pdef = ptbl->FindParticle(pdg)) q3 = static_cast<int>(std::llround(3.0 * pdef->GetPDGCharge()));
+                g_current_primaries.push_back({pdg, px, py, pz, e, pt, eta, phi, q3});
+            }
+            delete hevt;
+            auto tg0 = std::chrono::steady_clock::now();
+            seedGeant4(static_cast<uint64_t>(base_seed), static_cast<uint64_t>(2 * ie + 1));
+            runManager->BeamOn(1);
+            cs_sum += std::chrono::duration<double>(std::chrono::steady_clock::now() - tg0).count();
+            snaps.push_back(captureSnapshot(splitmix64(static_cast<uint64_t>(base_seed) ^ static_cast<uint64_t>(ie + 1))));
+        }
+        double cs_mean = cs_sum / std::max(1, (int)snaps.size());
+        std::cout << std::fixed << std::setprecision(6);
+        std::cout << "BENCH_CS_MEAN_SEC=" << cs_mean << " N_HS=" << snaps.size() << "\n";
+        std::mt19937_64 rng(20261219ULL);
+        int n_reps = 200;
+        volatile double sink = 0.0;
+        PileupOverlay empty_ov;
+        for (int mu : {0, 40, 140, 200}) {
+            std::vector<double> dts;
+            dts.reserve(n_reps);
+            for (int r = 0; r < n_reps; ++r) {
+                const auto& sp = snaps[r % snaps.size()];
+                auto t0 = std::chrono::steady_clock::now();
+                PileupOverlay ov = (mu > 0) ? samplePileupOverlay(static_cast<double>(mu), mb_lib.size(), rng) : empty_ov;
+                Jet6D cj, pj;
+                reconstructFromSnapshot(sp, mb_lib, ov, c_hcal, 1.0, mu > 0, cj, pj);
+                double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+                dts.push_back(dt);
+                sink += cj.mass + pj.mass;
+            }
+            double mean = 0.0, sq = 0.0;
+            for (double v : dts) mean += v;
+            mean /= dts.size();
+            for (double v : dts) sq += (v - mean) * (v - mean);
+            double sd = std::sqrt(sq / std::max(1, (int)dts.size() - 1));
+            std::cout << "BENCH_CB_MU=" << mu
+                      << " MEAN_MS=" << (mean * 1000.0)
+                      << " SD_MS=" << (sd * 1000.0)
+                      << " RATIO_PCT_VS_6806=" << (100.0 * mean / 6.806244)
+                      << "\n";
+        }
+        std::cout << "SINK=" << sink << "\n";
+        return 0;
+    }

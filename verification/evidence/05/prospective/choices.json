@@ -1,0 +1,111 @@
+{
+  "choices": [
+    {
+      "B": 0.376,
+      "arm": "Jensen",
+      "sign": 1,
+      "threshold": 0.12867668175369634
+    },
+    {
+      "B": 0.376,
+      "arm": "Jensen",
+      "sign": -1,
+      "threshold": 0.12979984469120923
+    },
+    {
+      "B": 0.376,
+      "arm": "zero",
+      "sign": 1,
+      "threshold": 0.10540559255688832
+    },
+    {
+      "B": 0.376,
+      "arm": "zero",
+      "sign": -1,
+      "threshold": 0.106245756708301
+    },
+    {
+      "B": 0.376,
+      "arm": "capped",
+      "sign": 1,
+      "threshold": 0.10541748282057954
+    },
+    {
+      "B": 0.376,
+      "arm": "capped",
+      "sign": -1,
+      "threshold": 0.10484750329728097
+    },
+    {
+      "B": 0.376,
+      "arm": "projected",
+      "sign": 1,
+      "threshold": 0.10541748282057954
+    },
+    {
+      "B": 0.376,
+      "arm": "projected",
+      "sign": -1,
+      "threshold": 0.10484750329728097
+    },
+    {
+      "B": 0.465,
+      "arm": "Jensen",
+      "sign": 1,
+      "threshold": 0.10223896668471527
+    },
+    {
+      "B": 0.465,
+      "arm": "Jensen",
+      "sign": -1,
+      "threshold": 0.10231378850864693
+    },
+    {
+      "B": 0.465,
+      "arm": "zero",
+      "sign": 1,
+      "threshold": 0.08515078379311863
+    },
+    {
+      "B": 0.465,
+      "arm": "zero",
+      "sign": -1,
+      "threshold": 0.08599093625338528
+    },
+    {
+      "B": 0.465,
+      "arm": "capped",
+      "sign": 1,
+      "threshold": 0.08514489817932983
+    },
+    {
+      "B": 0.465,
+      "arm": "capped",
+      "sign": -1,
+      "threshold": 0.08482182409468349
+    },
+    {
+      "B": 0.465,
+      "arm": "projected",
+      "sign": 1,
+      "threshold": 0.08514489817932983
+    },
+    {
+      "B": 0.465,
+      "arm": "projected",
+      "sign": -1,
+      "threshold": 0.08482182409468349
+    }
+  ],
+  "seed": 20261217,
+  "n": 71998,
+  "eval": 47998,
+  "fit": "ce2f000b63f7cae395a7b8230ae19036cd6d41eb467a0fddec440a3aea2587f8",
+  "tune": "649394675e027beaaaa72870c92d3935271cc87d0ceb37b41a64ac2ed9017f6d",
+  "evaluate": "14021bdcafd727b24a5c906a0cec11f63f08f948ba838ea6c7ceb93b612118a7",
+  "alpha": 0.05,
+  "delta": 0.003125,
+  "source": "62add173280e37aae8f438033cfc61ea72418874f069ee6808de5dacd4a87936",
+  "data_noise": false,
+  "transport": false
+}

@@ -1,0 +1,16 @@
+{
+  "bytes": 348304272,
+  "rows": 20000,
+  "segments": 40,
+  "distinct_records": 18207,
+  "repeated_records": 1793,
+  "empty_raw": 1794,
+  "counts": {
+    "nE": 928.6308000000001,
+    "nH": 175.77185,
+    "nEchs": 897.7495499999999,
+    "nHchs": 172.74949999999998
+  },
+  "record_order": "mb_000 through mb_039, 500 each, from numerical worker suffix, merge glob and task 3701",
+  "merge_source_sha256": "ceadb09839192c87c0c63091c670ea06a1dd4bef42d4212d4a9b28d9bb6203b8"
+}

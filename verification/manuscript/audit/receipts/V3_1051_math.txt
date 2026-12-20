@@ -1,0 +1,84 @@
+import os, json, numpy as np
+os.environ["OMP_NUM_THREADS"]="1"
+from concurrent.futures import ProcessPoolExecutor
+from scipy.stats import t as sp_t
+from inpac_certifier_core import C2FlatAdditiveSpline, certify_archival_s1_coupled, certify_unified_k2
+
+d_nom = np.load("prod_data/nom_monash_k2.npz")
+X_nom, Y1_nom, Y2_nom = d_nom["X"].astype(float), d_nom["Y1"].astype(float), d_nom["Y2"].astype(float)
+sd_y = np.maximum(np.std(Y1_nom, axis=0, ddof=1), 1e-6)
+d_clos = np.load("prod_data/obs_closure_monash.npz")
+d_a14 = np.load("prod_data/obs_a14.npz")
+d_hw = np.load("prod_data/obs_herwig7.npz")
+d_hw_jes = np.load("prod_data/obs_herwig7_jes25.npz")
+d_zw = np.load("prod_data/obs_zw_signal.npz")
+rng_mix = np.random.default_rng(20261216)
+n_zw = min(len(d_zw["X"]), 2400); n_bg = min(int(round(n_zw*0.85/0.15)), len(d_clos["X"]))
+p_bg, p_zw = rng_mix.permutation(len(d_clos["X"]))[:n_bg], rng_mix.permutation(len(d_zw["X"]))[:n_zw]
+Y_bsm = np.vstack([d_clos["Y"][p_bg], d_zw["Y"][p_zw]]).astype(float)
+Y_bsm = Y_bsm[rng_mix.permutation(len(Y_bsm))]
+
+pools = {
+    "R1_Real_Closure": d_clos["Y"].astype(float),
+    "R2_Real_A14": d_a14["Y"].astype(float),
+    "R3_Real_Herwig7": d_hw["Y"].astype(float),
+    "R4_Real_BoostedW_BSM": Y_bsm,
+    "R5_Real_Herwig7_JES25": d_hw_jes["Y"].astype(float),
+}
+p0 = json.loads(open("results_real_cpp_k2/real_cpp_p0_p1_closure.json").read())
+s5 = json.loads(open("results_real_cpp_k2/real_cpp_k2_delphes_showdown.json").read())
+eps1_0, eps2_0 = s5["meta"]["crn_jes25"]["eps1_cert"], s5["meta"]["crn_jes25"]["eps2_cert"]
+eps1_p, eps2_p = p0["R5_strict_P0_to_P_CRN"]["eps1_P_cert"], p0["R5_strict_P0_to_P_CRN"]["eps2_P_cert"]
+
+specs = [
+    ("R1_Real_Closure", "R1_Real_Closure", 0.376, 0.0, 0.0, 0.05),
+    ("R2_Real_A14", "R2_Real_A14", 0.376, 0.0, 0.0, 0.05),
+    ("R3_Real_Herwig7", "R3_Real_Herwig7", 0.376, 0.0, 0.0, 0.05),
+    ("R4_Real_BoostedW_BSM", "R4_Real_BoostedW_BSM", 0.465, 0.0, 0.0, 0.05),
+    ("R5_Real_Herwig7_JES25", "R5_Real_Herwig7_JES25", 0.376, eps1_0, eps2_0, 0.05),
+    ("R5_strict_P0_to_P_CRN", "R5_Real_Herwig7_JES25", 0.376, eps1_p, eps2_p, 0.045),
+]
+t_crit = float(sp_t.ppf(0.975, df=19))
+out = {}
+for key, rname, B, e1, e2, apw in specs:
+    w1s, w2s = [], []
+    Yp = pools[rname]
+    for tr in range(20):
+        rng = np.random.default_rng(10000 + 137 * tr + (sum(ord(c) for c in rname) % 997))
+        p_nom = rng.permutation(len(X_nom)); p_obs = rng.permutation(len(Yp))
+        idx32, idx16, idxQ = p_nom[:32000], p_nom[:16000], p_obs[:12000]
+        X16, Y1_16, Y2_16 = X_nom[idx16], Y1_nom[idx16], Y2_nom[idx16]
+        X32, Y32 = X_nom[idx32], Y1_nom[idx32]
+        Yq = Yp[idxQ]
+        h16 = np.clip(X16[:,0], 0, 160.0)/160.0
+        h32 = np.clip(X32[:,0], 0, 160.0)/160.0
+        fam = C2FlatAdditiveSpline.create(Y1_16[:4000], n_inner_per_dim=(14,5,8,8,6,4), sd_y=sd_y)
+        A0_1t, A1_1t, A2_1t = fam.design_mats(Y1_16[:4000], True)
+        A0_2t, _, _ = fam.design_mats(Y2_16[:4000], False)
+        A0_1c, _, _ = fam.design_mats(Y1_16[4000:], False)
+        A0_2c, _, _ = fam.design_mats(Y2_16[4000:], False)
+        A0_qt, A1_qt, _ = fam.design_mats(Yq[:3000], True)
+        A0_qc, A1_qc, _ = fam.design_mats(Yq[3000:], True)
+        gk2 = fam.precompute_training_gram_k2(A0_1t, A0_2t, A1_1t, A2_1t)
+        A0_s1t, A1_s1t, A2_s1t = fam.design_mats(Y32[:8000], True)
+        A0_s1c, _, _ = fam.design_mats(Y32[8000:], False)
+        gk1 = fam.precompute_training_gram_k1(A0_s1t, A1_s1t, A2_s1t)
+        br2 = fam.fit_paired_bridge(h16[:4000], A0_1t, A0_2t, A0_qt, A1_qt, gk2, B=B, eps1=e1, eps2=e2, transport_mode="auto", m_cert=12000, nQ_cert=9000, alpha=apw)
+        gqt, gsqt = fam.eval_val_and_grad_sq(A0_qt, A1_qt, br2["w"])
+        gqc, gsqc = fam.eval_val_and_grad_sq(A0_qc, A1_qc, br2["w"])
+        c2 = certify_unified_k2("chi2_zeroslack", X16[4000:], h16[4000:], A0_1c@br2["w"], A0_2c@br2["w"], gqc, gsqc, X16[:4000], h16[:4000], A0_1t@br2["w"], A0_2t@br2["w"], gqt, gsqt, br2["g_range"], br2["L_g"], br2["beta_g"], B, e1, e2, transport_mode=br2["mode"], alphas=(apw,), h_bounds=(0.0,1.0))[apw]
+        br1 = fam.fit_s1_bridge(h32[:8000], A0_s1t, A0_qt, A1_qt, gk1, B=B, eps1=e1, eps2=e2, transport_mode="auto", m_cert=24000, nQ_cert=9000, alpha=apw)
+        gqt1, gsqt1 = fam.eval_val_and_grad_sq(A0_qt, A1_qt, br1["w"])
+        gqc1, gsqc1 = fam.eval_val_and_grad_sq(A0_qc, A1_qc, br1["w"])
+        c1 = certify_archival_s1_coupled("chi2_zeroslack", h32[8000:], A0_s1c@br1["w"], gqc1, gsqc1, h32[:8000], A0_s1t@br1["w"], gqt1, gsqt1, br1["g_range"], br1["L_g"], br1["beta_g"], B, e1, e2, transport_mode=br1["mode"], alphas=(apw,), h_bounds=(0.0,1.0))[apw]
+        w1s.append((c1["hi"]-c1["lo"])*160.0); w2s.append((c2["hi"]-c2["lo"])*160.0)
+    w1a, w2a = np.array(w1s), np.array(w2s)
+    df = w1a - w2a; dm = float(df.mean()); se = float(df.std(ddof=1)/np.sqrt(20))
+    out[key] = {"mean_k1_GeV": float(w1a.mean()), "mean_k2_GeV": float(w2a.mean()), "diff_mean_GeV": dm, "diff_se_GeV": se, "diff_ci95_GeV": [dm-t_crit*se, dm+t_crit*se], "rel_gain_pct": float((1.0-w2a.mean()/w1a.mean())*100.0), "wins_of_20": int(np.sum(df>0))}
+    print(f"{key:24s}: k1={w1a.mean():.2f} -> k2={w2a.mean():.2f} | diff={dm:+.3f}+/-{se:.3f} [{dm-t_crit*se:+.2f},{dm+t_crit*se:+.2f}] | wins={out[key]['wins_of_20']}/20", flush=True)
+
+v3p = "results_real_cpp_k2/real_cpp_v3_final_audit.json"
+v3d = json.loads(open(v3p).read())
+v3d["paired_width_20tr"] = out
+open(v3p, "w").write(json.dumps(v3d, indent=2))
+print("UPDATED PAIRED WIDTHS WITH EXACT P0 SEEDS!")

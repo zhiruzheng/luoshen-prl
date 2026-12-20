@@ -1,0 +1,37 @@
+table,case,method,file,n,truth,width,hits,original_trial_endpoints,stored_count,count_source,archived_width,width_difference
+S5,R1_Real_Closure,k1,S56_seed_check_server.csv,20,45.68654124901893,7.626950414300151,20,unavailable,,width only,7.626950414304669,-4.517275442594837e-12
+S5,R1_Real_Closure,k2,S56_seed_check_server.csv,20,45.68654124901893,6.645676301956807,20,unavailable,20.0,P0/P1 separate aggregate fraction x 20,6.645676301963524,-6.717293388192047e-12
+S5,R2_Real_A14,k1,S56_seed_check_server.csv,20,44.243509762599636,7.598243850621861,20,unavailable,,width only,7.598243850618639,3.2223113066720543e-12
+S5,R2_Real_A14,k2,S56_seed_check_server.csv,20,44.243509762599636,6.6577311536452655,20,unavailable,20.0,P0/P1 separate aggregate fraction x 20,6.657731153669832,-2.4566126910485764e-11
+S5,R3_Real_Herwig7,k1,S56_seed_check_server.csv,20,45.56347295841401,7.708125728137661,20,unavailable,,width only,7.708125728148343,-1.0682121853733406e-11
+S5,R3_Real_Herwig7,k2,S56_seed_check_server.csv,20,45.56347295841401,6.729886520481744,20,unavailable,20.0,P0/P1 separate aggregate fraction x 20,6.72988652048396,-2.2160051571518125e-12
+S5,R4_Real_BoostedW_BSM,k1,S56_seed_check_server.csv,20,49.64591115179658,9.265117882378409,20,unavailable,,width only,9.26511788235208,2.6329161073590512e-11
+S5,R4_Real_BoostedW_BSM,k2,S56_seed_check_server.csv,20,49.64591115179658,7.997329048654748,20,unavailable,20.0,P0/P1 separate aggregate fraction x 20,7.997329048654905,-1.5631940186722204e-13
+S5,R5_Real_Herwig7_JES25,k1,S56_seed_check_server.csv,20,45.562280640915034,10.438303540147412,20,unavailable,,width only,10.438303540199055,-5.164224603504408e-11
+S5,R5_Real_Herwig7_JES25,k2,S56_seed_check_server.csv,20,45.562280640915034,9.783441199006536,20,unavailable,20.0,P0/P1 separate aggregate fraction x 20,9.783441199041746,-3.5210945270591765e-11
+S5,R5_strict_P0_to_P_CRN,k1,S56_paired_server.csv,20,45.562280640915034,11.343820325354185,20,unavailable,20,FC computed,11.343820325361154,-6.9686478809671826e-12
+S5,R5_strict_P0_to_P_CRN,k2,S56_paired_server.csv,20,45.562280640915034,10.750011970451144,20,unavailable,20,FC computed,10.750011970465554,-1.4409806681214832e-11
+S6,R1_Real_Closure,flci_nosplit,S56_external_server.csv,20,45.61912489053607,7.020983207842066,20,unavailable,20,computed aggregate,7.02098320783635,5.716316309190006e-12
+S6,R1_Real_Closure,flci_split,S56_external_server.csv,20,45.61912489053607,7.12202449010334,20,unavailable,20,computed aggregate,7.122024490098271,5.068834241228615e-12
+S6,R1_Real_Closure,k2,S56_seed_check_server.csv,20,45.68654124901893,6.645676301956807,20,unavailable,20,literal (invalid evidence),6.645676301963524,-6.717293388192047e-12
+S6,R1_Real_Closure,obu_coarse,S56_external_server.csv,20,45.61912489053607,1.7768257278113833,20,unavailable,20,computed aggregate,1.7768257278101003,1.2829737272568309e-12
+S6,R2_Real_A14,flci_nosplit,S56_external_server.csv,20,44.243509762599636,7.0647434305746,20,unavailable,20,computed aggregate,7.064743430569484,5.115907697472721e-12
+S6,R2_Real_A14,flci_split,S56_external_server.csv,20,44.243509762599636,7.135494738846734,20,unavailable,20,computed aggregate,7.135494738841556,5.17719200843203e-12
+S6,R2_Real_A14,k2,S56_seed_check_server.csv,20,44.243509762599636,6.6577311536452655,20,unavailable,20,literal (invalid evidence),6.657731153669832,-2.4566126910485764e-11
+S6,R2_Real_A14,obu_coarse,S56_external_server.csv,20,44.243509762599636,1.873028140171788,20,unavailable,20,computed aggregate,1.8730281401707842,1.0038636588660665e-12
+S6,R3_Real_Herwig7,flci_nosplit,S56_external_server.csv,20,45.56347295841401,7.08748669034149,20,unavailable,20,computed aggregate,7.087486690327724,1.3765877326932241e-11
+S6,R3_Real_Herwig7,flci_split,S56_external_server.csv,20,45.56347295841401,7.19407984607966,20,unavailable,20,computed aggregate,7.194079846065458,1.4201972931005002e-11
+S6,R3_Real_Herwig7,k2,S56_seed_check_server.csv,20,45.56347295841401,6.729886520481744,20,unavailable,20,literal (invalid evidence),6.72988652048396,-2.2160051571518125e-12
+S6,R3_Real_Herwig7,obu_coarse,S56_external_server.csv,20,45.56347295841401,1.954220979454116,20,unavailable,20,computed aggregate,1.9542209794541108,5.329070518200751e-15
+S6,R4_Real_BoostedW_BSM,flci_nosplit,S56_external_server.csv,20,49.545493842095134,8.65459578121036,20,unavailable,20,computed aggregate,8.654595781194974,1.538680294288497e-11
+S6,R4_Real_BoostedW_BSM,flci_split,S56_external_server.csv,20,49.545493842095134,8.745045422329053,20,unavailable,20,computed aggregate,8.745045422313776,1.5276668818842154e-11
+S6,R4_Real_BoostedW_BSM,k2,S56_seed_check_server.csv,20,49.64591115179658,7.997329048654748,20,unavailable,20,literal (invalid evidence),7.997329048654905,-1.5631940186722204e-13
+S6,R4_Real_BoostedW_BSM,obu_coarse,S56_external_server.csv,20,49.545493842095134,1.9973853364582648,20,unavailable,20,computed aggregate,1.9973853364571639,1.1008971512183052e-12
+S6,R5_Real_Herwig7_JES25,flci_nosplit,S56_external_server.csv,20,45.562280640915034,9.82247850338121,20,unavailable,20,computed aggregate,9.822478503376722,4.488853733164433e-12
+S6,R5_Real_Herwig7_JES25,flci_split,S56_external_server.csv,20,45.562280640915034,9.929415995114644,20,unavailable,20,computed aggregate,9.929415995110137,4.5066173015584354e-12
+S6,R5_Real_Herwig7_JES25,k2,S56_seed_check_server.csv,20,45.562280640915034,9.783441199006536,20,unavailable,20,literal (invalid evidence),9.783441199041746,-3.5210945270591765e-11
+S6,R5_Real_Herwig7_JES25,obu_coarse,S56_external_server.csv,20,45.562280640915034,10.964242446520881,20,unavailable,20,computed aggregate,10.96424240488378,4.163710087823347e-08
+S6,R5_strict_P0_to_P_CRN,flci_nosplit,S56_external_server.csv,20,45.562280640915034,10.74135000415439,20,unavailable,20,computed aggregate,10.741350004184152,-2.9762858844151197e-11
+S6,R5_strict_P0_to_P_CRN,flci_split,S56_external_server.csv,20,45.562280640915034,10.852167799149601,20,unavailable,20,computed aggregate,10.852167799180055,-3.0453861654677894e-11
+S6,R5_strict_P0_to_P_CRN,k2,S56_paired_server.csv,20,45.562280640915034,10.750011970451144,20,unavailable,20,literal (invalid evidence),10.750011970465554,-1.4409806681214832e-11
+S6,R5_strict_P0_to_P_CRN,obu_coarse,S56_external_server.csv,20,45.562280640915034,11.186626774686621,20,unavailable,20,computed aggregate,11.186626771936062,2.7505588917620116e-09

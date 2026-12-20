@@ -1,0 +1,27 @@
+{
+  "key": "f21_180_sim_00",
+  "plan": "confirmation",
+  "ordinal": 21,
+  "n": 3000,
+  "calls": 6000,
+  "elements": {
+    "X": 18000,
+    "Y": 18000,
+    "has": 6000,
+    "ptHat": 3000,
+    "Y2": 18000,
+    "has2": 3000
+  },
+  "source": "68c94be25460caee286d08d797e49aa5cd3a244699da575c0ba609bfa3a977e6",
+  "rerun": "68c94be25460caee286d08d797e49aa5cd3a244699da575c0ba609bfa3a977e6",
+  "same_hepmc": "382824d872c9b4c1bf99274b3a58373c206a184fd8d9bf4bae6e0c533b144ad3",
+  "matched": [
+    "X",
+    "Y",
+    "Y2",
+    "has",
+    "has2",
+    "ptHat"
+  ],
+  "secs": 44.34444636099943
+}

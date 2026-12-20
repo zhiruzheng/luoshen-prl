@@ -1,0 +1,22 @@
+{
+  "pilot_g4_20ev.py": {
+    "source_sha256": "883017920fe282dd9fc1b7fb4eee6c3910cec94160ebf814dd7f108c971bb17b",
+    "study_commands": [
+      "$BASE/gen_zjets_hepmc monash 20 99001 pilot_monash_20.hepmc"
+    ]
+  },
+  "build_and_smoke_v2.py": {
+    "source_sha256": "8fa2dc65e8c83f75b1231fd396fc554619cc741c5cc73b11a78399c81793f96b",
+    "study_commands": [
+      "./gen_minbias_hepmc 200 88001 smoke_mb_200.hepmc",
+      "./g4_cms_sim_v2 minbias smoke_mb_200.hepmc smoke_mb_200.bin 200 88101 $C_HCAL 1.0",
+      "./g4_cms_sim_v2 pair_pu pilot_monash_20.hepmc smoke_mb_200.bin smoke_pair_pu5.tsv 5 91001 $C_HCAL 1.0"
+    ]
+  },
+  "merge_mb20k.py": {
+    "source_sha256": "ceadb09839192c87c0c63091c670ea06a1dd4bef42d4212d4a9b28d9bb6203b8",
+    "study_commands": [
+      "cat mb_shards/mb_0*.bin > mb_lib_20k.bin"
+    ]
+  }
+}

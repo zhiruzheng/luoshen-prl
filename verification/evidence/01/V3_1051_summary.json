@@ -1,0 +1,10 @@
+{
+  "archive_sha256": "c66b75e70d9d0010aba5d59f46bf75c2f7c72ac4ec7e1219adf3653f8e7f257d",
+  "core_sha256": "7a94542de65022128842d8d5f7147ace56dc32173328dd265d4fdb4b62697a40",
+  "n_fields": 42,
+  "max_delta": 3.604672116352958e-10,
+  "max_vs_P0P1": 0.0,
+  "rows": 240,
+  "rows_matching_final_protocol": 200,
+  "native_endpoints_preserved": false
+}

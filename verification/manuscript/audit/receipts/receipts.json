@@ -1,0 +1,224 @@
+{
+  "steps": {
+    "855": {
+      "time": "2026-12-16T15:21:15Z",
+      "sha256": "e0e3cd7367d908634bc7f78274ee17f0cdf5ebeb369233fa98870bebb66a38b1",
+      "output": [
+        "  R1_Real_Closure        | W1: SingleMM(k=1)=0.169 vs PairedMM(k=2)=0.251 | W_win RMSE: k1=0.0009 vs k2=0.0029 | 20-tr SIM10=100% | meanM Decomp k1->k2: tot 7.63->6.65 (W_ID 6.46->5.35, W_det 0.00, W_MC 0.14->0.22, W_data 1.08)",
+        "  R2_Real_A14            | W1: SingleMM(k=1)=0.471 vs PairedMM(k=2)=0.485 | W_win RMSE: k1=0.0018 vs k2=0.0030 | 20-tr SIM10=100% | meanM Decomp k1->k2: tot 7.60->6.66 (W_ID 6.44->5.39, W_det 0.00, W_MC 0.14->0.22, W_data 1.05)",
+        "  R3_Real_Herwig7        | W1: SingleMM(k=1)=0.455 vs PairedMM(k=2)=0.428 | W_win RMSE: k1=0.0039 vs k2=0.0037 | 20-tr SIM10=100% | meanM Decomp k1->k2: tot 7.71->6.73 (W_ID 6.45->5.38, W_det 0.00, W_MC 0.12->0.21, W_data 1.14)",
+        "  R4_Real_BoostedW_BSM   | W1: SingleMM(k=1)=0.375 vs PairedMM(k=2)=0.372 | W_win RMSE: k1=0.0056 vs k2=0.0033 | 20-tr SIM10=100% | meanM Decomp k1->k2: tot 9.27->8.00 (W_ID 7.92->6.56, W_det 0.00, W_MC 0.15->0.24, W_data 1.20)",
+        "  R5_Real_Herwig7_JES25  | W1: SingleMM(k=1)=1.893 vs PairedMM(k=2)=1.878 | W_win RMSE: k1=0.0064 vs k2=0.0051 | 20-tr SIM10=100% | meanM Decomp k1->k2: tot 10.44->9.78 (W_ID 6.64->5.61, W_det 2.84, W_MC 0.13->0.21, W_data 1.12)"
+      ]
+    },
+    "996": {
+      "time": "2026-12-16T15:58:46Z",
+      "sha256": "dcb56e699ba8ed72ebbfb65ec437f3dfd050785032a6f767d7aa3ebd8af55b5e",
+      "output": [
+        "  R1_Real_Closure         : k1= 7.61 -> k2= 6.70 | diff=+0.913 +/- 0.061 GeV (95% CI [+0.79, +1.04]) | rel=+12.0% | wins=20/20",
+        "  R2_Real_A14             : k1= 7.60 -> k2= 6.55 | diff=+1.047 +/- 0.061 GeV (95% CI [+0.92, +1.18]) | rel=+13.8% | wins=20/20",
+        "  R3_Real_Herwig7         : k1= 7.70 -> k2= 6.66 | diff=+1.047 +/- 0.057 GeV (95% CI [+0.93, +1.17]) | rel=+13.6% | wins=20/20",
+        "  R4_Real_BoostedW_BSM    : k1= 9.31 -> k2= 7.99 | diff=+1.315 +/- 0.063 GeV (95% CI [+1.18, +1.45]) | rel=+14.1% | wins=20/20",
+        "  R5_Real_Herwig7_JES25   : k1=10.46 -> k2= 9.75 | diff=+0.703 +/- 0.047 GeV (95% CI [+0.60, +0.80]) | rel=+6.7% | wins=20/20",
+        "  R5_strict_P0_to_P_CRN   : k1=11.02 -> k2=10.38 | diff=+0.636 +/- 0.062 GeV (95% CI [+0.51, +0.77]) | rel=+5.8% | wins=19/20"
+      ]
+    },
+    "1051": {
+      "time": "2026-12-16T16:11:00Z",
+      "sha256": "c1b417079c0c4f185a579502af12a4b5292dbe65d34ad769609e17b5b22f8cbf",
+      "output": [
+        "R1_Real_Closure         : k1=7.63 -> k2=6.65 | diff=+0.981+/-0.042 [+0.89,+1.07] | wins=20/20",
+        "R2_Real_A14             : k1=7.60 -> k2=6.66 | diff=+0.941+/-0.068 [+0.80,+1.08] | wins=20/20",
+        "R3_Real_Herwig7         : k1=7.71 -> k2=6.73 | diff=+0.978+/-0.068 [+0.84,+1.12] | wins=20/20",
+        "R4_Real_BoostedW_BSM    : k1=9.27 -> k2=8.00 | diff=+1.268+/-0.075 [+1.11,+1.43] | wins=20/20",
+        "R5_Real_Herwig7_JES25   : k1=10.44 -> k2=9.78 | diff=+0.655+/-0.057 [+0.54,+0.77] | wins=20/20",
+        "R5_strict_P0_to_P_CRN   : k1=11.02 -> k2=10.43 | diff=+0.594+/-0.062 [+0.46,+0.72] | wins=19/20",
+        "UPDATED PAIRED WIDTHS WITH EXACT P0 SEEDS!"
+      ]
+    },
+    "1399": {
+      "time": "2026-12-17T08:47:03Z",
+      "sha256": "978777d39543b97871fc2471f89f4297e6ee494c86de118d09447fe14103153b",
+      "output": [
+        "  [R5 20-trial Strictly Non-Asymptotic Betting CRN (eps2=0.1201)]: k1=11.34 -> k2=10.75 GeV | diff=+0.594 +/- 0.070 GeV (95% CI [+0.45, +0.74]) | rel=+5.2% | wins=19/20 | cov k2=20/20 k1=20/20"
+      ]
+    },
+    "1441": {
+      "time": "2026-12-17T08:59:48Z",
+      "sha256": "15101aee5ae978b88a71fb672cbd8f9920f4764c5a2008343d18ecd9fb37b71e",
+      "output": [
+        "  R1_Real_Closure          | Luoshen(16kx2)= 6.65 (20/20) | FLCI-split(32kx1)= 7.12 (20/20, Luo -6.7%) | FLCI-noSplit(32kx1)= 7.02 (20/20, Luo -5.3%) | OBU-Coarse1D(32kx1)= 1.78 (20/20)",
+        "  R2_Real_A14              | Luoshen(16kx2)= 6.66 (20/20) | FLCI-split(32kx1)= 7.14 (20/20, Luo -6.7%) | FLCI-noSplit(32kx1)= 7.06 (20/20, Luo -5.8%) | OBU-Coarse1D(32kx1)= 1.87 (20/20)",
+        "  R3_Real_Herwig7          | Luoshen(16kx2)= 6.73 (20/20) | FLCI-split(32kx1)= 7.19 (20/20, Luo -6.5%) | FLCI-noSplit(32kx1)= 7.09 (20/20, Luo -5.0%) | OBU-Coarse1D(32kx1)= 1.95 (20/20)",
+        "  R4_Real_BoostedW_BSM     | Luoshen(16kx2)= 8.00 (20/20) | FLCI-split(32kx1)= 8.75 (20/20, Luo -8.6%) | FLCI-noSplit(32kx1)= 8.65 (20/20, Luo -7.6%) | OBU-Coarse1D(32kx1)= 2.00 (20/20)",
+        "  R5_Real_Herwig7_JES25    | Luoshen(16kx2)= 9.78 (20/20) | FLCI-split(32kx1)= 9.93 (20/20, Luo -1.5%) | FLCI-noSplit(32kx1)= 9.82 (20/20, Luo -0.4%) | OBU-Coarse1D(32kx1)=10.96 (20/20)",
+        "  R5_strict_P0_to_P_CRN    | Luoshen(16kx2)=10.75 (20/20) | FLCI-split(32kx1)=10.85 (20/20, Luo -0.9%) | FLCI-noSplit(32kx1)=10.74 (20/20, Luo --0.1%) | OBU-Coarse1D(32kx1)=11.19 (20/20)"
+      ]
+    },
+    "4213": {
+      "time": "2026-12-19T05:54:08Z",
+      "sha256": "1dd0c73c2884e821d7290e2d025e4b2d72ffe7a2e21689532065595d31f6003f",
+      "output": [
+        "BENCH_CS_MEAN_SEC=6.932590 N_HS=10",
+        "BENCH_CB_MU=0 MEAN_MS=3.101535 SD_MS=1.220749 RATIO_PCT_VS_6806=0.045569",
+        "BENCH_CB_MU=40 MEAN_MS=45.019903 SD_MS=10.262033 RATIO_PCT_VS_6806=0.661450",
+        "BENCH_CB_MU=140 MEAN_MS=144.578502 SD_MS=21.963178 RATIO_PCT_VS_6806=2.124204",
+        "BENCH_CB_MU=200 MEAN_MS=216.761915 SD_MS=29.206898 RATIO_PCT_VS_6806=3.184751"
+      ]
+    }
+  },
+  "submissions": [
+    {
+      "step": 3765,
+      "stamp": "2026-12-18T21:39:21Z",
+      "batch": 3,
+      "first": 0,
+      "last": 49,
+      "cluster": 41778282
+    },
+    {
+      "step": 3765,
+      "stamp": "2026-12-18T21:39:21Z",
+      "batch": 4,
+      "first": 0,
+      "last": 24,
+      "cluster": 41778283
+    },
+    {
+      "step": 3765,
+      "stamp": "2026-12-18T21:39:21Z",
+      "batch": 5,
+      "first": 0,
+      "last": 24,
+      "cluster": 41778284
+    },
+    {
+      "step": 3765,
+      "stamp": "2026-12-18T21:39:21Z",
+      "batch": 2,
+      "first": 0,
+      "last": 99,
+      "cluster": 41778285
+    },
+    {
+      "step": 3765,
+      "stamp": "2026-12-18T21:39:21Z",
+      "batch": 1,
+      "first": 0,
+      "last": 319,
+      "cluster": 41778286
+    },
+    {
+      "step": 3790,
+      "stamp": "2026-12-18T22:06:28Z",
+      "batch": 3,
+      "first": 0,
+      "last": 18,
+      "cluster": 41778334
+    },
+    {
+      "step": 3797,
+      "stamp": "2026-12-18T22:16:43Z",
+      "batch": 3,
+      "first": 19,
+      "last": 49,
+      "cluster": 41778349
+    },
+    {
+      "step": 3797,
+      "stamp": "2026-12-18T22:16:43Z",
+      "batch": 4,
+      "first": 0,
+      "last": 24,
+      "cluster": 41778350
+    },
+    {
+      "step": 3797,
+      "stamp": "2026-12-18T22:16:43Z",
+      "batch": 5,
+      "first": 0,
+      "last": 22,
+      "cluster": 41778351
+    },
+    {
+      "step": 3804,
+      "stamp": "2026-12-18T22:32:10Z",
+      "batch": 5,
+      "first": 23,
+      "last": 23,
+      "cluster": 41778368
+    },
+    {
+      "step": 3811,
+      "stamp": "2026-12-18T22:45:33Z",
+      "batch": 5,
+      "first": 24,
+      "last": 24,
+      "cluster": 41778381
+    },
+    {
+      "step": 3811,
+      "stamp": "2026-12-18T22:45:33Z",
+      "batch": 2,
+      "first": 0,
+      "last": 85,
+      "cluster": 41778382
+    },
+    {
+      "step": 3818,
+      "stamp": "2026-12-18T23:00:57Z",
+      "batch": 2,
+      "first": 86,
+      "last": 96,
+      "cluster": 41778397
+    },
+    {
+      "step": 3825,
+      "stamp": "2026-12-18T23:15:19Z",
+      "batch": 2,
+      "first": 97,
+      "last": 99,
+      "cluster": 41778418
+    },
+    {
+      "step": 3825,
+      "stamp": "2026-12-18T23:15:19Z",
+      "batch": 1,
+      "first": 100,
+      "last": 182,
+      "cluster": 41778419
+    },
+    {
+      "step": 3834,
+      "stamp": "2026-12-18T23:30:47Z",
+      "batch": 1,
+      "first": 183,
+      "last": 193,
+      "cluster": 41778445
+    },
+    {
+      "step": 3841,
+      "stamp": "2026-12-18T23:45:10Z",
+      "batch": 1,
+      "first": 194,
+      "last": 280,
+      "cluster": 41778466
+    },
+    {
+      "step": 3853,
+      "stamp": "2026-12-19T00:00:38Z",
+      "batch": 1,
+      "first": 281,
+      "last": 291,
+      "cluster": 41778482
+    },
+    {
+      "step": 3860,
+      "stamp": "2026-12-19T00:16:02Z",
+      "batch": 1,
+      "first": 292,
+      "last": 319,
+      "cluster": 41779148
+    }
+  ]
+}

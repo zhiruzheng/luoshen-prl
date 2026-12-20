@@ -1,0 +1,26 @@
+{
+  "baseline": "fb101e7dde8e9c13232e8f8deb654628190c24b2",
+  "counts": {
+    "pileup": 11,
+    "pool": 26,
+    "pristine": 124,
+    "production": 81,
+    "recovery": 1
+  },
+  "untransferred": [
+    "smoke_mb_200.hepmc"
+  ],
+  "sha": "36194bf566aeb81fb6cbe904f1acbfd0d92b210846c57d98a500c6af280d27b8",
+  "clean": true,
+  "python": "3.9.13",
+  "system": "Windows",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "torch": "2.8.0+cpu",
+    "matplotlib": "3.9.4",
+    "threadpoolctl": "3.6.0",
+    "xgboost": null
+  }
+}

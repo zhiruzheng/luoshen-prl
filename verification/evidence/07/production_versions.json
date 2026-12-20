@@ -1,0 +1,27 @@
+{
+  "run_inpac_v10_selective_pu.py": {
+    "sha": "990d01b467e8d2f93587f312915c31fc2eb2b0e7c7ca3206eb48a02dad481ea3",
+    "byte_equal_old": true,
+    "function_equal": {
+      "_run_block3_chunk": true,
+      "_merge_block3_chunks": true
+    }
+  },
+  "run_inpac_v9_geant4_closure.py": {
+    "sha": "c4c92ea48c937354882a741bee1518afe8b995f66ca973c5013dd67f29b5a1a1",
+    "byte_equal_old": false,
+    "function_equal": {
+      "df_extract_6d": true,
+      "absorbing_design_mats": true,
+      "safe_g_range": true
+    }
+  },
+  "real_cpp_v10_selective_resimulation.json": {
+    "sha": "e0afec4a5c103ffc43201ec8c3b951861b1ce218b46bae6f63081eebd1a8366d",
+    "byte_equal_archive": true
+  },
+  "real_cpp_v9_geant4_closure.json": {
+    "sha": "a8a20790bc7cfc5e3ac71c1ed09254ef8f1eb993932c7bac320f4026c848d4ba",
+    "byte_equal_archive": true
+  }
+}

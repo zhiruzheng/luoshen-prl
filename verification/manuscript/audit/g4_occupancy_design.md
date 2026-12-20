@@ -1,0 +1,21 @@
+# Detector extension protocol
+
+This is a prospective technical test written after retrieval of the historical study. It does not change the old production, acceptance or published study radius. Rerun commands create fresh outputs. The new tracking model is deliberately a sensitivity analysis. It cannot measure a real detector's tracking efficiency.
+
+## Validation gates
+
+1. Regenerate each available nominal, closure, A14 and ZW PYTHIA truth shard by its recovered generator command. Use the native truth path and check the five-decimal fields against the raw rows before any filtering. Record mismatches. Keep unresolved Herwig history separate. Inspect both zero-pileup shower views in a small seed replay. A mismatch is reported as a mismatch.
+2. Use a separate driver with the same geometry, physics list and reconstruction. Validate the ordinary path against the stock program at identical seeds. Require a null effect at zero overlay. The calorimeter-only reconstruction must agree across track perturbations. Reject the instrumentation upon failure. As a separate calibration control, change only the scale used to compute the premixed neutral residual from 130.0475 to 126.4436.
+3. For the fresh extension, fix the primary observable as the mean PF Soft Drop mass at pileup 200. The secondary observables are ungroomed mass and the two existing W scores. Additional pileup levels are development diagnostics. The primary output is the change of the width gain at matched inputs. An independently calibrated detector model is outside this test.
+
+## Physical intervention
+
+Keep the recorded simulation-assisted trajectory grouping, simulated momentum, track selection, and the hard and minimum-bias Geant4 responses unchanged. Add one occupancy marker per charged trajectory with a stored crossing in the original silicon step collection, even for a trajectory failing the four-layer selection. Use the position of its innermost qualifying crossing. The key is the layer number, pseudorapidity in cells of 0.04 within |eta| < 3, and one of 144 azimuth sectors. The azimuth follows the actual overlay rotation. For each originally accepted track count the markers from other interactions in the same cell, excluding its own event. Occupancy cells are a stress scale, not silicon pixels.
+
+Given n foreign markers, remove a track with probability 1 - (1 - c)^n. Use c=0, 0.25 and 1 at identical random uniforms. Losses are nested by construction. Recompute the minimum-bias charged subtraction, hard charged and neutral inputs, constituent subtraction, jet and substructure reconstruction. Keep the calorimeter inputs fixed. The occupancy perturbation is shared by the same overlay draw when changing the hard shower. A hard-only and a minimum-bias-only intervention on a pilot separate their contributions. No fake tracks, pattern fitting, vertex confusion or measured efficiency curves enter this approximation.
+
+## Fixed evaluation order
+
+Use new generator inputs for nominal and independent closure samples. Split by generator sequence before opening width results. Hard budget is counted after truth fiducial selection because the new driver can select before transport. Report raw generation and actual calls too. Keep the high-pileup background library fixed across scenarios. Use independent keyed shower, track and overlay streams, validate stream uniqueness and record actual draws. Cache hashes, timings and the per-event identity map are retained.
+
+For feasibility on a laptop, use a fixed prefix ladder. Start with 2,000 pilot, 12,000 double, 12,000 additional single and 6,000 closure rows as the full target. Independent primary and single-only pools are disjoint. Each paired comparison uses the same first view. If that budget cannot fit, report completed nested tiers (1/8, 1/4, 1/2 or full), scaling both arms and the target together. Choose a tier only by measured resource use and time. Label any smaller sample explicitly. No selection by effect size. The fixed splits are kept separate from the 100 historical re-splits. Additional re-splits share events. Distinguish individual-interval uncertainty from variation over re-splits. Use the published release core with B=0.376 for closure. Report shifts, failures and all signs. A favorable result on one observable cannot validate the remaining assumptions.

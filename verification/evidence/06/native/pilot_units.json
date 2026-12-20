@@ -1,0 +1,25 @@
+{
+  "original_sha": "37a8c62ca3d95313ce251cf06540204e3ab30bfc51bb2784f045141a36a9aeb8",
+  "default_sha": "8084574660fade9dc73191032386fa5c04ce274527945aeb66352b98cdf7f60a",
+  "mev_sha": "ddf938a498ecdf6ba70fc2e7aeb2bca6fcda850bbf3dab6b451fd8295364941d",
+  "default": {
+    "tag": "gen_default",
+    "wall": 1.5595987599999717,
+    "usr": 0.73802,
+    "sys": 0.123003,
+    "maxrss_kb": 37380,
+    "log_sha": "fd1176dfa8e898e16324873527d736d4cdf1177c17f332c7ab786e53c2062e98",
+    "mode": "monash",
+    "n_gen": 20,
+    "seed": 99001,
+    "hepmc": "8084574660fade9dc73191032386fa5c04ce274527945aeb66352b98cdf7f60a"
+  },
+  "mev": {
+    "tag": "unit",
+    "wall": 1.4715996400000222,
+    "usr": 0.7079329999999999,
+    "sys": 0.10289699999999999,
+    "maxrss_kb": 37380,
+    "log_sha": "cdb4e24f11d7912ef2404f60c61053e1d0cce65550b982ee6cc9fd5bd20dbc07"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "rows": 105600,
+  "chunks": 10560,
+  "n_delta_gt_1e_7": 0,
+  "max_delta": 7.200497975645703e-10,
+  "median_delta": 2.2776225350185086e-13,
+  "changed": {
+    "hit_change": 0,
+    "one_change": 0,
+    "two_change": 0
+  }
+}

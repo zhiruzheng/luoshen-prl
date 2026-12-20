@@ -1,0 +1,9 @@
+{
+  "total": 52000,
+  "unique_new_event_hashes": 52000,
+  "duplicated_new_serializations": 0,
+  "n_exact": 47578,
+  "n_changed_selection": 1073,
+  "original_per_event_hepmc_hashes": false,
+  "not_regenerated_hw7": 10000
+}

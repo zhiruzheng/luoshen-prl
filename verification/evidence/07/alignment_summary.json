@@ -1,0 +1,12 @@
+{
+  "shards": 420,
+  "n_gt1": 3762,
+  "n_shards_gt1": 65,
+  "exact_float32_ordinal": 47592,
+  "extra_definite_feature_shifts": 12,
+  "offset_histogram": {
+    "-7": 12
+  },
+  "n_shards_with_some_offset": 1,
+  "n_shifted_retained": 10
+}

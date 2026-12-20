@@ -1,0 +1,16 @@
+{
+  "fit": 16000,
+  "tune": 8000,
+  "evaluate": 23999,
+  "seed": 20261217,
+  "fit_order": "fe3dab29ad065a84ce18ee4bdb197e501e7d33b49bd7756dc329d223e54ca9b1",
+  "tune_order": "7de25a4047cf7c10f7f24a330d0ba8e89f9a5ef3d9f698a798433f16460c567a",
+  "test_order": "ea2a76dcfcedda470e9554679e8a1cdd57302255bccea089064ee42294ff0ae9",
+  "source": "8a785ab4c6dcc6f9cfb022b4b9431d0835cef5947b247ac9149e6833fc4ca322",
+  "arm_delta": 0.004166666666666667,
+  "all_alpha": 0.05,
+  "clipped": true,
+  "transport_included": false,
+  "target_noise_included": false,
+  "scope": "upper bound for the fixed-bridge residual contribution over a nonnegative tilt class"
+}
