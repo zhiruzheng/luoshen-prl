@@ -1,0 +1,16 @@
+{
+  "identical_fields": [
+    "X",
+    "Y",
+    "has",
+    "ptHat",
+    "Y2",
+    "has2"
+  ],
+  "job": "c123_sim_08 monash 3000 73100469 74100469 210 window 75100469 confirm32",
+  "hepmc_sha256": "fb9ca0621fd1d9dd8e56a83fcddfcaa774c3ecf0784a8d8fed34c29e116e5229",
+  "first": "d20705b0e022e79a2932be3fb5e6fea2d224a4767622c305c77e9b01d29f15c8",
+  "second": "d20705b0e022e79a2932be3fb5e6fea2d224a4767622c305c77e9b01d29f15c8",
+  "events": 3000,
+  "readouts": 6000
+}

@@ -1,0 +1,18 @@
+{
+  "calls": 5750,
+  "placement_count": 9600,
+  "placement_ok": 9600,
+  "nav1002": 924,
+  "parsed": 924,
+  "within_micron": 924,
+  "other_positions": 0,
+  "other_codes": 0,
+  "pushes": 924,
+  "fatal": 0,
+  "transitions": {
+    "('SolenoidInterior', 'World')": 924
+  },
+  "codes": {
+    "GeomNav1002": 924
+  }
+}

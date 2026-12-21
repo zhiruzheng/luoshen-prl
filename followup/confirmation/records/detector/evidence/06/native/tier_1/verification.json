@@ -1,0 +1,11 @@
+{
+  "plan_hash": "999d9b5af5f4b6bbeed6cb9ce46962d1dffdee7ed12027d1282fae68910e559b",
+  "applied_shower_tuples": 5750,
+  "event_digests": 8000,
+  "distinct_draw_keys": 26250,
+  "version": "686b1f474414e5cdcb04167dd7669b9cda77f1ac9143c6db5d2f2b56da65cfeb:d40f89ce69475dba3fa154d5861b6d6ea2c972642b091f0f36c36e13eebb9e54",
+  "jobs": 80,
+  "units": 1,
+  "total_cpu_h": 13.90805534111111,
+  "hard_total": 5750
+}
