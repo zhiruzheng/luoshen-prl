@@ -40,7 +40,7 @@
 
 
 \begin{abstract}
-For a jet produced at high pileup, much of the benefit of a second detector simulation comes from changing the other collisions in the bunch crossing. In simulated $Z+$jets events, two readouts of the same particles separate detector fluctuations from the prediction error that persists at fixed particle content. At equal numbers of detector calls, pairing narrows intervals for mean jet mass by $14$--$15\%$ in five settings. Redrawing pileup alone removes both its own variance and its interaction with the shower from the residual cross moment. In a standalone \textsc{Geant4} full-shower simulation with a CMS-inspired detector at mean pileup 200, this recovers $84.5\%$ of the width reduction for mean Soft Drop mass at $59\%$ of the estimated cost of full replication, including a pilot and reusing an existing pileup library. At matched cost, two overlays per shower also reduce the variance of a binned response matrix.
+For a jet produced at high pileup, much of the benefit of a second detector simulation comes from changing the other collisions in the bunch crossing. In simulated $Z+$jets events, two readouts of the same particles separate detector fluctuations from the prediction error that persists at fixed particle content. At equal numbers of detector calls, pairing narrows intervals for mean jet mass by $14$--$15\%$ in five settings. Redrawing pileup alone removes both its own variance and its interaction with the shower from the residual cross moment. In a standalone \textsc{Geant4} full-shower simulation with a CMS-inspired detector, simulation-assisted tracking and idealized charged pileup removal, redrawing pileup at mean multiplicity 200 retains $84.5\%$ of the interval narrowing for mean Soft Drop mass. The estimated cost is $59\%$ of full replication with a common pilot and an existing pileup library. At matched cost, two overlays per shower also reduce the variance of a binned response matrix.
 \end{abstract}
 
 \maketitle
@@ -102,7 +102,7 @@ We fit $g$ on training events and freeze it. Our implementation, \textsc{Luoshen
 
 In the first test, each design receives 32,000 detector attempts, including failures, and the same 12,000 observations. We generate 20 blocks at each of two hard-process thresholds, 180 and 210 GeV. Each block supplies nominal closure (R1) and a 15\% hadronic $W$ mixture (R4). At 180 GeV we include an alternate tune (R2). Guided by earlier comparisons of six particle-level observables, we fix the sensitivity radius at $B=0.376$ for the QCD targets R1 and R2 and $0.465$ for the mixture R4~\cite{SM}.
 
-Pairing narrows the interval for mean jet mass in every block [Fig.~\ref{fig:discovery}(a)]. The mean reduction ranges from $14.0$ to $15.0\%$. For example, the width falls from $7.56$ to $6.50\,$GeV in nominal closure at 180 GeV.
+Pairing narrows the interval for mean jet mass in every block [Fig.~\ref{fig:discovery}(a)]. The mean reduction ranges from $13.97$ to $15.02\%$. For example, the width falls from $7.56$ to $6.50\,$GeV in nominal closure at 180 GeV.
 
 Pileup lets us vary the size of the fluctuations. In Phase-II fast simulation with \textsc{PUPPI}~\cite{Bertolini2014PUPPI}, $\rho$ for mean Soft Drop mass $m_{\rm SD}$ rises from 0.23 at zero pileup to 0.65 at mean pileup 140 in nominal closure.
 
@@ -126,7 +126,7 @@ The interaction drops out along with the pure pileup term. By construction it av
 
 Event reuse is familiar in simulation~\cite{CMS2017JES,Hautmann2016JetMixing,Muller2018ReDecay,Vaselli2024Oversampling,Janon2013PickFreeze}. Equation~\eqref{eq:partial} tells us exactly what sharing the shower costs in the unfolding bound. The cross moment exceeds $A$ by $V_S$. At pileup 40, we get a narrower interval for PF mean $m_{\rm SD}$ by repeating the shower alone. At 140 and 200 we gain more by repeating pileup alone~\cite{SM}.
 
-At 24,000 readouts, redrawing pileup retains $43.2\%$, $76.7\%$ and $84.5\%$ of the full width reduction at pileup 40, 140 and 200 [Fig.~\ref{fig:k2_principle}(c)]. At 200 the pilot predicts $59.9\%$ from the pure pileup term and $87.8\%$ including the interaction. Calorimetry alone, using no tracks, retains $81.5\%$ at the same pileup~\cite{SM}. The PF widths are $14.65\,$GeV for single readouts, $12.06\,$GeV for full pairs and $12.47\,$GeV for pairs sharing a shower.
+With this PF tracking model and 24,000 readouts, redrawing pileup retains $43.2\%$, $76.7\%$ and $84.5\%$ of the full width reduction at pileup 40, 140 and 200 [Fig.~\ref{fig:k2_principle}(c)]. At 200 the pilot predicts $59.9\%$ from the pure pileup term and $87.8\%$ including the interaction. Calorimetry alone, using no tracks, retains $81.5\%$ at the same pileup~\cite{SM}. The PF widths are $14.65\,$GeV for single readouts, $12.06\,$GeV for full pairs and $12.47\,$GeV for pairs sharing a shower.
 
 Drawing two overlays per shower cuts the hard-shower count from 24,000 to 12,000. For preselected events with an existing pileup library, the estimated cost falls from 46.9 to 24.3 core-hours. Including a fresh crossed pilot brings the totals to 55.0 and 32.3 core-hours~\cite{SM}.
 
@@ -150,6 +150,8 @@ A Gaussian reference model isolates exact ambiguity. Shifting mass and an unobse
 
 For nominal QCD jets in the PF reconstruction at pileup 200, full pairing narrows intervals for mean Soft Drop and ungroomed mass by $17.7\%$ and $15.6\%$. Combining each mass with $\tau_{21}$ in a smooth $W$ score gives reductions of $8.7\%$ and $7.8\%$ [Fig.~\ref{fig:implications}(b)]. Redrawing pileup alone retains $80$--$85\%$ of the gain across these four observables.
 
+How often does the interval exclude a specified QCD mean? In a separate Run-2 test with $B=0.376$ and 15\% $ZW$ injection, the Soft Drop score does so in 14 of 20 fresh trials with pairing and 7 with single readouts at 210 GeV. At 180 GeV the counts fall to 1 and 0 (Table~S25)~\cite{SM}.
+
 A narrower interval and a more accurate point estimate need not go together. In the five settings of Fig.~\ref{fig:discovery}(a), the interval midpoint has a larger root mean squared error under pairing. For narrow mass bins with small $\rho$, the full interval can also widen~\cite{SM}.
 
 A common calibration shift persists across readouts. In Run-2 R5 we vary the ordinary jet scale and calibrate the response with common random numbers, accounting for exceptions. The width falls from $13.64$ to $13.19\,$GeV. Table~S12C compares the centers of these intervals with one-parameter profile fits~\cite{Chan2023ProfiledUnfolding,Zhu2025ProfileOmniFold,SM}.
@@ -163,7 +165,7 @@ In standalone \textsc{Geant4} we raise electromagnetic and hadronic calorimeter 
 \begin{acknowledgments}
 Computations used the SJTU INPAC cluster. Generative AI assisted with code development, numerical checks, figure preparation and manuscript editing.
 
-\textit{Data availability.---}The earlier simulation checks are archived at \href{https://github.com/zhiruzheng/luoshen-prl/tree/f8c73a83cd9c3023f3406ca1fb04f296c157588c}{\nolinkurl{github.com/zhiruzheng/luoshen-prl}} (verification commit \texttt{f8c73a8}). The accompanying files include the response resampling analysis and aggregate results. The event-level inputs and worker logs are not part of the public archive.
+\textit{Data availability.---}The earlier simulation checks are archived at \href{https://github.com/zhiruzheng/luoshen-prl/tree/f8c73a83cd9c3023f3406ca1fb04f296c157588c}{\nolinkurl{github.com/zhiruzheng/luoshen-prl}} (verification commit \texttt{f8c73a8}). The \href{https://github.com/zhiruzheng/luoshen-prl/tree/followup/w-sensitivity/followup/w}{follow-up records} include the $W$ trials and tracking checks. The event-level inputs and worker logs are not part of the public archive.
 \end{acknowledgments}
 
 \bibliography{refs}

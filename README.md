@@ -6,6 +6,12 @@
 
 This branch contains the revised analysis in [revision/](revision/). The original [V11.2 manuscript](https://github.com/zhiruzheng/luoshen-prl/tree/fb101e7dde8e9c13232e8f8deb654628190c24b2/paper) and [issue #1 verification record](https://github.com/zhiruzheng/luoshen-prl/tree/f8c73a83cd9c3023f3406ca1fb04f296c157588c/verification) remain available at their original commits. Files under the root-level paper and verification directories preserve those earlier analyses.
 
+## W sensitivity follow-up
+
+[Trial records, commands and full comparison](followup/w/README.md) · [Matched replay](followup/w/results/matched_summary.csv) · [New pseudo-data](followup/w/results/power_summary.csv) · [Baseline tracker stability](followup/w/results/baseline_summary.csv)
+
+The follow-up compares equal-budget single, paired and split FLCI intervals for fixed W scores. For the Soft Drop score at 210 GeV, 14 of 20 paired intervals on new targets exclude the specified reference, compared with 7 single and 7 split FLCI intervals. Table S25 gives both scores and thresholds. The pileup retention headline applies to the original simulation-assisted tracker. The [prior draft](https://github.com/zhiruzheng/luoshen-prl/tree/e04b20826d64a18c0139019d95ea04d0f8e534d7) remains available.
+
 ## What changes when we reuse a shower?
 
 At mean pileup 200 in our standalone Geant4 simulation, redrawing only pileup retained 84.5% of the reduction in interval width for mean Soft Drop mass with particle flow and 81.5% with calorimetry alone. These comparisons fixed the number of readouts. The [24-setting cost comparison](revision/expected/s19_comparison.csv) separately tests what happens when the saved time buys additional hard events.

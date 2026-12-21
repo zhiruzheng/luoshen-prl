@@ -72,7 +72,7 @@ reports widths and midpoint errors on the same blocks.
 For high pileup, Table~\ref{tab:v10_100tr_budget} compares 24,000 readouts,
 including designs that share the hard shower. Section~\ref{sec:r5_joint}
 examines response uncertainty. Table~\ref{tab:v6_closures}C separates
-profile fits from the centers of transport intervals. Section~\ref{sec:ibu_transfer} studies iterative Bayesian unfolding on the same simulated events.
+profile fits from the centers of transport intervals. Section~\ref{sec:ibu_transfer} studies iterative Bayesian unfolding. Section~\ref{sec:w_followup} compares $W$ sensitivity.
 \par
 {\small\tableofcontents}
 \clearpage
@@ -910,14 +910,16 @@ R4 trial 0, with 15\% $ZW$ at the original cuts. The lower panel divides
 every quantity by R4 truth and shows the full extent of the paired
 KL box. Triangles give a separate moment fit. The \textsc{OmniFold}
 and iterative Bayesian unfolding (IBU) bars show statistical uncertainty.
-Both truth spectra fit inside this box. Its size illustrates why
-inclusion alone cannot establish discrimination.
+In the 72--84 GeV bin the paired fit is $7.20\%$, IBU gives $7.37\%$
+and \textsc{OmniFold} gives $6.84\%$. The paired interval
+$[0,17.15]\%$ includes both pure QCD ($4.38\%$) and the injection
+($7.57\%$). All five ten-bin boxes admit both spectra.
 \end{minipage}
 \end{center}
 \paragraph{Binned fits and widths in Tables S4 and S14.}
-The original R4 ten-bin paired KL box covers R1 and R4 in all five
-trials. The single and paired mean bin widths are 22.421 and 22.410
-percentage points. They cannot discriminate these two spectra.
+The single and paired mean bin widths are 22.421 and 22.410
+percentage points. A close point fit and a box that separates the two spectra
+are different criteria.
 The classifier estimate of the six-dimensional truth KL divergence is
 0.07829797. The historical radius equals
 $\operatorname{round}(\max\{0.08,1.25\times0.07829797\},4)=0.0979$.
@@ -1762,7 +1764,10 @@ lower limits 0.544 and 0.748 on $\sqrt{D_{\chi^2}}$ and 0.075 and
 0.092 on $D_{\rm KL}$. Thus the global Pearson radii do not encompass
 these regenerated signals. The KL check resolves the 0.08 floor
 only at the higher cap and leaves 0.0979 unresolved. A signal can
-fall outside a background hypothesis being tested. These lower
+fall outside a background hypothesis being tested. Excluding a specified
+QCD score mean establishes no coverage guarantee for the injected
+population. The 0.748 limit concerns the original cut configuration.
+These lower
 limits on the full event law do not determine the discrepancy of
 the bridge-specific projection in Corollary~\ref{cor:projection}.
 
@@ -1900,6 +1905,12 @@ nine groomed masses change. Repeated appearances share events. These
 checks exercise the response model. They do not estimate an interval
 width. The reported 84.5\% retention applies to the baseline tracking
 model. Its dependence on pileup-induced track loss remains unmeasured.
+The production tables retain reconstructed observables and lack the
+silicon crossings needed to recalculate occupancy losses. A full matched
+rerun would require 46,000 new hard-shower calls in the planned design,
+about 87 core-hours of transport at the historical rate, before processing
+overlays. We therefore report the stability of the original tracker
+calculation separately in Sec.~\ref{sec:selective_pu}.
 
 \paragraph{Event identity and replay.}
 We recovered the 520 production tables and worker logs and reconstructed
@@ -2520,6 +2531,31 @@ Historical S19 used 23,225 events. Using 23,224 and holding the multiplier
 grid fixed moves the PF mean groomed mass width from 12.108190 to
 12.108224 GeV. Both give 12.11 GeV in the Letter.
 
+\paragraph{Stability under the original tracker.}
+For PF mean Soft Drop mass at pileup 200 the ratio of average gains
+$(\overline W_1-\overline W_{\rm PU})/
+(\overline W_1-\overline W_{\rm full})$ is $84.46\%$. On the 100
+original partitions, single, full and overlay widths average
+14.652, 12.063 and 12.465 GeV. Individual retention ratios have a
+central 95\% range of 66.6--100.0\%. The Monte Carlo standard error
+of the ratio of average gains is 0.80 percentage points for random
+partitions conditional on these caches. We use the sample SD of
+$[(W_1-W_{\rm PU})-\widehat r(W_1-W_{\rm full})]/
+(\overline W_1-\overline W_{\rm full})$ divided by $\sqrt{100}$.
+
+We also resample hard rows with their views attached and refit all
+three procedures five times per partition. We draw with replacement
+within the four original simulation index ranges delimited by
+0, 3,000, 6,000, 12,000 and 24,000 and within the two data ranges
+delimited by 0, 1,500 and 6,000. Thus no fit record enters its own
+evaluation fold. Across 500 refits the mean widths are 14.731, 12.197
+and 12.578 GeV. The ratio of average gains is $84.97\%$. The central
+95\% of individual ratios spans 60.7--109.9\%. Overlay gave a narrower
+interval than full replication in 38 refits. These ranges describe
+variation across refits of the baseline tracker. They are neither
+confidence intervals on the mean retention nor tests of a different
+tracking model.
+
 \paragraph{Ranking, magnitude and retention are different predictions.}
 Across the 75 settings in Fig.~2(a), the mean reduction of the complete
 interval is 6.94\%, while applying the residual-only formula to these
@@ -3002,6 +3038,148 @@ The reported errors describe the conditional bootstrap on these
 pools. The bars in Fig.~\ref{fig:ibu_transfer} quantify its numerical
 precision. Independent event production would also vary the underlying
 pools and the pileup library.
+\FloatBarrier
+
+\section{Sensitivity to a specified QCD reference}
+\label{sec:w_followup}
+
+A narrower interval need not exclude a given reference more often.
+A shift in the center can raise the lower endpoint even if the width
+increases. We compare single and paired readouts with split FLCI at
+common generation thresholds of 180 and 210 GeV, with the 66--116 GeV
+$Z$ window. Both scores use
+\[
+ h=\exp[-(m-m_0)^2/(2\cdot14^2)]\,
+ \{1+\exp[(\tau_{21}-0.55)/0.08]\}^{-1}.
+\]
+Masses are in GeV. Table S7 uses $(m_{\rm SD},76)$ and Table S10
+uses $(m_J,80.4)$. We label the protocols S7 and S10 below.
+The S7 fit uses tensor interactions and the nonnegative density bound.
+S10 uses the additive spline and the centered residual bound.
+The two protocols differ in both observable and estimator.
+
+\paragraph{Paired comparisons.}
+At each threshold, 20 independently generated nominal pools each
+provide a disjoint 2,000-event scale sample and 32,000 selected readouts
+per method. Both views must pass the nominal pool selection.
+Single and split FLCI use the first view only, with 8,000 training and
+24,000 evaluation events. Pairing uses the first 16,000 hard events
+of that ordering, with two readouts per event and a 4,000/12,000 split.
+All three use the same 3,000 training and 9,000 evaluation observations.
+The original S7 paired fit uses the symmetrized cross-view Gram matrix.
+Its single counterpart uses the first-view least-squares Gram matrix,
+the same ridge grid and a validation penalty based on single-view
+residual variance. Split FLCI reuses the fitted single bridge.
+The common scale sample lies outside the comparison budget.
+The attempted-call comparison in Fig.~1(a) uses a different selection.
+
+\paragraph{Endpoints and decision.}
+We fix $B=0.376$. For the known two-stratum design we give each
+evaluation observation in group $j$ weight $\pi_j/n_j$, with
+$\pi=(0.85,0.15)$. We use the stratified products in
+Sec.~\ref{sec:attempts}. For split FLCI the center is the mean
+single-view simulation residual plus the weighted observed bridge mean.
+The estimated sampling variance adds the simulation variance of the
+mean and $\sum_j\pi_j^2 s_{g,j}^2/n_j$. We use the single residual
+sample SD times $B$ as the bias bound and the bias-aware normal critical
+value. Split FLCI is an approximate comparison.
+
+Let $[L,U]$ denote the target interval and $[l_0,u_0]$ the pooled
+\textsc{Pythia} reference interval on 63,999 and 63,998 separate events
+at 180 and 210 GeV, respectively. We allocate 0.04 to the two-sided
+target calculation and 0.005 per reference tail. The same reference is
+used across methods and trials within a score and cut. We report
+$W=U-L$, $M=L-u_0$ and exclusion when $M>0$ or $U<l_0$.
+The total width for the difference adds $u_0-l_0$ to $W$.
+The exclusion rate measures rejection of that particular reference.
+The lower limit 0.748 on the full-state Pearson radius in
+Sec.~S4.6 concerns the original generator settings. We make no coverage
+claim for a signal outside the assumed radius.
+
+\paragraph{Replay and fresh pseudo-data.}
+The replay uses the original 12,000 observations drawn from a
+16,000-event S7 pool or the fixed S10 mixture of 10,200 background
+and 1,800 signal events. The background controls share events with
+these mixtures. We reproduce all 160 paired intervals for these
+two cuts, two hypotheses and two scores and add the other arms.
+
+For the second comparison we fixed the observables, cuts, event counts,
+seeds and procedures before evaluating new pseudo-data. We generated
+20 new background-only samples and 20 independent injected samples at
+each threshold. Each contains 12,000 observations. We fixed 15\%
+replacement separately in training and evaluation. Under the null
+the replacement stratum also contains independent QCD events.
+No observation recurs across new trials, cuts or hypotheses.
+The two scores use the same new target events, with their original
+distinct simulation permutations. Both hypotheses reuse the nominal
+simulation of that block and the pooled reference from the replay.
+The 20 draws estimate exclusion frequency conditional on the common
+reference. The full results are in Table~\ref{tab:Wmatched}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Matched $W$ tests. Mean target width $W$ and signed lower margin
+$M$ are in percentage points. $E$ counts exclusions in 20 trials. Each row
+shares simulation and reference inputs across hypotheses. Cuts are in GeV.}
+\label{tab:Wmatched}
+\small
+\setlength{\tabcolsep}{4.6pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular}{lrl l rrr rrr}
+\toprule
+& & & &\multicolumn{3}{c}{Background only}&\multicolumn{3}{c}{15\% injection}\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Sample & Cut & Score & Design & $W$ & $M$ & $E$ & $W$ & $M$ & $E$\\
+\midrule
+Replay & 180 & S7 & Single & 7.267 & $-3.793$ & 0/20 & 7.490 & $-0.541$ & 0/20\\
+ &  &  & Paired & 7.516 & $-4.053$ & 0/20 & 7.573 & $-0.302$ & 4/20\\
+ &  &  & Split FLCI & 7.156 & $-3.878$ & 0/20 & 7.279 & $-0.559$ & 0/20\\
+\midrule
+Replay & 180 & S10 & Single & 8.617 & $-4.545$ & 0/20 & 8.824 & $-1.490$ & 0/20\\
+ &  &  & Paired & 7.660 & $-4.089$ & 0/20 & 7.877 & $-0.682$ & 0/20\\
+ &  &  & Split FLCI & 8.227 & $-4.374$ & 0/20 & 8.308 & $-1.254$ & 0/20\\
+\midrule
+Replay & 210 & S7 & Single & 7.587 & $-4.012$ & 0/20 & 7.853 & $-0.150$ & 6/20\\
+ &  &  & Paired & 7.675 & $-4.191$ & 0/20 & 7.678 & $+0.321$ & 19/20\\
+ &  &  & Split FLCI & 7.489 & $-4.081$ & 0/20 & 7.590 & $-0.132$ & 6/20\\
+\midrule
+Replay & 210 & S10 & Single & 9.413 & $-4.966$ & 0/20 & 9.619 & $-1.259$ & 0/20\\
+ &  &  & Paired & 8.433 & $-4.511$ & 0/20 & 8.649 & $-0.391$ & 1/20\\
+ &  &  & Split FLCI & 9.003 & $-4.783$ & 0/20 & 9.058 & $-0.998$ & 0/20\\
+\midrule
+Fresh & 180 & S7 & Single & 7.239 & $-3.766$ & 0/20 & 7.489 & $-0.541$ & 0/20\\
+ &  &  & Paired & 7.515 & $-4.032$ & 0/20 & 7.531 & $-0.295$ & 1/20\\
+ &  &  & Split FLCI & 7.147 & $-3.852$ & 0/20 & 7.280 & $-0.560$ & 0/20\\
+\midrule
+Fresh & 180 & S10 & Single & 8.617 & $-4.543$ & 0/20 & 8.825 & $-1.441$ & 0/20\\
+ &  &  & Paired & 7.660 & $-4.097$ & 0/20 & 7.878 & $-0.626$ & 0/20\\
+ &  &  & Split FLCI & 8.227 & $-4.373$ & 0/20 & 8.308 & $-1.205$ & 0/20\\
+\midrule
+Fresh & 210 & S7 & Single & 7.591 & $-4.011$ & 0/20 & 7.853 & $-0.168$ & 7/20\\
+ &  &  & Paired & 7.653 & $-4.172$ & 0/20 & 7.680 & $+0.298$ & 14/20\\
+ &  &  & Split FLCI & 7.492 & $-4.079$ & 0/20 & 7.594 & $-0.151$ & 7/20\\
+\midrule
+Fresh & 210 & S10 & Single & 9.411 & $-4.986$ & 0/20 & 9.620 & $-1.240$ & 0/20\\
+ &  &  & Paired & 8.431 & $-4.523$ & 0/20 & 8.650 & $-0.355$ & 3/20\\
+ &  &  & Split FLCI & 9.002 & $-4.804$ & 0/20 & 9.059 & $-0.978$ & 0/20\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Interpreting the comparison.}
+In the 210 GeV S7 replay, pairing raises the lower margin relative to
+split FLCI by 0.453 percentage points even though the mean interval
+is 0.088 points wider. The center moves up by 0.497 points.
+In fresh S7 trials at 210 GeV, 14/20 paired intervals exclude the reference,
+versus 7/20 single and 7/20 split FLCI intervals. Against split FLCI,
+pairing raises the midpoint by 0.491 points and adds 0.086 points of width,
+raising the margin by 0.448 points. Against each comparator seven trials
+favor pairing and none favor the comparator (two-sided exact McNemar
+$p=0.0156$, Holm-adjusted $p=0.125$ across eight secondary comparisons).
+At 180 GeV only 1/20 paired S7 intervals exclude.
+The paired S10 counts are 0 and 3 at 180 and 210 GeV.
+All exclusions are upward. Each background control gives 0/20
+(two-sided exact 95\% binomial upper limit 16.8\%).
 \FloatBarrier
 
 \bibliography{refs}

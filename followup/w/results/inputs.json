@@ -1,0 +1,12 @@
+{
+  "historical/nom_monash_k2.npz": "8a785ab4c6dcc6f9cfb022b4b9431d0835cef5947b247ac9149e6833fc4ca322",
+  "historical/obs_closure_monash.npz": "d7ed3970590eb793b35e86386601ec09c1045d77ab80cc286fc42698b42368c1",
+  "regenerated/nom.npz": "8a88c45d6cac34cf585acc495951efbf6bccbf79d3db1c4743880a3419ff9adf",
+  "regenerated/r1.npz": "4c97bd39ba4ff84c59be29cf3671e5800f3e4ffb33f25b5091c80cd7d6360783",
+  "Geant4/g4_py8_nom_32k.npz": "c8c24adb01c6643260ed39395b54d5069a3ea23c14bea49beba2b6da39be0a56",
+  "Geant4/g4_py8_r1_10k.npz": "7ab4034aab84f125240bc543c0c630dfdde643ad4adacf4ac4e944949e121a7d",
+  "production/generator": "f4d87c7e775234d447517dd7458af467ae135ef3d79726bfccd8a2562de89a3f",
+  "production/reader": "b0db1a80680e6249876df366689e128f8401532f9174a8f9f7812fee98668bc9",
+  "production/skim": "3d8fd570e2d6edca021350d5729953777077e08b5c6d68e374398903f3ef8062",
+  "production/card_cms_prod.tcl": "8007f5a45ce81afe362ea09c0e1249f072c2cc71cf60071943d66a81627f9f3a"
+}
