@@ -1,0 +1,1493 @@
+\documentclass[aps,prd,onecolumn,superscriptaddress,amsmath,10pt,tightenlines,notitlepage]{revtex4-2}
+
+\usepackage[letterpaper,margin=0.76in]{geometry}
+\usepackage{amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xurl}
+\setlength{\parindent}{1em}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 1pt minus 2pt}
+\setcounter{tocdepth}{2}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newsavebox{\LSgrid}
+\newcommand{\gridfit}[1]{\sbox{\LSgrid}{#1}\ifdim\wd\LSgrid>\linewidth\resizebox{\linewidth}{!}{\usebox{\LSgrid}}\else\usebox{\LSgrid}\fi}
+\newcommand{\colh}[1]{\shortstack[c]{#1}}
+
+\hypersetup{
+  pdftitle={Supplemental Material for Optimizing Detector Simulation for Unfolding Collider Data},
+  pdfauthor={Zhiru Zheng, Yulei Zhang and Liang Li},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\makeatletter
+\renewcommand{\p@subsection}{}
+\makeatother
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Kzero}{\mathcal{K}_0}
+\newcommand{\Ktrue}{\mathcal{K}_{\mathrm{true}}}
+\newcommand{\R}{\mathbb{R}}
+
+\begin{document}
+
+\title{Supplemental Material for ``Optimizing Detector Simulation for Unfolding Collider Data''}
+
+\author{Zhiru Zheng}
+\affiliation{School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China}
+\affiliation{Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China}
+
+\author{Yulei Zhang}
+\thanks{Co-corresponding author.}
+\affiliation{Department of Physics, University of Washington, Seattle, WA 98195, USA}
+
+\author{Liang Li}
+\email[Corresponding author: ]{liangliphy@sjtu.edu.cn}
+\affiliation{School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai 200240, China}
+\affiliation{Key Laboratory for Particle Astrophysics and Cosmology (MOE), Shanghai Key Laboratory for Particle Physics and Cosmology, Shanghai 200240, China}
+
+\maketitle
+
+\noindent
+\textbf{Guide to the comparisons.}
+The Letter compares three simulation budgets. Equal numbers of detector simulations isolate the effect of repeated sampling. Equal computing time permits additional hard events when the same detector shower is reused. The signal test uses selected events and a common background reference.
+
+\bigskip
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{7pt}\begin{tabular}{@{}lll@{}}\toprule
+Letter & Measurement & Comparison budget\\\midrule
+Fig.~1(a) & Mean jet mass & 32,000 attempted simulations, including failures\\
+Fig.~2(c) & Gain retained by changing pileup & 24,000 simulations after the pilot\\
+Fig.~3(a) & Simulations per event & 24,000 attempts after a common 8,000-call pilot\\
+Fig.~3(b,c) & Migration probabilities & Matched generation and detector time at each cost ratio\\
+Fig.~4 & $WZ$ signal injection & 32,000 selected simulations plus calibration\\
+\bottomrule\end{tabular}
+\end{center}
+\bigskip
+\begin{center}\textbf{CONTENTS}\end{center}
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{7pt}\begin{tabular}{@{}llr@{}}\toprule
+Section & Topic & Page\\\midrule
+\ref{sec:sim_setup} & \hyperref[sec:sim_setup]{Event generation, detector simulation and sampling units} & \pageref{sec:sim_setup}\\
+\ref{sec:proofs} & \hyperref[sec:proofs]{Conditional residuals and finite-sample intervals} & \pageref{sec:proofs}\\
+\ref{sec:ref_model} & \hyperref[sec:ref_model]{Jet composition and detector response} & \pageref{sec:ref_model}\\
+\ref{sec:tables} & \hyperref[sec:tables]{Jet-mass precision and energy scale variations} & \pageref{sec:tables}\\
+\ref{sec:geant4} & \hyperref[sec:geant4]{Shower fluctuations and pileup in the standalone detector} & \pageref{sec:geant4}\\
+\ref{sec:selective_pu} & \hyperref[sec:selective_pu]{Simulation cost and occupancy-dependent track losses} & \pageref{sec:selective_pu}\\
+\ref{sec:ibu_transfer} & \hyperref[sec:ibu_transfer]{Response matrices and iterative Bayesian unfolding} & \pageref{sec:ibu_transfer}\\
+\ref{sec:w_followup} & \hyperref[sec:w_followup]{Sensitivity to hadronic $W$ decays} & \pageref{sec:w_followup}\\
+\bottomrule\end{tabular}
+\end{center}
+\bigskip
+\noindent\textbf{Reading the widths.}
+We quote full interval widths. The mean jet mass and groomed mass are measured in GeV. For $\langle h_W\rangle$, one percentage point (pp) is 0.01. Section~\ref{sec:w_followup} specifies the confidence intervals for the target and the background and the exclusion criterion.
+\section{Simulations, targets and sampling units}
+\label{sec:sim_setup}
+A particle-level event $X$ includes the entire final state sent to the detector.
+The six truth variables $Z(X)$ are summaries. The corresponding reconstructed vector $Y$ contains
+jet mass $m_J$, transverse momentum $p_T$, $N$-subjettiness ratio $\tau_{21}$~\cite{Thaler2011Nsubjettiness},
+Soft Drop mass $m_{\rm SD}$ ($z_{\rm cut}=0.1,\beta=0$)~\cite{Larkoski2014SoftDrop},
+constituent multiplicity and absolute pseudorapidity.
+A paired simulation holds $X$ fixed and changes the detector random stream.
+We assume independent simulations with the same conditional distribution given $X$.
+Paired designs use half as many particle-level events at equal simulation counts.
+
+\paragraph{Run-2 fast simulation.}
+We generate $pp\to Z(\to\nu\bar\nu)+\mathrm{jets}$ at 14 TeV with
+\textsc{Pythia}~8.310~\cite{Pythia8} and the Monash tune. The nominal hard-process
+threshold is 180 GeV and the $Z$ window is 66--116 GeV. These are generator settings.
+The recorded event-level $\hat p_T$ can fall just below the nominal threshold.
+We use the CMS card in \textsc{Delphes}~3.5.1~\cite{Delphes3} and anti-$k_t$
+jets of radius 0.8 with a leading-jet threshold of 20 GeV~\cite{Cacciari2008AntiKt}.
+
+Unless otherwise indicated, we reserve one quarter of the events for fitting and the remainder for evaluating the frozen predictor. All data in this study are simulated. The samples are independent of the public single-simulation \textsc{OmniFold} dataset~\cite{KomiskeZenodo2019}.
+
+\paragraph{Targets.}
+For mean mass intervals, $h$ is mass clipped to $[0,160]$ GeV, divided by
+160 for fitting and restored to GeV for reporting. Raw masses are used for
+the response contrasts unless stated otherwise. Let $L_t,U_t$ be the endpoints on trial $t$.
+We report the mean full width $\overline W=\sum_{t=1}^T(U_t-L_t)/T$.
+The gain of a repeated design is $1-\overline W_{\rm repeat}/\overline W_{\rm single}$.
+A positive gain means a narrower interval.  We count equality at an interval endpoint as inclusion. For a reference interval, exclusion requires strict separation. An observed inclusion fraction describes the simulated targets. A confidence statement requires the specified sampling law, discrepancy budget and detector assumptions.
+
+\subsection{Physics settings and experimental units}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{7pt}\begin{tabular}{@{}lll@{}}\toprule
+Setting & Target & Role in the comparison\\\midrule
+R1 & \textsc{Pythia} Monash & Matched generator and detector (closure).\\
+R2 & \textsc{Pythia} A14 & Alternative tune at 180 GeV.\\
+R3 & \textsc{Herwig} 7.2.3~\cite{Herwig7} & Alternative generator with the same detector card.\\
+R4 & 15\% $WZ$ signal injection & $W\to q\bar q^{\prime}$ and $Z\to\nu\bar\nu$ in the signal.\\
+R5 & \textsc{Herwig} with a scale shift & Run-2 jet four-vector scaled by $+2.5\%$.\\
+\bottomrule\end{tabular}
+\end{center}
+
+\textbf{Independent blocks.} The mean-mass comparison at 180 and 210 GeV counts failed attempts. Within a block, several targets share nominal simulation. The $W$ test uses a separate set of blocks and requires successful simulations. Its calibration sample is disjoint from fitting and evaluation.
+
+\textbf{Matched pools.} The aligned Run-2 study uses a nominal pool of 47,999 selected pairs from 48,000 collisions. We require the truth jet and both reconstructed jets. First-view target pools have 16,000 Monash, 15,999 A14, 15,999 \textsc{Herwig} and 16,000 shifted \textsc{Herwig} events. Permutations of a common pool overlap. We use them for within-pool comparisons and describe their spread separately from variation across independently generated blocks.
+
+\textbf{Sensitivity radii.} Comparisons of six truth observables motivate Pearson radii $B=0.376$ for the background targets and $B=0.465$ for mixture estimation. The reference test uses $B=0.376$ under the background hypothesis. The radii specify a sensitivity analysis. Section~\ref{sec:drift} checks that change for the fitted mass predictors and distinguishes it from membership of the full event law in a Pearson ball.
+
+\paragraph{Additional fast-simulation samples.}
+Two separate samples contain 12,000 pairs each. One adds nine measurements
+of particle flow (PF), tracks and missing transverse momentum. The other
+records stable truth particles within $\Delta R<0.8$ of the leading truth jet
+for the composition study in Fig.~1(c) of the Letter.
+The Phase-II comparison uses a separate CMS card with \textsc{PUPPI}~\cite{Bertolini2014PUPPI},
+a 50,000-event minimum-bias library and mean pileup 0, 60, 140 and 200. At each
+setting there are 32,000 nominal, 6,000 closure, 2,000 $WZ$, 6,000 \textsc{Herwig}
+and 1,000 unmitigated reference events. The first 16,000 nominal events and
+the 1,000 unmitigated references receive a second simulation. This gives
+$64,000$ calls per setting, with the hard events reused across settings.
+
+\section{Residual bounds and interval construction}
+\label{sec:proofs}
+
+\subsection{Conditional residual second moment}
+
+Let $(\mathcal{X},\mathcal{F}_X)$ denote the particle-level HepMC state space and $(\mathcal{Y},\mathcal{F}_Y)$ the detector-level observation space. Denote the nominal prior by $P_0$, the unknown physical distribution by $P$, the nominal detector kernel by $\Kzero:\mathcal{X}\to\mathcal{M}_1(\mathcal{Y})$, the true detector kernel by $\Ktrue$, and the detector-level target distribution by $Q = P\Ktrue$. For a bounded target functional $h:\mathcal{X}\to [h_{\min}, h_{\max}]$ and a bounded bridge function $g:\mathcal{Y}\to [g_{\mathrm{lo}}, g_{\mathrm{hi}}]$ with deterministic bounds that hold over the entire observation space, including any failure state, define
+\begin{equation}
+  r_g(X) := h(X) - (\Kzero g)(X), \qquad R_j := h(X) - g(Y^{(j)}), \quad j\in\{1,2\}.
+\end{equation}
+
+\begin{theorem}[Residual cross moment]
+\label{thm:paired_identity}
+Suppose $(X, Y^{(1)}, Y^{(2)})$ satisfies $X\sim P_0$ and $Y^{(1)}\perp Y^{(2)}\mid X$ with marginal transition kernel $\Kzero(\cdot\mid X)$. Assume $h\in L_2(P_0)$ and $g\in L_2(P_0\Kzero)$. Then
+\begin{equation}
+  \E[R_1 R_2] = \E_{P_0}[r_g(X)^2], \qquad \text{whereas} \qquad \E[R_1^2] = \E_{P_0}[r_g(X)^2] + \E_{P_0}[\Var(g(Y)\mid X)].
+\end{equation}
+\end{theorem}
+\begin{proof}
+By conditional independence $Y^{(1)}\perp Y^{(2)}\mid X$ and $\E[g(Y^{(j)})\mid X] = (\Kzero g)(X)$,
+\[
+  \E[R_1 R_2 \mid X] = \E[R_1\mid X]\,\E[R_2\mid X] = \big(h(X)-(\Kzero g)(X)\big)^2 = r_g(X)^2.
+\]
+Taking expectation over $X\sim P_0$ gives $\E[R_1 R_2]=\E_{P_0}[r_g(X)^2]$. For a single draw, writing $R_1 = r_g(X) - (g(Y^{(1)}) - (\Kzero g)(X))$ and using conditional orthogonality gives $\E[R_1^2\mid X] = r_g(X)^2 + \Var(g(Y^{(1)})\mid X)$. Thus a bound based directly on the single-simulation square retains the detector variance even with unlimited data. The paired product targets the conditional residual second moment without modeling the conditional variance. Its sampling noise still contributes to the interval.
+\end{proof}
+
+\subsection{Kullback--Leibler bound for the binned spectrum}
+The ten-bin illustration in Fig.~\ref{fig:spectra} uses a Kullback--Leibler (KL) constraint. The primary mean-mass and $WZ$ comparisons use Pearson radii.
+
+\begin{theorem}[Paired exponential bound]\label{thm:lqm}
+For a fixed sign $s\in\{-1,1\}$, shift $t$ and $\eta>0$, put $Z_j=s[h(X)-g(Y^{(j)})]-t\in[l,u]$ and $\psi(z)=\eta e^{z/\eta}$. Freeze a proposal $a=\hat z(X)\in[a_{\rm prop},b_{\rm prop}]\subseteq[l,u]$ on the training sample. Define
+\begin{align}
+ L(a)&=2\int_0^1(1-v)\psi''(a+v(u-a))\,dv,\label{eq:lqm_secant}\\
+ S_{\rm LQM}&=\psi(a)+\psi'(a)\left[(Z_1+Z_2)/2-a\right]+\tfrac12 L(a)(Z_1-a)(Z_2-a).
+\end{align}
+For $D_{\rm KL}(P\Vert P_0)\le B_{\rm KL}$ and two independent draws from $\Kzero$ conditional on $X$,
+\[
+ \E_P[sr_g]\le t+\eta(B_{\rm KL}-1)+\E_0 S_{\rm LQM},
+ \qquad S_{\rm LQM}\le\max\{\psi(u),F(b_{\rm prop})\},
+\]
+where $F(a)=\psi(a)+\psi'(a)(l-a)+L(a)(l-a)^2/2$.
+\end{theorem}
+\begin{proof}
+With $z=\E[Z_j\mid X]$, convex duality gives the first inequality with $\psi(z)$ in place of the score. Increasing curvature bounds the Taylor remainder by $L(a)(z-a)^2/2$. Conditional independence gives $\E[(Z_1-a)(Z_2-a)\mid X]=(z-a)^2$. The score is affine in each argument separately and attains its maximum at a corner. The upper corner gives $\psi(u)$ and the mixed corners give at most $\psi((l+u)/2)\le\psi(u)$ by convexity and $(l-a)(u-a)\le0$. The lower corner gives $F(a)$, with
+\[
+ F'(a)=(a-l)[L(a)-\psi''(a)]+\tfrac12(a-l)^2 L'(a)\ge0
+\]
+by Eq.~\eqref{eq:lqm_secant}. This proves the stated cap, also within each category for a discrete target.
+\end{proof}
+
+\begin{corollary}[When a projected discrepancy suffices]
+\label{cor:projection}
+Define the two-dimensional projection $U(X):=(h(X),(\Kzero g)(X))\in\R^2$. When $\Ktrue=\Kzero$, applying the change of measure in Theorem~\ref{thm:lqm} to $U$ suffices since $s\,r_g$ is a function of $U$. Thus $D_{\mathrm{KL}}(P_U\Vert P_{0,U})\le B_{\mathrm{KL}}$ suffices for the KL bound. The analogous Pearson bound uses $D_{\chi^2}(P_U\Vert P_{0,U})\le B_{2\mathrm{D}}^2$. Neither requires absolute continuity on the full particle space. For the additional response transfer in Corollary~\ref{cor:crn_transfer}, use the joint projection $V(X)=(h(X),(\Kzero g)(X),a(X))$, with $a(X)=\E[\|\Delta\|_S^2\mid X]$, and the required divergence bounds on that projection. Data processing from the six measured truth summaries does not suffice in general because $\Kzero g$ may depend on other event properties.
+\end{corollary}
+
+An empirical radius calculated from $(h,g(Y))$ uses a noisy simulation in place of the conditional mean in Corollary~\ref{cor:projection}. The difference matters when detector fluctuations are large.
+
+\subsection{Transport and calibration}
+
+\begin{theorem}[A local transport bound ($\text{Local-}W_2$)]
+\label{thm:local_w2}
+Let $\mathcal{Y}\subset\R^d$ be equipped with standardized Mahalanobis norm $\|y\|_S := \|S^{-1/2} y\|_2$, where $S$ is positive definite. Write $\nabla_S g=S^{1/2}\nabla g$ and $\nabla_S^2g=S^{1/2}\nabla^2g S^{1/2}$. Assume finite second moments and suppose $g$ admits a $C^2$ extension on an open convex neighborhood $\mathcal{U}\supset \operatorname{conv}(\operatorname{supp}(P\Kzero)\cup\operatorname{supp}(P\Ktrue))$ satisfying $\sup_{y\in\mathcal{U}}\|\nabla_S^2 g(y)\|_{\mathrm{op}}\le \beta_g$. Suppose $\E_{X\sim P}[W_{2,S}^2(\Ktrue(\cdot\mid X),\Kzero(\cdot\mid X))]\le \epsilon_{2,P}^2$. Then for any $s\in\{-1,+1\}$ and $\alpha_Q>0$,
+\begin{equation}
+  s\,\E_{P\Kzero}[g] \le \E_Q\!\left[s\,g(Y) + \frac{\alpha_Q}{2}\|\nabla_S g(Y)\|_2^2\right] + \left(\frac{1}{2\alpha_Q} + \frac{\beta_g}{2}\right)\epsilon_{2,P}^2.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For each $X\in\mathcal{X}$, let $(Y_0, Y')$ be an optimal $W_{2,S}$ coupling of $\Kzero(\cdot\mid X)$ and $\Ktrue(\cdot\mid X)$ with $\Delta := Y_0 - Y'$. Because the line segment $\{Y'+v\Delta : v\in[0,1]\}$ lies in $\mathcal{U}$, second-order Taylor expansion around $Y'$ gives $s(g(Y_0)-g(Y')) \le s\,\nabla_S g(Y')^\top (S^{-1/2}\Delta) + \frac{\beta_g}{2}\|\Delta\|_S^2$. Applying Young's inequality $s\,\nabla_S g(Y')^\top(S^{-1/2}\Delta) \le \frac{\alpha_Q}{2}\|\nabla_S g(Y')\|_2^2 + \frac{1}{2\alpha_Q}\|\Delta\|_S^2$ pointwise and taking expectation over $X\sim P$ yields the stated inequality. Optimizing over $\alpha_Q>0$ yields the local-gradient bound $\epsilon_{2,P}\sqrt{\E_Q[\|\nabla_S g\|_2^2]} + \frac{\beta_g}{2}\epsilon_{2,P}^2$.
+\end{proof}
+
+\begin{remark}[Event selection and failed simulations]
+\label{rem:acceptance}
+Let $\mathcal A$ be a detector acceptance region. Keeping a collision only if both reconstructions pass weights $P_0$ by $\Kzero(\mathcal A\mid X)^2$ before normalization. Requiring just the first pass gives a single power and changes the first conditional response. The product identity for the unconditional target instead applies when each failed reconstruction is retained as $\varnothing$ with $g(\varnothing)=0$. If only triggered events are recorded, $Q_{\rm obs}=Q(\cdot\mid\mathcal A)$ and $\E_Q g=Q(\mathcal A)\E_{Q_{\rm obs}}g$. An inclusive analysis then needs separate information on the acceptance probability. For a differentiable transport calculation one can work on the underlying continuous observation space and taper $g$ to zero at the cut. The taper must have vanishing first and second derivatives at the boundary and the resulting extension must meet the Hessian bound. For an abrupt cut, one can separate the crossing events, bound their effect by $\operatorname{osc}(g)\Pr_P(\mathbf1_{\mathcal A}(Y_0)\ne\mathbf1_{\mathcal A}(Y^\prime))$ and control that probability in the stipulated uncertainty class. The smooth bound on the remaining pairs still requires a valid extension along the coupling segments.
+
+\end{remark}
+
+\begin{corollary}[Transferring a calibration from $P_0$ to $P$]
+\label{cor:crn_transfer}
+
+Let $D(X,\omega):=\|Y_{\mathrm{shifted}}(X,\omega)-Y_0(X,\omega)\|_S^2$ denote the squared standardized displacement under a common-random-number (CRN) detector variation (e.g., $+2.5\%$ JES), and suppose the certified detector-perturbation class satisfies the prespecified bounded-displacement envelope $D(X,\omega)\in[0, D_{\max}]$ almost surely. With $a(X):=\E_\omega[D\mid X]\ge W_{2,S}^2(\Ktrue(\cdot\mid X),\Kzero(\cdot\mid X))$ and $D_{\chi^2}(P_V\Vert P_{0,V})\le B^2$, Cauchy--Schwarz and the law of total variance ($\Var_{P_0}(a)\le\Var_{P_0}(D)$) imply
+\begin{equation}
+  \epsilon_{2,P}^2 := \E_P[W_{2,S}^2] \le \E_P[a] \le \E_{P_0}[D] + B\sqrt{\Var_{P_0}(D)}.
+\end{equation}
+
+Given $n_{\mathrm{crn}}$ i.i.d.\ CRN draws $D_1,\dots,D_{n_{\mathrm{crn}}}\in[0,D_{\max}]$ at budget $\delta_{\mathrm{crn}}$ ($\delta_{\mathrm{crn}}/2$ each for mean and centered second moment $(D-c_0)^2$), non-asymptotic upper confidence bounds $\widehat{\mu}_D^{\mathrm{UCB}}$ and $\widehat{\sigma}_D^{\mathrm{UCB}}$ yield $\epsilon_{2,P}^{\mathrm{cert}} := \sqrt{\widehat{\mu}_D^{\mathrm{UCB}} + B\,\widehat{\sigma}_D^{\mathrm{UCB}}}$. A bound on the observed calibration sample alone cannot guarantee an almost sure envelope. Section~\ref{sec:r5_joint} treats displacements beyond the cap as exceptions.
+
+\end{corollary}
+
+\subsection{Finite-sample intervals}
+
+\textsc{Luoshen} combines the simulated residuals and the observed predictions in one bound for each sign. The product below assigns one simulation factor to each independent particle-level event, including all its detector simulations.
+
+\begin{theorem}[Fixed-sample coupled betting bounds]
+\label{thm:betting}
+Fix deterministic held-out sample sizes $m$ (paired MC draws $(X_i,Y_i^{(1)},Y_i^{(2)})\sim P_0\Kzero^{\otimes 2}$) and $n_Q$ (observed collider events $Y_j^{\mathrm{obs}}\sim Q=P\Ktrue$), with all rows mutually independent and independent of the training splits used to select $(g,\eta,t,\hat{m},\alpha_Q)$ and independent of the CRN calibration sample. For a fixed sign $s\in\{-1,+1\}$, let $S_i \le M_S$ ($i=1,\dots,m$) and $G_j \le M_G$ ($j=1,\dots,n_Q$) denote bounded i.i.d.\ certification scores with deterministic upper bounds $M_S,M_G$ such that, conditional on the specified uncertainty set $(\mathcal{P}_B,\epsilon_{2,P})$ (and on the $1-\delta_{\mathrm{crn}}$ CRN event of Corollary~\ref{cor:crn_transfer}), the applicable prior and transport inequalities give
+\begin{equation}
+  s\,\theta(P) \le C_{\mathrm{const}} + \E[S_1] + \E[G_1],
+  \label{eq:sum_bound_assumption}
+\end{equation}
+where $C_{\mathrm{const}}$ is a deterministic training-frozen constant (e.g., $C_{\mathrm{const}} = t + \eta(B_{\mathrm{KL}}-1) + (\frac{1}{2\alpha_Q}+\frac{\beta_g}{2})\epsilon_{2,P}^2$ for \textsc{LQM-KL}+$\text{Local-}W_2$, or $B^2/(4a) + \text{det}_c$ for $\chi^2$). Fix any training-chosen centering constants $c_S < M_S$, $c_Q < M_G$ and any coupled positive rate $b > 0$ with $D := m b > 0$ satisfying $b(M_S - c_S) < 1$ and $\frac{D}{n_Q}(M_G - c_Q) < 1$. Define the strictly positive coupled product
+\begin{equation}
+  Z := \prod_{i=1}^{m}\!\Big(1 + b(c_S - S_i)\Big)\;\prod_{j=1}^{n_Q}\!\Big(1 + \frac{D}{n_Q}(c_Q - G_j)\Big) > 0.
+  \label{eq:coupled_Z}
+\end{equation}
+Then for any $\delta\in(0,1)$, with probability at least $1-\delta$ over the joint held-out sample (conditional on $(\mathcal{P}_B,\epsilon_{2,P})$),
+\begin{equation}
+  s\,\theta(P) \le C_{\mathrm{const}} + c_S + c_Q + \frac{\log(1/\delta) - \sum_{i=1}^{m}\log\!\big(1 + b(c_S - S_i)\big) - \sum_{j=1}^{n_Q}\log\!\big(1 + \frac{D}{n_Q}(c_Q - G_j)\big)}{D}.
+  \label{eq:coupled_ucb}
+\end{equation}
+
+For a two-sided interval use $\delta=(\alpha-\delta_{\mathrm{crn,tot}})/2$. For a simultaneous box of $K$ queries with one common calibration event, divide this per-sign budget by $K$. A union bound gives coverage of at least $1-\alpha$ under the specified assumptions. The flat-tail spline has bounded first derivatives, ensuring a finite $M_G$ for the local transport score. General predictors require a separate derivative bound.
+
+\end{theorem}
+\begin{proof}
+Because $S_i\le M_S$ and $G_j\le M_G$ deterministically with $b(M_S-c_S)<1$ and $(D/n_Q)(M_G-c_Q)<1$, every factor in Eq.~\eqref{eq:coupled_Z} is strictly positive almost surely. By mutual independence of $\{S_i\}_{i=1}^m$ and $\{G_j\}_{j=1}^{n_Q}$ (all parameters $b,c_S,c_Q,D$ being frozen from the disjoint training split) and the elementary inequality $1 + u \le e^u$ valid for all $u\in\R$,
+\begin{align*}
+  \E[Z] &= \Big(1 + b\big(c_S - \E[S_1]\big)\Big)^m \Big(1 + \frac{D}{n_Q}\big(c_Q - \E[G_1]\big)\Big)^{n_Q} \\
+        &\le \exp\!\Big(m b\big(c_S - \E[S_1]\big) + n_Q\cdot\frac{D}{n_Q}\big(c_Q - \E[G_1]\big)\Big) = \exp\!\Big(D\big(c_S + c_Q - (\E[S_1] + \E[G_1])\big)\Big).
+\end{align*}
+Coupling the two stream rates via $m b = n_Q (D/n_Q) = D$ leaves the exponent dependent on the score means through their sum $\E[S_1]+\E[G_1]$, without ever requiring $\E[S_1]\le c_S$ or $\E[G_1]\le c_Q$ individually. Equivalently,
+\[
+  \E\!\Big[Z\cdot\exp\!\Big(D\big(\E[S_1] + \E[G_1] - c_S - c_Q\big)\Big)\Big] \le 1.
+\]
+By Markov's inequality on this nonnegative random variable, with probability at least $1-\delta$,
+\[
+  Z\cdot\exp\!\Big(D\big(\E[S_1] + \E[G_1] - c_S - c_Q\big)\Big) \le \frac{1}{\delta}.
+\]
+Taking logarithms, dividing by $D>0$, and substituting Eq.~\eqref{eq:sum_bound_assumption} immediately yields Eq.~\eqref{eq:coupled_ucb}. This proof is for fixed $(m,n_Q)$ and does not assert optional-stopping validity.
+\end{proof}
+
+\paragraph{The quadratic score used for mean mass.}
+For a training-selected center $c$ for the signed residual and $a>0$, put
+\[
+ S=\frac{s(R_1+R_2)}2+a(sR_1-c)(sR_2-c),\qquad G=s g(Y^{\rm obs}),\qquad C_{\rm const}=B^2/(4a).
+\]
+For a fixed response, the expectation of $S$ equals $\E_0[sr_g]+a\E_0[(sr_g-c)^2]$. Cauchy--Schwarz and $B\sqrt q\le aq+B^2/(4a)$ give Eq.~\eqref{eq:sum_bound_assumption}. With one simulation, use $R_2=R_1$, which adds $a\E_0\Var(g\mid X)$ to the score mean. For an allowed response shift, replace $G$ by the score in Theorem~\ref{thm:local_w2} and add the corresponding transport constant. The residual center $c$ differs from the score center $c_S$.
+
+\paragraph{Nonnegative weights for the $W$-jet discriminant.}
+Here $0\le h_W\le1$, $g_-\le g\le g_+$ and the response is fixed. For each sign $s=\pm1$ choose a threshold $t$ and multiplier $\eta>0$ on training data. Write $Z_i=s(h_W-g(Y_i))-t$, $z=\E[Z_i\mid X]$ and $\psi(z)=(z_+)^2/(2\eta)$. The support $[\ell,u]$ is $[-g_+,1-g_-]-t$ for the upper side and $[g_- -1,g_+]-t$ for the lower side. Since $w\ge0$, $wz\le\psi(z)+\eta w^2/2$. Together with $\E_0 w=1$ and $\E_0 w^2\le1+B^2$, this gives Eq.~\eqref{eq:sum_bound_assumption} for $G=sg(Y^{\rm obs})$, $C_{\rm const}=t+\eta(1+B^2)/2$ and any score satisfying $\E[S\mid X]\ge\psi(z)$. A single simulation uses $\psi(Z_1)$ by Jensen's inequality.
+
+For the paired score, fit a linear spline with ridge penalty to $(g(Y_1)+g(Y_2))/2$ on the first 2,400 of the 4,000 training pairs. Clip predictions to $[g_-,g_+]$, then to their range on the remaining 1,600 pairs expanded by 0.02 on each side within these bounds. With this frozen predictor $\hat m$, let $a=s(h_W-\hat m(X))-t$. The score is
+\begin{align*}
+ S&=\psi(a)+\psi'(a)\big[(Z_1+Z_2)/2-a\big]
+       +\tfrac12 L(a)(Z_1-a)(Z_2-a),\\
+ \eta L(a)&=\begin{cases}1 & a>0,\\ 0 & a\le0,\ u\le0,\\ [u/(u-a)]^2 & a\le0<u.\end{cases}
+\end{align*}
+Conditional independence replaces each $Z_i$ on the right by $z$ in expectation. For $a>0$ the resulting quadratic is $z^2/(2\eta)$. For $a\le0$ the tangent vanishes, and for $0<z\le u$ the ratio $z/(z-a)$ is nondecreasing. Thus the quadratic majorizes $\psi$ throughout the support, regardless of proposal accuracy.
+
+For fixed $a$ the score is affine in each simulation separately and attains its maximum at a corner. At mixed corners the product is nonpositive, so the score is at most $\psi((\ell+u)/2)$ by convexity. At equal corners $x$ use $L\le1/\eta$ to bound it by $F(x,a)=\psi(a)+\psi'(a)(x-a)+(x-a)^2/(2\eta)$. This equals $x^2/(2\eta)$ for $a\ge0$ and $(x-a)^2/(2\eta)$ otherwise. Maximizing over $\ell\le a\le u$ therefore gives valid deterministic caps
+\[
+ M_S=\max\{F(u,\ell),F(\ell,u),\psi((\ell+u)/2)\},\qquad
+ M_G=\max\{s g_-,s g_+\}.
+\]
+Single simulations use $M_S=\psi(u)$. We apply Theorem~\ref{thm:betting} with $\delta=0.02$ per side and the fixed fractions below. Holding the fit, threshold, multiplier and bets fixed, each upper bound on the signed mean changes by $\eta(B'^2-B^2)/2$ before clipping. Negate the bound for $s=-1$ to recover the lower endpoint.
+
+\subsection{Targets with fixed mixture fractions}
+\label{sec:quota}
+For fixed numbers of signal and background events before splitting,
+the held-out signal fraction $f_c$ can differ from the nominal
+fraction $f$. Conditional on the generator assignments and training,
+the product proof for independent observations with different means
+targets the realized mixture. To target $f$ exactly in this labeled
+simulation, give each evaluation event in stratum $l$ weight
+$p_j=\pi_l/n_l$, where $\pi_l$ is its target probability, $n_l>0$
+its evaluation count and $\sum_l\pi_l=1$.
+Replace the data factors in Eq.~\eqref{eq:coupled_Z} by
+$1+D p_j(c_Q-G_j)$. Enforce
+$D\max_j p_j(M_G-c_Q)<1$ and retain $mb=D$. For independent fresh
+draws within strata, conditioning on assignments and frozen constants,
+\[
+ \E\prod_j [1+D p_j(c_Q-G_j)]
+ \le\exp\left\{D\left(c_Q-\sum_l\pi_l\E_l G\right)\right\}.
+\]
+The MC argument is unchanged. This weighting is specific to
+known simulated strata and does not require or infer labels
+for experimental data. An event pool held fixed across many splits
+does not give independent repetitions. The correction addresses
+the sampling weights only, leaving the radius and response assumptions
+unchanged.
+
+\subsection{Repeated simulations at fixed production budget} For the scan in Appendix~A of the Letter, the production events are distinct from the 4,000 pilot pairs. The predictor is a clipped spline with tensor interactions, fitted on 3,000 pairs using the symmetrized cross product. On the remaining 1,000 pairs we choose the ridge penalty by minimizing the mean residual product plus $0.001$ times the sum of the prediction variances. The predictor is zero for a failed event. For $k\ge 2$ replace the pair product by $U_k(c)$ in Eq.~(A1) of the Letter and the linear term by the average over all simulations of the same event. Each event contributes a single factor. We use $a=B/(2\sqrt{\max(10^{-6},\hat q)})$, with $\hat q$ the pilot mean of the centered pair product, or the centered square for $k=1$. With $h,g$ in $[0,1]$, $1+a(1+|c|)^2$ bounds either signed simulation score. The common background sample contains 9,000 observations. The 3,000 bootstrap replicates preserve the nested event sets and keep the pilot and observations fixed. The resulting ranges quantify simulation sampling fluctuations conditional on these choices.
+For $k=(1,2,4,6,8,12,16)$ the fixed fit gives mean jet-mass widths $(10.97,6.97,7.54,7.63,8.16,9.21,10.10)$ GeV. For $\langle h_W\rangle$ the widths are $(8.32,6.24,6.29,6.18,6.27,6.67,6.64)$ percentage points. For this observable $k=6$ minus $k=2$ gives $-0.06$ points (conditional 95\% bootstrap range $-0.59$ to $0.50$).
+\paragraph{Matched comparison with a dedicated single-simulation fit.}
+For each of the 32 background blocks at 210 GeV we reserve 24,000 production calls and use the first 9,000 background observations, including failed reconstructions. The $k=1$ control fits the same spline and tensor basis with the ordinary least-squares matrix. It selects from the same ridge grid by minimizing the validation mean squared residual plus $0.002$ times the prediction variance. Each stage uses only first simulations. The pilot and production events are disjoint. For comparison, using the paired pilot with $k=1$ production gives a mean width of 9.21 GeV, versus 7.92 GeV with the dedicated fit. The $k=2$ mean is 6.66 GeV. The mean difference between dedicated single and paired fits is 1.26 GeV (95\% paired bootstrap range 1.20--1.32 GeV over 20,000 resamplings of complete blocks). This check reuses the confirmation blocks. The intervals in Fig.~1(a) use separately generated samples and an additive predictor.
+
+\section{Mass response, population shifts and comparison methods}
+\label{sec:ref_model}
+
+\subsection{Composition changes with identical detector distributions}
+The lower bounds in Fig.~\ref{fig:comparisons}(a) use a Gaussian reference model. Let $m$, $\zeta$ and $e$ be independent with means $(45.709014,0,0)$ GeV and standard deviations $(21.580220,5.493512,5.914430)$ GeV. The observation is $Y=m+\zeta+e$. These scales describe the mass, residual and detector fluctuations from the nominal sample. Define
+\[
+ u=m-\mu_m-\frac{\sigma_m^2}{\sigma_m^2+\sigma_\zeta^2}(m+\zeta-\mu_m),
+ \quad Z=u/\Delta_0,\quad
+ \Delta_0=\frac{\sigma_m\sigma_\zeta}{\sqrt{\sigma_m^2+\sigma_\zeta^2}}=5.323725\ {\rm GeV}.
+\]
+By joint normality $Z$ is standard normal and independent of $Y$. For $C_a=a\Phi(a)+\phi(a)$ the density ratios $w_\pm=(a\pm Z)_+/C_a$ preserve the law of $Y$. Their second moments equal $[(a^2+1)\Phi(a)+a\phi(a)]/C_a^2$. Integration by parts gives $\E_0[(w_+-w_-)m]=2\Delta_0\Phi(a)/C_a$. For $h$ clipped to $[0,160]$ GeV the loss in this difference is bounded by $2\Delta_0 p_{\rm out}/C_a$. Indeed, $\E[m-h\mid Z=z]$ is increasing, $0\le w_+(z)-w_-(z)\le 2z/C_a$ for $z\ge0$, and $\E[Z(m-h)]=\Delta_0 p_{\rm out}$ with $p_{\rm out}=\Pr(m\notin[0,160])=0.01708346$.
+
+An interval covering each mean with probability at least 0.95 must contain both with probability at least 0.90 under the common observation law. Its expected width is at least $1.8\Delta_0[\Phi(a)-p_{\rm out}]/C_a$. For $a=2.649$ and 2.112 the Pearson radii are 0.375933 and 0.464808, and the bounds are 3.5394 and 4.3681 GeV. They apply only to this model.
+
+\subsection{Construction and evaluation of mass tilts}
+\label{sec:witness_protocol}
+
+The training sample consists of 24,000 pairs. The predictor, linear correction, scale and tilt parameter are fixed before evaluating the 179,992 independent pairs in Fig.~1(b) of the Letter.
+
+\begin{enumerate}
+  \item \textbf{Training the mass predictor.} For $h=\min(160,\max(0,m/{\rm GeV}))/160$, the fitted bridge uses a 688-column design. Standardize each coordinate and clip at $\pm4.5$. Select 220 standardized training observations without replacement (seed 2026). Evaluate $\exp(-\gamma\|y-c\|^2)$ at these centers with $\gamma=0.08,0.25,0.70$. Add an intercept, six linear terms, six squares and 15 distinct cross-products. The paired fit uses a positive-semidefinite projection with 16,000 fitting pairs and 8,000 for ridge selection. The selected penalty is $0.0003$. On all 24,000 training pairs let $A_j=[1,Y^{(j)}]$ and $r_j=h-g_{\rm RBF}(Y^{(j)})$. The linear correction $\beta_{\rm lin}$ solves the symmetrized ridge equation
+  \[
+    \left(\frac{A_1^\top A_2+A_2^\top A_1}{2n}+10^{-6}I\right)\beta_{\rm lin}
+       =\frac{A_2^\top r_1+A_1^\top r_2}{2n}.
+  \]
+  The offset and scale are the mean and sample standard deviation of $r_1-A_1\beta_{\rm lin}$ on the training sample.
+  \item \textbf{Reweighting.} With $(g_{\mathrm{RBF}},\beta_{\mathrm{lin}},\mu_r,\sigma_r)$ frozen on the training sample, define on the evaluation sample for $j\in\{1,2\}$
+  \[
+    z_j := \operatorname{clip}\!\Big(\big(h(X)-g_{\mathrm{RBF}}(Y^{(j)})-[1,Y^{(j)}]\beta_{\mathrm{lin}}-\mu_r\big)/\sigma_r,\; -3.5,\; 3.5\Big)
+  \]
+
+and write $e_j=\exp(\pm c z_j)$ for either sign. At fixed $c$ the population tilt is $\bar w(X)=\E[e_1\mid X]/\E e_1$. Conditional independence gives $1+D_{\chi^2}=\E[e_1 e_2]/(\E e_1)^2$.
+\end{enumerate}
+
+\paragraph{Response to shifts of comparable size.}
+We use 179,992 evaluation pairs in Fig.~1(b). The reconstructed mean for either sign is
+$\sum_i(e_{i1}^s m_{i2}+e_{i2}^s m_{i1})/\sum_i(e_{i1}^s+e_{i2}^s)$,
+where $m_{ij}$ is raw reconstructed jet mass. Replacing both
+$m_{ij}$ by clipped particle-level mass gives the corresponding
+particle-level mean. In the control, the weight depends only on
+particle-level mass. We set $c=0.5394$ for the residual tilt. All three contrasts use the same 60-shard jackknife with the two simulations of each collision kept together.
+
+\paragraph{Keeping the truth spectrum fixed.}
+A similar shift in two means does not ensure a similar mass
+distribution. For each sign let $w_s(X)$ denote the normalized
+population tilt and $J$ the clipped truth-mass bin, with a separate
+atom for the upper cap. Define $v_s=\E_0[w_s\mid J]$.
+This reweighting preserves the distribution of $J$ of that sign
+and restores the nominal distribution within bins. Jensen's inequality
+gives $\E_0(v_s-1)^2\le\E_0(w_s-1)^2$. For bins of width $d$ the
+change in each population mean of $h$ is at most $Bd/2$ when
+$\E_0(w_s-1)^2\le B^2$. Indeed, the change equals the expectation
+of $(w_s-v_s)(h-\E_0[h\mid J])$ up to sign, and the within-bin
+variance is at most $d^2/4$.
+
+We estimate the projection by averaging the two-view weights in
+each bin and applying that average to the bin's nominal events.
+The raw comparison uses the opposite simulation to evaluate each
+weight, as in Fig.~1(b). For $c=0.5394$, the residual and
+redistributed truth gaps are 4.51064 and 4.50995 GeV. The raw
+reconstructed gaps are 0.33511 and 4.19197 GeV, a paired change
+of $3.857\pm0.047$ GeV. The error is a jackknife standard error
+over 60 shards with all bin averages recomputed on omission.
+Applying the same projection to the direct mass control changes
+its reconstructed gap by $-0.00079$ GeV. The projected residual
+contrast ranges from 4.178 to 4.196 GeV for bin widths of
+0.5, 1, 2 and 5 GeV.
+
+A bin average can reuse an event's own simulations. As a check we
+remove the single singleton event and assign each event's weight to
+all other events in its 1 GeV bin equally. The tilted and rematched
+reconstructed gaps on these 179,991 events are 0.335 and 4.204 GeV.
+With six coarsened truth coordinates, 43,694 events belong to
+singleton cells. Dropping those cells changes the target population.
+The same binned truth spectrum can therefore yield different reconstructed means. This test isolates variation within mass bins. It neither attributes the effect to one particle species nor sets a lower bound on interval width.
+
+\paragraph{Jet composition.}
+The particle composition and extended reconstructed features are measured on separate samples of 12,000 pairs. The heavier population has 1.45 GeV more neutral mass and more particles below $2$ GeV in transverse momentum. The six-variable classifier has area 0.514 under the receiver operating characteristic curve. A permutation test for a difference of mean scores gives $p=0.00005$. A small event-level separation can therefore be detectable in an ensemble.
+
+\subsection{Positive-part bounds and width accounting}
+
+The positive part is nonlinear, so matching the variance of a noisy predictor does not in general preserve the upper bound. We use conditional Jensen for one comparison and a product of conditionally independent simulations for the other.
+
+\paragraph{A product bound using two views.}
+
+For a fixed bounded bridge, write $R_i=h(X)-g(Y_i)$ and
+$r=\E[R_i\mid X]$. Here $X$ is the complete generator state. The two
+simulations must be independent with the same conditional law given $X$.
+Let $w\geq0$, $\E w=1$ and $\E(w-1)^2\leq B^2$, with expectations
+under the nominal simulation. For a sign $s$, a real threshold
+$\lambda$, and a nonnegative function $d(X)$ frozen before evaluation,
+\begin{align*}
+ \E[w\,s r]
+ &\leq \sqrt{(1+B^2)\,\E[(s r+\lambda)_+^2]}-\lambda \notag\\
+ &\leq \sqrt{(1+B^2)\,\E[T_s]}-\lambda, \qquad
+ T_s=(sR_1+\lambda+d)(sR_2+\lambda+d).
+\end{align*}
+The first line follows by dropping the negative part and applying
+Cauchy--Schwarz. For the second, the conditional expectation of $T_s$
+is $(s r+\lambda+d)^2$. Pointwise this dominates $(s r+\lambda)_+^2$,
+with equality at $d=(-s r-\lambda)_+$. A frozen approximation can
+increase the upper bound. It need not be consistent. The choice $d=0$
+gives the signed second-moment relaxation. In the two-point example,
+taking $\lambda=1/B$ and $d=0$ gives $B$ for each sign and the
+attained width $2B=0.930$. The variance-rescaled proxy has no such
+guarantee. For comparison, Jensen's inequality gives another valid
+upper moment, $\E[(s(R_1+R_2)/2+\lambda)_+^2]$.
+
+\paragraph{From an expectation to a finite-sample statement.}
+In the numerical check $h,g,\widehat m$ are in $[0,1]$ and
+$\lambda\geq0$. We allow
+$0\leq d\leq[-s(h-\widehat m)-\lambda]_+$. Each factor of $T_s$
+then lies between $s(h-g)+\lambda$ and
+$\max\{s(h-g)+\lambda,s(\widehat m-g)\}$. Thus
+$T_s\leq U=(1+\lambda)^2$. A product can be negative. Only its
+conditional expectation must be nonnegative.
+For independent test rows define
+\[
+ K(u)=\prod_i\left[1+0.95\,\frac{u-T_{s,i}}{U-u}\right],
+ \qquad 0\leq u<U.
+\]
+Every factor is positive and nondecreasing in $u$. At $u=\E T_s<U$
+the product has expectation one. Markov's inequality gives an upper
+confidence endpoint by inverting $K(u)\geq1/\delta$, with endpoint
+$U$ if the crossing set is empty. If $\E T_s=U$, the observations are
+$U$ almost surely, giving the same conclusion. We add the resulting
+support bounds for the two signs and multiply by $160$ to convert
+the clipped mass back to GeV. This controls only the residual part.
+A full interval also needs the data mean and any response uncertainty.
+
+We allocate $0.05/16$ to each of two signs, two radii and four scores (Jensen, zero slack, slack capped at $0.08$, and fitted slack). In two independent 180 GeV blocks we use 16,000 pairs for fitting and 8,000 for threshold selection. The remaining 47,998 pairs give the following simultaneous upper limits on the two-sided residual contribution in GeV.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$B$ & Jensen & Paired, $d=0$ & Capped $d$ & Full fitted $d$\\
+\midrule
+0.376 & 6.259 & 4.953 & 4.952 & 4.952\\
+0.465 & 7.646 & 6.090 & 6.088 & 6.088\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $B=0.465$ the paired product with $d=0$ reduces this component
+by 20.4\% relative to Jensen. Fitting $d$ provides less than
+0.002 GeV of additional reduction in this example.
+
+\FloatBarrier
+\section{Jet-mass intervals and population shifts}
+
+\label{sec:tables}
+\subsection{Five comparisons at fixed detector calls}
+\label{sec:attempts}
+
+Each of 20 generator blocks contains two sets of simulations, one
+at each setting of the hard-process threshold (180 and 210 GeV).
+All processes in this comparison use $66\le m_Z\le116$ GeV.
+At each threshold and in each block we generate 36,000 nominal pairs, 16,400
+background events, 3,000 signal events and 3,200 reference events.
+The last three samples use a single detector draw per event. An
+additional A14 sample at 180 GeV contributes 16,400 events per
+block. The A14 extension was specified after the first two blocks of
+the other samples were examined. This production used 4,112,000 detector calls including auxiliary samples and unused views. The budget in Fig.~1(a) counts the calls assigned to each analysis.
+
+We select on particle-level kinematics and include failed simulations. Among 720,000 truth jets at each threshold, 11 first-view passes at 180 GeV and eight at 210 GeV fail the second reconstruction.
+
+From each 36,000-event block the single strategy takes the first
+32,000 entries in a random permutation and the paired strategy takes
+the first 16,000 entries twice. The first 4,000 training rows supply
+both coordinate scales and knots using successful first views only.
+For Fig.~1(a) we fit additive $C^2$ splines with flat tails and $(14,5,8,8,6,4)$ interior knots in the coordinate order of Sec.~\ref{sec:sim_setup}. A failed reconstruction contributes zero even during training. The predictor range includes this failure value. Single and paired fits use 8,000 and 4,000 distinct training events, leaving 24,000 and 12,000 for evaluation. The two methods use the same 3,000 training and 9,000 evaluation observations.
+
+For R1 and R2 we use 12,000 observations drawn from the corresponding
+raw sample. For R4 we draw a Bernoulli signal label of probability
+0.15 for each of the 12,000 observations and draw events without
+replacement within each generator. Neither arm uses these labels
+during fitting or certification. Each method uses the same observed
+events within a comparison. No generator pool was exhausted.
+
+Each row below averages over 20 separately generated blocks. A win means that the paired interval is narrower on the same observations. Shifts in the midpoint and changes in width measure different features of an interval.
+
+\begin{center}
+\small
+\begin{tabular}{rlrrrr}
+\toprule
+Cut (GeV) & Target & Single (GeV) & Paired (GeV) & Reduction & Wins\\
+\midrule
+180 & R1 & 7.563 & 6.496 & 14.10\% & 20/20\\
+180 & R2 & 7.519 & 6.390 & 15.02\% & 20/20\\
+180 & R4 & 9.164 & 7.883 & 13.97\% & 20/20\\
+210 & R1 & 8.134 & 6.966 & 14.37\% & 20/20\\
+210 & R4 & 9.813 & 8.418 & 14.22\% & 20/20\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the same blocks, the table below reports the signed mean, sample
+SD and root mean square of the midpoint error in GeV. The reference
+$\theta_t$ is the clipped particle-level mean for the 12,000 observations
+in that block. Both arms use the same reference. These are descriptive
+errors against finite samples. The population bias of a fitted point
+estimator is a separate quantity.
+\begin{center}
+\small
+\begin{tabular}{rlrr}
+\toprule
+Cut (GeV) & Target & Single midpoint & Paired midpoint\\
+ & & Mean / SD / RMSE & Mean / SD / RMSE\\
+\midrule
+180 & R1 & $-0.005 / 0.155 / 0.151$ & $+0.020 / 0.164 / 0.161$\\
+180 & R2 & $-0.115 / 0.150 / 0.186$ & $-0.138 / 0.203 / 0.242$\\
+180 & R4 & $-0.058 / 0.167 / 0.173$ & $+0.148 / 0.286 / 0.316$\\
+210 & R1 & $-0.002 / 0.150 / 0.146$ & $+0.014 / 0.152 / 0.149$\\
+210 & R4 & $-0.208 / 0.288 / 0.349$ & $-0.049 / 0.390 / 0.383$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The paired interval is narrower and its midpoint RMSE is larger in
+each setting. More precise control of a residual bound can coexist
+with greater variability of the center when fewer distinct events
+enter the fit.
+
+\subsection{Global and predictor-specific discrepancy}
+\label{sec:drift}
+
+Let $P_*$ be the selected mixture and $P_0$ the selected simulation.
+A bounded positive function $t$ of measured truth coordinates gives
+\begin{align*}
+ D_{\chi^2}(P_*\Vert P_0)&\ge 2\E_{P_*}t-\E_{P_0}t^2-1,\\
+ D_{\rm KL}(P_*\Vert P_0)&\ge \E_{P_*}\log t-\log \E_{P_0}t.
+\end{align*}
+The first inequality follows by completing a square, the second
+by Jensen's inequality under $P_*$. We fit a classifier to the
+replacement component and the nominal simulation, using the first
+20,000 accepted events per class of blocks 0--9. With odds clipped
+to $[0.05,C]$ we set $t=0.85+0.15\,\mathrm{odds}$. This requires
+no consistency assumption on the classifier. We use blocks 12--19
+for evaluation. One-sided empirical Bernstein bounds at $0.05/96$
+per moment cover two caps and eight comparisons. With $C=100$,
+the lower limits on $\sqrt{D_{\chi^2}}$ are 0.566 and 0.693 for the
+180/180 and 210/210 mixtures.
+
+For comparison, a sample with different generation thresholds for background and signal (180 and 210 GeV, respectively) and the default signal $Z$ range gives a lower limit of 0.748 at the same cap. These are limits on full-state discrepancies. A projection onto one prediction problem can have a much smaller discrepancy (Corollary~\ref{cor:projection}).
+
+\paragraph{A sufficient check at a frozen predictor.}
+A full-state divergence budget bounds every functional in a class.
+A particular prediction error may be stable under a much larger
+change of the underlying law. We tested this distinction on independent events
+after the global discrepancy checks.
+
+For a fixed predictor let $R=h(X)-g(Y)$, $\mu=\E_0 R$ and
+$\mu_*=\E_* R$. Subscripts 0 and $*$ indicate the selected nominal
+simulation and the selected alternative, respectively. Let
+$v(X)\in[-1,1]$ be fixed from other events. For either sign $s$ the
+density relative to the nominal law
+\[
+ d_s(X)=1+sB\{v(X)-\E_0 v(X)\}
+\]
+is nonnegative for $B\le 1/2$, integrates to one and satisfies
+$\E_0(d_s-1)^2=B^2\Var_0(v)\le B^2$. Thus the signed residual support
+of the nominal ball is at least
+\[
+ \E_0[d_s\,sR]=s\mu+B\,\operatorname{Cov}_0(v,R).
+\]
+If $s(\mu_*-\mu)\le B\,\operatorname{Cov}_0(v,R)$, the same
+population support bound holds for the signed residual at the
+specified alternative. Adding $s\E_*g$ then bounds $s\E_*h$. This
+argument applies to the quadratic and nonnegative residual bounds.
+It does not imply that either $d_s$ reproduces the target event law.
+In particular it places no restriction on another functional, or on
+a predictor selected using the validation data.
+
+\paragraph{Validation on other simulation blocks.}
+We evaluate both signs for the 100 single-simulation and 100 paired predictors of Fig.~1(a).
+
+For each predictor we excluded its entire simulation block, including
+its observed sample. The remaining 19 nominal blocks provide 684,000
+truth events with two views each. A missing view contributes zero to $g$.
+We use independent first views from the other 19 target blocks for
+the alternative. This gives 311,600 background events for R1 or alternate
+tune events for R2, and 57,000 signal events for R4. In R4 we evaluate
+the population drift as $0.15(\mu_{WZ}-\mu_0)$, using the nominal
+background law for the other 85\%. There is no selection charge for a
+failed second simulation. R1 is a null check under a common law.
+
+Each fit uses a witness trained only on its own simulation training
+events. We regress the corresponding single residual or the mean of the
+pair on the six truth variables and take the sign of its fitted deviation
+from the training mean $c$. We use 100 histogram gradient boosting steps
+with 31 leaves at most, learning rate 0.08, regularization 1 and a minimum
+leaf size of 40. The predictor and witness remain fixed throughout their
+respective checks.
+
+For each bounded variable in $[a,b]$ with sample size $n$ and sample
+standard deviation $\hat\sigma$, the empirical Bernstein allowance is
+\[
+ \hat\sigma\sqrt{2\log(2/\delta)/n}
+ +\frac{7(b-a)\log(2/\delta)}{3(n-1)}.
+\]
+We allocate $\delta=0.05/(200\cdot 7)$ for each of the two tails of
+the nominal residual, the alternative residual and $v$, and the lower
+tail of $v(R-c)$. We use the product of interval endpoints that gives
+the smallest covariance. The margins below subtract the upper bound
+on the signed drift from $B$ times this covariance lower bound.
+The results are in GeV, with the mass clipping scale restored.
+
+\begin{center}\small
+\setlength{\tabcolsep}{6pt}\begin{tabular}{rllrrr}
+\toprule
+Cut (GeV)&Target&Design&Both signs&Min.\ upper&Min.\ lower\\
+\midrule
+180 & R1 & Single & 20/20 & +1.021 & +0.987\\
+180 & R1 & Paired & 20/20 & +0.736 & +0.693\\
+180 & R2 & Single & 20/20 & +0.819 & +1.141\\
+180 & R2 & Paired & 20/20 & +0.374 & +0.772\\
+180 & R4 & Single & 20/20 & +1.166 & +1.177\\
+180 & R4 & Paired & 20/20 & +1.117 & +0.842\\
+210 & R1 & Single & 20/20 & +0.999 & +1.017\\
+210 & R1 & Paired & 20/20 & +0.623 & +0.646\\
+210 & R4 & Single & 20/20 & +1.140 & +1.424\\
+210 & R4 & Paired & 20/20 & +0.922 & +0.938\\
+\bottomrule
+\end{tabular}
+\end{center}
+The checks reuse simulation blocks across fitted predictors. The union
+bound requires no independence across these checks. This is a
+retrospective test of a sufficient condition under the stated simulation
+laws. Its family error allocation is separate from the sampling error of
+the reported intervals. It gives no uniform statement over future
+predictors, different mixtures or the full event distribution.
+
+\subsection{Aligned comparisons and the jet energy scale}
+A separate Run-2 comparison conditions on the selected pools in Sec.~\ref{sec:sim_setup}. Each of 20 splits uses the same targets across methods. We set aside 2,000 events to determine the scales and 12,000 for calibration. The remaining analysis budget is 32,000 detector simulations and 12,000 observations. We use an additive spline predictor with flat tails. For the split fixed-length confidence interval (FLCI)~\cite{ArmstrongKolesar2018,ArmstrongKolesar2020}, the estimator is the mean observed prediction plus the mean single-simulation residual. Its estimated variance adds the two variances of means. For bias bound $\bar b$, the half-width is the standard error times the $(1-\alpha)$ quantile of $|N(\bar b/{\rm SE},1)|$. This normal approximation has a different calibration from the finite-sample product bound.
+
+In R5 we pair nominal and varied detector draws using common random numbers (CRN). The reconstructed jet mass and transverse momentum both have median shifted-to-nominal ratio 1.025. The corresponding ratio for Soft Drop mass is 1.000. Of 12,000 pairs, 1,237 migrate between ungroomed mass bins. There are 90 entries into and 38 exits from the $[68,92)$ GeV window. An independent variation of the groomed mass by $+2.5\%$ moves 512 events between groomed mass bins. These variations act on different observables.
+
+For the calibrated R5 interval, the good-pair squared displacement is capped at 0.5. We observe no exceptions among 12,000 calibration pairs. We nevertheless charge the predictor range times an upper bound of 0.009074 on the target exception probability. We reserve 0.01 of the error budget for calibration and 0.04 for the interval. The plug-in comparison uses empirical displacements.
+
+Widths are in GeV. The last two columns give $100(1-W_{\rm paired}/W_{\rm comparator})$. A negative value means that the comparator has the narrower mean interval.
+
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrrr}\toprule
+Setting & Single & Paired & Split FLCI & Gain vs.\ single (\%) & Gain vs.\ FLCI (\%)\\\midrule
+R1 closure & 7.577 & 6.598 & 7.090 & +12.92 & +6.93\\
+R2 A14 & 7.602 & 6.584 & 7.118 & +13.39 & +7.51\\
+R3 Herwig & 7.643 & 6.536 & 7.139 & +14.49 & +8.45\\
+R4 $WZ$ injection & 9.354 & 7.947 & 8.785 & +15.04 & +9.54\\
+R5 plug-in & 10.274 & 9.512 & 9.767 & +7.42 & +2.60\\
+R5 CRN & 13.640 & 13.186 & 13.147 & +3.33 & -0.30\\
+\bottomrule\end{tabular}\end{center}
+
+\paragraph{Precision and bias under a scale shift.}
+The reference mean for the shifted \textsc{Herwig} sample is 45.56 GeV. The profiled fits estimate one scale parameter. The other procedures allow both a change of particle population and a bounded change of detector response. Their centers are interval midpoints. The quantities below are in GeV. The SD is the spread of signed errors across overlapping splits. RMSE also includes the common offset.
+
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrrrr}\toprule
+Procedure & Splits & Mean error & SD & RMSE & Width & Inclusions\\\midrule
+Profiled moment matching & 20 & 1.088 & 0.141 & 1.096 & 1.088 & 0/20\\
+Profiled OmniFold & 8 & 0.649 & 0.541 & 0.823 & 2.585 & 7/8\\
+Single, CRN & 20 & 1.609 & 0.167 & 1.617 & 13.640 & 20/20\\
+Paired, CRN & 20 & 1.706 & 0.152 & 1.712 & 13.186 & 20/20\\
+Split FLCI, CRN & 20 & 1.590 & 0.167 & 1.598 & 13.147 & 20/20\\
+\bottomrule\end{tabular}\end{center}
+
+The profile fits and the interval procedures differ in their assumptions and samples. The last three rows isolate the simulation designs under common calibration. Inclusion here refers to a finite truth reference. It is not an estimate of coverage over independent experiments.
+
+\begin{figure*}[!htbp]\centering
+\includegraphics[width=.99\linewidth]{figures/figS1.pdf}
+\caption{Three measures of uncertainty. (a) The first two rows bound the residual contribution to mean jet mass on 47,998 evaluation pairs. The shaded row gives a lower bound on expected interval width in the Gaussian model. These bounds concern different experiments. (b) Mean widths on matched Run-2 samples. (c) Reductions relative to single simulations in the nominal $Z+$jets sample at pileup 200 with 24,000 simulations per design. The two discriminants combine the indicated mass with $\tau_{21}$.}
+\label{fig:comparisons}
+\end{figure*}
+\FloatBarrier
+
+\paragraph{Simultaneous intervals for the mass spectrum.}
+A simultaneous ten-bin interval constrains the complete spectrum. For an illustrative 15\% mixture with 180 GeV background and 210 GeV signal generation thresholds, we use a common KL radius of 0.0979 derived from the target as a sensitivity study. The single and paired mean bin widths are 22.421 and 22.410 percentage points. At both 0.0979 and the fixed radius 0.08, all five paired boxes include both spectra. These ten bins by themselves do not resolve the injection.
+
+\begin{figure*}[!htbp]\centering
+\includegraphics[width=.99\linewidth]{figures/figS2.pdf}
+\caption{Full ten-bin mass comparison for one split. Panel (b) divides by the mixture truth. The paired box spans 0--17.15\% at 72--84 GeV, containing the $Z+$jets prediction (4.38\%) and the injection (7.57\%). The moment fit, \textsc{OmniFold} and iterative Bayesian unfolding (IBU) give 7.20\%, 6.84\% and 7.37\%. Their point estimates and statistical errors serve a different purpose from simultaneous inclusion.}
+\label{fig:spectra}
+\end{figure*}
+\FloatBarrier
+
+\FloatBarrier
+\section{Detector fluctuations and selective repetition}
+
+\label{sec:geant4}
+\subsection{Detector model and event identity}
+We use a standalone \textsc{Geant4}~11.2.0 full-shower simulation~\cite{Geant4} with a CMS-inspired detector
+and the \texttt{FTFP\_BERT} physics list. It models hard-scatter showers
+and reuses a library of independent minimum-bias events to study cell-level
+overlay. We evaluate the response of this simulation conditional on that library.
+
+\begin{itemize}
+  \item \textbf{Detector geometry.} The 3.8 T solenoid encloses a silicon tracker with six barrel layers and four disks on each side, and a 23 cm $\mathrm{PbWO}_4$ electromagnetic calorimeter. A brass--scintillator calorimeter provides approximately $6.8\,\lambda_I$ of hadronic containment. The cell sizes are $0.020\times0.01745$ and $0.0882\times0.0873$ in $(\eta,\phi)$. At 50 GeV the simulated electron and photon energy fractions are $99.2\%$ and $99.1\%$. The charged pion response sets the hadronic scale. The geometry check found no overlaps in 118 tested volumes.
+
+\item \textbf{Production.} The nominal sample contains 32,000 \textsc{Pythia} events.
+Two showers are simulated for each nominal event and each of 10,000 \textsc{Herwig} events.
+For 10,000 closure events, 5,000 $WZ$ events and 5,000 A14 events we simulate one
+shower each. These 104,000 hard-shower calls, 20,000 library entries and
+3,600 calls for control studies account for the reported 127,600 calls.
+For a truth jet with $p_T\ge150$ GeV and $|\eta|<2.0$, the five selected
+sample sizes in the same order are 26,497, 8,081, 8,329, 4,015 and 4,184.
+  \item \textbf{Detector scope.} This setup uses a simplified geometry and omits CMS electronics digitization and experimental pattern recognition. The PF path groups silicon steps by simulated \texttt{TrackID}. It takes the simulated pre-step momentum on each qualifying distinct layer, averages the transverse momenta, extrapolates the direction and smears the curvature and angles. The track requires at least four distinct layers, geometric and momentum cuts, and uses a pion mass hypothesis. Charge subtraction uses the interaction assignment supplied by the simulation. The Calo path omits tracks. Both use cell-level pileup overlay and constituent subtraction~\cite{Berta2014ConstituentSub}. Standalone pseudo-data pass the generator-jet selection. A missing reconstructed jet or a jet outside the stated acceptance gives $g(\varnothing)=0$.
+\end{itemize}
+
+\paragraph{Occupancy-dependent losses.}
+In the baseline model, silicon hits are grouped with the simulation
+track identity before pileup is added. Each trajectory contributes a marker at its
+innermost recorded silicon crossing. For a selected track, let $n$
+count markers from other collisions in the same layer, pseudorapidity
+cell of width 0.04 and azimuthal sector of width $2\pi/144$.
+We removed the track with probability $1-(1-c)^n$ and recomputed
+the charged subtraction and particle-flow inputs. These cell sizes and
+loss probabilities specify a sensitivity test. They have no detector
+efficiency calibration.
+
+\paragraph{Sampling unit and shared pileup.}
+In each design the sampling unit is the hard event together with its simulations. Conditional on a fixed 20,000-event minimum-bias library, we draw overlays with replacement. At mean pileup 200, two overlays share at least one library entry in 86.24\% of pairs. The same entry with the same rotation occurs in 2.82\%. Empty calorimeter records reduce the mean number of nonempty draws to 181.97.
+
+The baseline has distinct shower and overlay seeds within each role, but the roles share 33,840 inputs to the seed mapping (940 within an event at $\mu=40$). We assume conditional independence. A separate occupancy sample with 210,000 distinct draw keys and 46,000 distinct shower seeds gives 84.2\% retention at $\mu=200$ versus 84.5\% in the baseline, with different events and a different pileup library.
+
+\subsection{Shower and pileup fluctuations}
+
+For a fixed hard-scatter event $X$, independent \textsc{Geant4} shower seeds $S\in\{S_1,S_2\}$, and independent minimum-bias pileup draws $B\in\{B_1,B_2\}$ (each drawn i.i.d.\ with replacement and random $\phi$-rotation from the $20{,}000$-event MinBias library), cell-level premixing evaluates all four factorial cells $(R_{11},R_{12},R_{21},R_{22})$ corresponding to $(S_1+B_1,\; S_1+B_2,\; S_2+B_1,\; S_2+B_2)$ without further shower simulation. Decomposing the single-draw residual orthogonally as $R(X,S,B) = \mu(X) + a_X(S) + b_X(B) + c_X(S,B)$ with $\E[a_X\mid X]=\E[b_X\mid X]=\E[c_X\mid X,S]=\E[c_X\mid X,B]=0$ yields the exact four-way variance identity
+\begin{equation}
+  M_{\mathrm{single}} := \E[R^2] = A + V_S + V_B + V_{SB}, \qquad A := \E[\mu(X)^2],
+  \label{eq:g4_anova}
+\end{equation}
+where $V_S=\E[a_X^2]$ is pure hard-scatter shower variance, $V_B=\E[b_X^2]$ is pure pileup-background variance, and $V_{SB}=\E[c_X^2]$ is the nonlinear shower--pileup interaction induced by anti-$k_t$ clustering, Soft Drop grooming, particle-flow matching, and Constituent Subtraction. Defining the cross-difference $D := R_{11} - R_{12} - R_{21} + R_{22}$, the population identities are
+\begin{equation}
+  V_{SB} = \frac{1}{4}\E[D^2], \qquad V_S = \frac{1}{2}\E[(R_{11}-R_{21})^2] - V_{SB}, \qquad V_B = \frac{1}{2}\E[(R_{11}-R_{12})^2] - V_{SB}, \qquad A = \frac{1}{2}\E[R_{11}R_{22}+R_{12}R_{21}].
+  \label{eq:g4_anova_est}
+\end{equation}
+Each paired difference contains the interaction once in its corresponding
+half mean square. Adding both contributions without correction would
+count $V_{SB}$ twice. Full replication removes $V_S+V_B+V_{SB}$.
+The dimensionless ratio is $\rho=(V_S+V_B+V_{SB})/A$.
+
+\begin{proposition}[Selective replication]
+\label{prop:selective_pu}
+Fix a measurable bridge $g:\mathcal{Y}\to[g_{\mathrm{lo}},g_{\mathrm{hi}}]$ and bounded target $h:\mathcal{X}\to[h_{\min},h_{\max}]$ frozen on a disjoint training split. Let $(X_i,S_{i,1},B_{i,1},B_{i,2})_{i=1}^m$ be i.i.d.\ across events, where each event reuses a single hard-scatter shower $S_{i,1}$ while overlaying two conditionally independent pileup realizations $B_{i,1}\perp B_{i,2}\mid (X_i,S_{i,1})$ to produce $Y_{i,1}=F(X_i,S_{i,1},B_{i,1})$ and $Y_{i,2}=F(X_i,S_{i,1},B_{i,2})$, with residuals $R_{ij}=h(X_i)-g(Y_{i,j})$. Define the shower-conditioned residual $\tilde{r}_g(X,S_1):=\E[R\mid X,S_1]=r_g(X)+a_X(S_1)$. Then:
+\begin{enumerate}
+  \item \emph{Quadratic bound.} Conditional independence given $(X,S_1)$ yields $\E[R_{11}R_{12}\mid X,S_1]=\tilde{r}_g(X,S_1)^2$, and by orthogonality $\E[a_X(S_1)\mid X]=0$,
+  \begin{equation}
+    \E[R_{11}R_{12}] = \E[\tilde{r}_g(X,S_1)^2] = \E[r_g(X)^2] + \E[a_X(S_1)^2] = A + V_S \ge A,
+    \label{eq:pu_only_identity}
+  \end{equation}
+  which eliminates \emph{both} pure pileup variance $V_B$ and nonlinear shower--pileup interaction $V_{SB}$, yielding a valid conservative bias bound $|\E_P[r_g]-\E_{P_0}[r_g]|\le B\sqrt{A}\le B\sqrt{\E[R_{11}R_{12}]}$ conditional on $P\in\mathcal{P}_B$.
+\item \emph{KL bound.} Conditional on $(X,S_1)$ the two overlays are independent. Theorem~\ref{thm:lqm} therefore bounds the exponential of the conditional mean at fixed shower. Conditional Jensen's inequality over $S_1$ gives the required bound at fixed $X$ with the same deterministic cap.
+  \item \emph{Fixed-design validity.} Use the same marginal overlay law for both draws conditional on $(X,S_1)$, and keep the simulation and observation streams independent after freezing all choices. The tuples are independent across events, with $\E[R_{i,1}R_{i,2}]=A+V_S\ge A$ and $\E[(R_{i,1}+R_{i,2})/2]=\E[r_g(X)]$. Thus the population inequality in Eq.~\eqref{eq:sum_bound_assumption} remains valid for the corresponding conservative scores. Theorem~\ref{thm:betting} applies at the specified fixed sample sizes and error allocations, including calibration when required.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{A pilot for the allocation decision.}
+
+The first 2,000 nominal events supply 600 training and 1,400 evaluation events for the pilot. A disjoint 4,000-event fit and 20,497-event evaluation supply the 40 standalone points of Fig.~2(a), alongside 11 Run-2 and 24 Phase-II points. The rank correlation of $\rho$ with measured gain is 0.946. Pilot correlations are 0.826 for the 40 mixture settings and 0.583 for 24 nominal settings. At fixed reconstruction and pileup the pilot orders 67 of 80 and 30 of 36 observable pairs correctly. For a fixed observable and reconstruction it orders only 14 of 24 pairs of pileup levels correctly. These comparisons share events.
+
+\subsection{Prediction of the residual reduction from a crossed sample}
+\label{sec:resample-check}
+
+For fixed predictors trained on the pilot, the fraction of the residual moment removed by a fresh overlay is $(V_B+V_{SB})/M$. We compare three predictions from the same pilot, namely $V_B/M$, $(V_B+V_{SB})/M$, and the directly measured reduction using two overlays on the first shower only. The test samples consist of the remaining 24,497 \textsc{Pythia} events and 8,081 \textsc{Herwig} events. Errors are evaluated on the scale of the single-simulation second moment.
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean absolute prediction error in percentage points of the single-draw
+residual moment. Each of the 30 settings receives equal weight within a generator.
+The last column counts cases where including the interaction improves on the
+main-effect ablation.}
+\begin{tabular}{lcccc}
+\hline
+Test generator & Main effect & With interaction & Direct two-view & Improved \\
+\hline
+\textsc{Pythia}~8 & 9.62 & 2.36 & 2.69 & 28/30 \\
+\textsc{Herwig}~7 & 8.50 & 1.49 & 1.84 & 29/30 \\
+\hline
+\end{tabular}
+\end{table}
+
+The 30 settings combine five observables, two reconstructions and three pileup levels. All three reversals relative to the main-effect approximation occur for two-variable PF discriminants at $\mu=40$. In 2,000 joint resamplings of pilot evaluation and test events, retaining dependence across settings, the central 95\% ranges for the decrease in mean absolute error relative to $V_B/M$ are $[4.87,8.18]$ points in \textsc{Pythia} and $[3.28,7.89]$ in \textsc{Herwig}. For the direct two-simulation error minus the four-combination error the ranges include zero, $[-0.44,1.21]$ and $[-0.45,1.29]$. The crossed design also separates the sources of variation.
+\FloatBarrier
+
+\subsection{Response uncertainty in R5 with a calorimeter scale shift}
+\label{sec:r5_joint}
+
+\paragraph{Calorimeter energy variation.}
+In the standalone simulation, the reconstruction multiplies ECAL cell
+energies and calibrated HCAL cell energies by 1.025 while leaving simulated
+track momenta unchanged. Both reconstructions use these energies. For
+particle flow, track subtraction and clustering can change the final jet
+response. The multiplier imposes no common scale factor on the resulting
+PF jets or on their groomed masses. The nominal and varied reconstructions
+share the shower and overlay. This implementation differs from the Run-2
+\textsc{Delphes} variation of the final ordinary jet four-vector.
+
+The R5 comparison isolates the role of response assumptions. We use $h=\min(160,\max(0,m_{\rm SD}/{\rm GeV}))/160$ and report total widths in GeV. Let $X$ contain the full simulated state needed for the conditional moments below. Assume $P\ll P_0$, $w=dP/dP_0\ge0$, $\E_0w=1$, $\E_0(w-1)^2\le B^2$ with $B=0.376$, $\theta=\E_P h$ and $Q=P K_*$. The radius is a sensitivity parameter. Agreement of a subset of reconstructed or truth variables does not establish membership of the full \textsc{Herwig} law. The finite target mean is an empirical reference.
+
+\paragraph{Aggregate transport control.}
+The bounded-displacement form of Corollary~\ref{cor:crn_transfer} would require control beyond the observed maximum. For \textsc{Geant4} we count an exception for every acceptance flip and every squared standardized displacement above the fixed cutoff $T=1$. Denote its indicator by $I$ and set $Z=D(1-I)$, taking $Z=0$ for two failed reconstructions. Estimate the six scales on a separate 1,000-row block. For $F=Z/T$ and $F=(Z/T)^2$, invert the fixed equal mixture of products
+\[
+ \prod_i\left[1+c\,\frac{u-F_i}{1-u}\right],
+ \qquad c\in\{0.05,0.2,0.5,0.8,0.95\}.
+\]
+At the true mean $u<1$ expectation is one, and each product is increasing in $u$. Use the upper bracket at level $1/\delta$, or one if no crossing occurs. Rescale the two upper limits to $U_1,U_2$ for $\E_0 Z,\E_0 Z^2$. Let $p_0$ be the exact one-sided binomial upper limit for $\E_0 I$. Assign $\delta=0.01/3$ to each limit. By Cauchy--Schwarz and conditional Jensen the transferred budgets are
+\[
+ \epsilon^2=\min(T,U_1+B\sqrt{U_2}),\qquad
+ p=\min(1,p_0+B\sqrt{p_0}).
+\]
+For the calibrated variation, or a target coupling obeying these budgets, pay the smooth transport term on good pairs and $p\,{\rm osc}(g)$ on exceptions. No extrapolation from a positive calibration shift to arbitrary shifts is implied. At pileup 200 the mean counts exceeding $T$ per 2,000 calibration pairs were 27.45 (PF) and 26.55 (Calo), in addition to acceptance flips. Discarding the tail alone would be invalid.
+
+For the spline procedure only, compare the training proxy
+$B\sqrt{[\widehat{\rm Cov}(R_1,R_2)]_+}+\epsilon\,\widehat{\rm RMS}(\nabla g)+\beta_g\epsilon^2/2+p\,{\rm osc}(g)$
+with $B\widehat{\rm SD}(h)$. Here $R_i=h-g(Y_i)$, and $R_2=R_1$ for single draws. Choose $g=0$ on ties or if the latter is smaller. The radius stays fixed. Nominal views of calibration rows may enter spline training because the transport event controls all fitted functions through the same two scalar budgets. Freeze the scale before calibration and the bridge before certification. Conditional on this prefix, the independent certification sample uses $0.02$ in each tail. A union bound gives failure at most $0.01+0.04=0.05$. This training proxy need not minimize realized widths. Selection of a constant bridge establishes no minimax lower bound.
+
+\paragraph{A separate, finite response family.}
+Let $Y_0,\ldots,Y_J$ be a jointly simulated vector given $X$ with template marginals $K_j$. Dependence within this vector is allowed. With $0\le g\le G$ frozen, define for $s=\pm1$
+\[
+ N=s(h-g(Y_0)),\qquad D_s=\max_{0\le j\le J}s\{g(Y_0)-g(Y_j)\},\qquad
+ r=\E[N\mid X],\qquad d=\E[D_s\mid X].
+\]
+The required envelope is $s(h-K_*g)\le r+d$ almost surely for each sign. It holds for $K_*=\sum_j\gamma_j(X)K_j$ with nonnegative weights summing to one. More generally the output may select any member of the coupled vector, even after observing that vector. The pointwise maximum still dominates the selected signed residual. A continuous response family requires a separate envelope argument. An intermediate energy scale alone provides none.
+
+\begin{proposition}[Finite-template calibration]
+For fixed $a>0,c$ and $N'=s(h-g(Y'_0))$ from an independent nominal draw given $X$, set
+\[
+ S=\tfrac12(N+N')+a(N-c)(N'-c),\qquad
+ C=D_s[1+2a(N'-c)+aD_s].
+\]
+For a single draw replace $N'$ by $N$ throughout. Under the envelope,
+\[
+ s\theta\le \E_Q[sg]+\E_0 S+\E_0 C+B^2/(4a).
+\]
+\end{proposition}
+\begin{proof}
+Nonnegativity of $w$ transfers the envelope. Write $\E_P(r+d)=\E_0(r+d)+\E_0[(w-1)(r+d-c)]$ and apply Young's inequality. Expanding the two scores gives
+\[
+ \E[S+C\mid X]=r+d+a(r+d-c)^2+
+ \begin{cases}
+ a\,{\rm Var}(D_s\mid X)&\text{independent replication},\\
+ a\,{\rm Var}(N+D_s\mid X)&\text{single draw}.
+ \end{cases}
+\]
+The first line uses $N'\perp (N,D_s)\mid X$. In both cases the excess is nonnegative. The two expectations may be estimated on disjoint blocks. The proof uses one maximum per event for any fixed finite template list. No multiplicity correction over that list is needed. Additional templates can increase width and reconstruction cost.
+\end{proof}
+
+\paragraph{Pointwise coverage and implementation.}
+Write $[L,U]=[-G,1]$ for $s=1$ and $[-1,G]$ otherwise. With $c\in[L,U]$ and $H=\max(U-c,c-L)$, $S\le U+aH^2$.
+For pairs $C\le G[1+2a(U-c)+aG]$. For singles $N+D_s\le U$ yields $C\le\max_{0\le z\le G}z[1+2a(U-c)-az]$. The score $C$ can be negative. For three independent held-out streams $Z_j=S,sg(Y_{\rm obs}),C$ of sizes $n_j$, freeze centers $b_j$ and $\lambda>0$ with $\lambda(\sup Z_j-b_j)/n_j<1$. Then
+\[
+ L_s=\prod_{j,i}\{1+(\lambda/n_j)(b_j-Z_{ji})\},\qquad
+ \E[L_s\mid{\rm training}]\le \exp\{\lambda\sum_j(b_j-\E Z_j)\}.
+\]
+Independence and $1+x\le e^x$ give this bound. Markov's inequality gives the upper endpoint for $s\theta$,
+\[
+ B^2/(4a)+\sum_j b_j+\{\log(2/\alpha)-\log L_s\}/\lambda .
+\]
+Use both signs and intersect with $[0,1]$, returning the full range upon an empty intersection. The calibration score enters the same product, so there is no separate calibration failure term. The first allocation uses $\alpha=0.04$ (at least $96\%$), and the second uses $\alpha=0.05$ (at least $95\%$). These statements apply separately to each fixed procedure and estimand. They do not license selecting the narrower reported interval after certification.
+
+For this procedure the nominal reservoir excludes the first 2,000 pilot rows. In each permutation reserve rows $[0,2000)$ exclusively for $C$, train on $[2000,t)$ and certify $S$ on $[t,N)$ with $(N,t)=(24000,6000)$ or $(12000,3000)$. The latter uses two showers per row, including calibration. The shifted reconstruction reuses the first shower and pileup overlay. The independent nominal view uses a second shower and a second overlay. Target training and certification use 1,500 and 4,500 disjoint rows. A ridge fit with penalty $0.0004$ uses an intercept, six rescaled coordinates, their squares, two hinges and a failure indicator, clipped to $[0,0.65]$. Failed rows remain in the sample. The fitted failure value need not vanish here. The template list, cap and fitting rule must be fixed independently of certification in prospective use. This inference assumes independent events conditional on the simulation library.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+R5 mean $m_{\rm SD}$, pileup 200 & PF $k=1$ & PF $k=2$ & Calo $k=1$ & Calo $k=2$\\
+\midrule
+Transport with exceptions, spline only & 53.21 & 54.69 & 56.47 & 66.28 \\
+Transport with constant candidate & 22.24 & 22.77 & 22.25 & 22.74 \\
+Two templates, $\alpha=0.04$ & 15.17 & 13.92 & 19.07 & 17.97\\
+Two templates, $\alpha=0.05$ & 15.09 & 13.79 & 19.01 & 17.86\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Response-dominated uncertainties.}
+For PF mean Soft Drop mass at $\mu=200$, the broad transport procedure
+chooses the constant predictor in every split for both designs. Then
+$\Var(g(Y)\mid X)=0$ and the product removes no conditional simulation variance.
+The paired width increases by 2.34\%. In the two-template test at
+$\alpha=0.05$, the paired width decreases by 8.63\%. These are comparisons
+against the corresponding single-simulation arm. The broad model can
+make detector information too expensive to use even if the final interval
+is driven by the allowed particle population. This example gives no
+universal threshold in the size of a scale variation.
+
+\FloatBarrier
+\section{Simulation budgets, computing time and tracking losses}
+
+\label{sec:selective_pu}
+\subsection{Fraction of the interval reduction retained}
+We use three designs on the same event pool. A single simulation uses one shower and one overlay. Full replication resamples both. Overlay replication keeps the shower and resamples pileup. At fixed simulation count the three designs use 24,000, 12,000 and 12,000 hard events, respectively. Within each split all three designs share the same 6,000 closure observations. A quarter of each sample is reserved for training. We independently fit a predictor for each design and average the widths over 100 overlapping splits. For mean widths $W_1,W_{\rm full},W_{\rm ov}$ define
+\[
+ F=\frac{W_1-W_{\rm ov}}{W_1-W_{\rm full}} .
+\]
+A value near one means that the additional reduction from redrawing the shower is small. We interpret this fraction only when the full reduction is appreciable. It is a ratio of gains, distinct from $W_{\rm ov}/W_{\rm full}$.
+
+For particle-flow (PF) mean Soft Drop mass, the pure pileup component alone predicts 59.9\% retention at $\mu=200$. Adding the interaction raises the pilot prediction to 87.8\%. The measured value is 84.5\%. The pilot predicts a reduction of the residual contribution, whereas the interval also includes finite-sample uncertainty. The composition of these terms varies with the observable.
+
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{llrrrr}\toprule
+View & $\mu$ & Single (GeV) & Full (GeV) & Overlay (GeV) & $F$ (\%)\\\midrule
+PF & 40 & 10.732 & 9.203 & 10.071 & 43.2\\
+PF & 140 & 13.102 & 10.787 & 11.326 & 76.7\\
+PF & 200 & 14.652 & 12.063 & 12.465 & 84.5\\
+Calorimeter & 40 & 16.201 & 14.464 & 15.256 & 54.4\\
+Calorimeter & 140 & 18.824 & 16.326 & 16.846 & 79.2\\
+Calorimeter & 200 & 20.002 & 17.490 & 17.956 & 81.5\\
+\bottomrule\end{tabular}\end{center}
+
+\subsection{Computing budget and event yields}
+Let $C_G$ be generation time per hard collision, $C_S$ transport time per hard shower and $C_B$ overlay plus reconstruction time per simulation. The measurements use 320 nominal hard-event shards and an isolated reconstruction benchmark with 200 repetitions over ten stored showers. We obtain $C_G=0.036744$ s and $C_S=6.806253$ s. At $\mu=0,40,140,200$, $C_B$ is 3.102, 45.020, 144.579 and 216.762 ms. These times apply to preselected events and an existing pileup library, excluding input and output. A fresh library adds 4.96 core-hours of transport plus generation. Neither the tracker model nor these rates represent a full experiment reconstruction chain.
+
+The cost of 12,000 fully repeated events is $12,000(C_G+2C_S+2C_B)$. At that same cost the number of distinct events with a shared shower and two overlays is
+\[
+ m_{\rm ov}=\left\lfloor12,000\frac{C_G+2C_S+2C_B}{C_G+C_S+2C_B}\right\rfloor .
+\]
+Both designs can use a common crossed pilot of 2,000 events. At $\mu=200$ the pilot takes 8.06 core-hours. The costs below include generation and are given in core-hours. Event and simulation counts exclude the common pilot.
+
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrrr}\toprule
+Design & Events & Showers & Simulations & Marginal (h) & With pilot (h)\\\midrule
+Full & 12,000 & 24,000 & 24,000 & 46.94 & 55.01\\
+Overlay, fixed count & 12,000 & 12,000 & 24,000 & 24.26 & 32.32\\
+Overlay, fixed time & 23,224 & 23,224 & 46,448 & 46.94 & 55.01\\
+\bottomrule\end{tabular}\end{center}
+
+Thus the fixed-count overlay design costs 58.8\% of full replication including the pilot. Reinvesting the saved time in 23,224 events gives a PF mean Soft Drop mass width of 12.108 GeV, compared with 12.063 GeV for full replication. Across the two detector views and four observables per view, the overlay design gives narrower intervals at equal estimated cost in 0, 3 and 6 of 8 comparisons at $\mu=40,140,200$, respectively.
+
+\paragraph{Sensitivity to the reconstruction time.}
+To separate this conclusion from the measured hardware rates, set $\gamma=C_B/C_S$ and vary $\gamma$ while holding the detector-only budget fixed. Omitting generation in both designs gives $m_{\rm ov}=24,000(1+\gamma)/(1+2\gamma)$. At $\gamma=1$ the available time buys 16,000 overlay pairs. The widths below use the same reconstruction throughout. Only the assumed relative cost and the resulting event allocation change.
+
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{rrrrr}\toprule
+$\gamma$ & Events & Overlay (GeV) & Full (GeV) & Excess over full (\%)\\\midrule
+0.00 & 24,000 & 12.096 & 12.063 & +0.27\\
+0.10 & 22,000 & 12.121 & 12.063 & +0.48\\
+0.25 & 20,000 & 12.164 & 12.063 & +0.84\\
+0.50 & 18,000 & 12.227 & 12.063 & +1.36\\
+1.00 & 16,000 & 12.276 & 12.063 & +1.76\\
+\bottomrule\end{tabular}\end{center}
+
+Even at $\gamma=1$ the overlay width is 1.76\% above the full-pair width and 16.22\% below the single-simulation width of 14.652 GeV. The latter comparison fixes the number of detector calls for the single and full designs.
+
+\subsection{Tracking losses at mean pileup 200}
+\label{sec:occupancy}
+For the baseline detector sample the ratio of mean gains is 84.46\%. The central 95\% of individual ratios across the 100 overlapping partitions spans 66.6--100.0\%. The independent stress sample below tests whether the same pattern persists after changing the tracking model.
+
+We simulated a separate sample of 32,000 events passing the particle-level selection.
+The pilot uses 2,000 events with two showers each. A further 12,000
+events have two showers each, 12,000 have one, and 6,000 form the
+closure sample. This accounts for 46,000 hard-shower calls.
+A separate library of 20,000 minimum-bias events stores the silicon
+crossings needed for the loss model. Its baseline calorimeter records
+match 19,502 of the 20,000 baseline records. The 498 differences are confined to one of 40 groups. Every tracking variant uses the same minimum-bias library.
+
+For a given event we keep shower seeds and overlays fixed as we
+increase the loss parameter $c$ defined in Sec.~\ref{sec:geant4}. The same
+random uniform controls removal of a given track at both nonzero
+loss settings. We apply the same loss law to the simulation and
+closure target, recomputing the PF inputs, jet selection and
+substructure. The first view is shared by all designs. Full replication
+redraws the shower and overlay. The other pair redraws the overlay
+only. Each design uses 24,000 simulations, split one quarter for training
+and three quarters for evaluation. We freeze the design before each
+evaluation and fit separate predictors for the three arms.
+
+The table reports PF mean clipped Soft Drop mass. The columns HS and
+PU give the percentages of lost hard and overlaid tracks on the 6,000
+closure events before reconstructed jet selection. Widths are in GeV.
+Retention $F$ is the ratio of average gains over 20 matched random
+partitions, in percent.
+\begin{center}
+\small
+\setlength{\tabcolsep}{6pt}\begin{tabular}{rrrrrrrr}
+\toprule
+$c$&HS&PU&Single&Full&Overlay&$F$&Refit range\\
+\midrule
+0 & 0.0 & 0.0 & 14.663 & 12.348 & 12.714 & 84.2 & 65.4--100.8\\
+0.25 & 6.9 & 7.2 & 15.016 & 12.474 & 12.866 & 84.6 & 64.0--106.4\\
+1 & 24.1 & 24.9 & 16.129 & 13.323 & 13.514 & 93.2 & 77.0--114.6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each partition we draw ten paired bootstrap resamples of whole
+hard events separately within the training and evaluation samples, with
+all tracking variants and views attached. The ratio of mean gains across refits is 84.71\% without added losses, 84.34\% at $c=0.25$ and 93.12\% at $c=1$. The last column spans the
+central 95\% of the 200 individual retention ratios after refitting.
+It describes refit variability conditional on these pools and this
+library. It does not estimate a population confidence interval on the
+mean. This stress test changes track losses at fixed simulation-assisted
+grouping. Fake tracks, vertex misassignment and pattern recognition
+are outside the model.
+
+
+The moderate intervention increases the single interval by 0.353 GeV
+and the overlay interval by 0.152 GeV. For the 5,696 closure events
+passing both reconstructions, the mean absolute error in reconstructed
+Soft Drop mass grows by 0.500 GeV. Losing tracks degrades reconstruction
+even when the fraction of the width reduction retained stays high.
+At $c=1$ all three intervals widen even as the retained fraction rises.
+
+Using the same generator-inclusive timing model at equal estimated
+cost, 23,224 events with two overlays give widths of 12.078, 12.281
+and 13.090 GeV at $c=0,0.25,1$, respectively
+[Fig.~\ref{fig:validation}(c)]. The comparison applies the same cost
+schedule to each tracker scenario. Across the matched partitions the overlay design gives a narrower interval than full replication in 18, 15 and 16 of 20 splits, respectively. The elapsed cost of generating
+several stress variants together differs from this production model.
+
+\paragraph{Numerical accuracy of transport.}
+All 46,000 showers produced output and all 76,800 placement checks passed. The 7,222 \textsc{Geant4} navigation warnings (\texttt{GeomNav1002}) were confined to within $1\,\mu{\rm m}$ of the solenoid boundary. Their effect on jet observables was not measured separately.
+
+\begin{figure*}[!htbp]\centering
+\includegraphics[width=.97\linewidth]{figures/figS3.pdf}
+\caption{PF mean Soft Drop mass at pileup 200 under the occupancy rule of Sec.~\ref{sec:geant4}. Baseline, moderate and extreme correspond to $c=0,0.25,1$. (a) Points are ratios of mean gains over the 20 matched partitions. Bars span the central 95\% of individual retention ratios in 200 paired refits per setting. They describe variation conditional on the pools and do not give confidence intervals on the mean. (b) Mean interval widths at fixed simulation count. (c) Widths at equal estimated cost including the pilot. In (b,c) the upper panels show means and one standard deviation over 20 overlapping partitions. The lower panels divide the overlay mean width by the full mean width.}
+\label{fig:validation}
+\end{figure*}
+\FloatBarrier
+
+\FloatBarrier
+
+\section{Simulation allocation for iterative Bayesian unfolding}
+\label{sec:ibu_transfer}
+
+A jet near a mass-bin boundary may migrate to a different bin when the pileup
+changes. We use this migration directly to build the response matrix for
+iterative Bayesian unfolding (IBU)~\cite{DAgostini1995}. This test uses
+neither a fitted bridge nor a discrepancy radius. We fixed the design before
+computing the IBU results on the existing samples. The primary test uses PF
+mean Soft Drop mass at pileup 200. Table~\ref{tab:ibu_transfer} shows all six settings.
+
+\paragraph{A common computing budget.}
+We set aside the first 2,000 nominal events as in Sec.~\ref{sec:selective_pu}.
+At each pileup the budget covers the generator, shower transport and overlay
+cost of 12,000 fully repeated events plus a common pilot. We use full
+precision timing estimates with preselection and a fixed minimum-bias library.
+At pileup 40, 140 and 200 the resulting budgets cover 23,935, 23,936 and 23,937 single events,
+respectively, or 23,780, 23,451 and 23,224 events with two overlays per shower.
+The full and overlay designs each give unit weight to a hard draw, split equally
+between its two simulations. A fourth design keeps just 12,000 events with two
+overlays to isolate the benefit of reinvesting the saved time.
+
+\paragraph{Resampling.}
+We sample hard events with replacement from the remaining 24,497 nominal
+rows, conditioning on the stored showers and overlay library. Each draw
+chooses one of the four crossed views uniformly as its first simulation.
+Full replication uses the diagonally opposite cell in the two-by-two
+array. Overlay replication stays in the same shower row and changes the
+overlay column. All designs use prefixes of the same draws and common
+first views. Each pair stays together. We use 2,000 bootstrap replicates
+with PCG64 seed 20261220 and share row indices across the six settings.
+
+\paragraph{Migration probabilities.}
+We clip mass to $[0,160]$ GeV and use edges $0,10,20,30,40,60,80,160$
+GeV on both levels. The last bin includes 160. Failed reconstruction has
+its own response category. Let $P_{ji}$ be the estimated probability of
+outcome $j$ given truth bin $i$ and $p_i$ the nominal reservoir fraction.
+Our response variance is
+\[
+  T=\sum_i p_i \sum_j \widehat{\mathrm{Var}}_{\rm boot}(P_{ji}),
+\]
+including failures. The matrix is normalized within each truth bin. In
+the PF test at 200, for example, the SD of the probability of remaining
+in $[20,30)$ GeV is 0.01152 for single simulations, 0.01344 for full
+replication and 0.01045 for two overlays at matched cost.
+
+\paragraph{A check independent of the unfolding algorithm.}
+Let $Z$ be the vector of category frequencies from one hard draw, including
+failures. With one simulation it has squared norm one. With two it has squared
+norm one for equal categories and one half for different categories.
+Thus if $d_i$ is the fraction of pairs landing in different categories in
+truth bin $i$, the trace of the conditional covariance of $Z$ is
+$1-d_i/2-\|\E[Z\mid i]\|^2$ with $d_i=0$ for single simulations.
+For the empirical resampling law multiply this by
+$\E[1/N_i\mid N_i>0]$ with $N_i$ binomial in the arm's hard draws
+with probability $p_i$, then sum with weights $p_i$. This computes
+the sum of variances within each column conditional on a populated bin.
+All bins were populated. Across 24 setting and design combinations
+the predictions agree with the bootstrap estimates within 1.30
+Monte Carlo standard errors. At pileup 200 the calculated PF values
+of $10^4 T$ are 1.476 for overlay and 1.901 for single.
+
+\paragraph{Choice of overlay count.}
+For Fig.~3(b,c) we use the crossed pilot of 2,000 nominal events and evaluate Eq.~(B1) of the Letter on the other 24,497 events. For each cost ratio we assign the time needed for 12,000 events with two independent showers and one overlay per shower, including event generation. At $\mu=200$ the projected reductions in $T$ relative to single simulations at $C_B/C_S=0.032,0.10,0.25,0.50,1.00$ are $32.1\%$, $20.8\%$, $9.7\%$, $0\%$ and $0\%$. The corresponding optima are $j=1$ and $b=6,3,2,1,1$. These are projections from the crossed design. The measured comparisons use single simulations, full pairs and overlay pairs.
+At the measured cost ratio $0.03185$, one shower with $b=4,5,6,7$ overlays allows 21,918, 21,319, 20,751 and 20,213 hard events, respectively. On the held-out sample the projected reductions are 31.219, 32.056, 32.094 and 31.677 percent. The gap between five and six is 0.037 percentage points. Resampling the 2,000 pilot events 2,000 times, preserving the four simulations of each event and the failure category, selects six overlays 1,507 times and five 493 times. Increasing the overlay cost by 5\% selects five and reducing it by 5\% selects six, with the full-pair budget recomputed in each case. This broad minimum concerns migration variance. We evaluate the unfolded mean only for allocations with recorded simulations.
+
+\paragraph{The unfolded mean.}
+Starting from the sampled nominal truth frequencies $\pi_i^{(0)}$,
+we perform four updates. For measured counts $y_j$ and efficiency
+$\varepsilon_i=\sum_{j\ne\varnothing}P_{ji}$ we use
+\[
+ \pi_i^{(t+1)}\ \propto\ \frac{\pi_i^{(t)}}{\varepsilon_i}
+ \sum_{j\ne\varnothing} P_{ji}\,
+ \frac{y_j}{\sum_k P_{jk}\pi_k^{(t)}}.
+\]
+Each update is normalized to unit mass. The data supply only the passing
+reconstructed bins. All fitted efficiencies were positive and all
+populated observed bins had support. We first hold the reconstructed
+histogram of all 8,329 R1 events fixed. The spread of the unfolded mean measures
+the simulation contribution, including fluctuations of the starting prior.
+Then each replicate draws 6,000 R1 events with replacement and uses the
+same data draw for all designs. For the binned mean we use the same bin
+centers for the unfolded and reference spectra. The fixed R1 truth
+reference is 22.766 GeV. In a secondary calculation we replace each
+center by the simulation's conditional truth mean in that bin and compare
+with the clipped continuous R1 truth mean of 21.274 GeV.
+
+\begin{table*}[!htbp]
+\centering
+\caption{IBU with the R1 closure sample. At each pileup, single, full and
+overlay use the same estimated simulation budget. The 12k overlay control
+costs less. The column $s_{\rm fixed}$ gives the SD at fixed data.
+Bias, SD and RMSE refer to the binned mean with resampled data. The
+last column uses the continuous reference. Mass errors are in GeV.}
+\label{tab:ibu_transfer}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{llrrrrrrr}
+\toprule
+View & $\mu$ & Design & $10^4 T$ & $s_{\rm fixed}$ & Bias & SD & RMSE & Cont.\ RMSE\\
+\midrule
+PF & 40 & Single & 1.5006 & 0.0947 & $+0.0190$ & 0.4318 & 0.4321 & 0.4038\\
+ &  & Full & 2.0962 & 0.1179 & $+0.0179$ & 0.4362 & 0.4365 & 0.4082\\
+ &  & Overlay & 1.2548 & 0.0859 & $+0.0194$ & 0.4314 & 0.4317 & 0.4035\\
+ &  & Overlay 12k & 2.5066 & 0.1233 & $+0.0189$ & 0.4377 & 0.4380 & 0.4096\\
+\midrule
+PF & 140 & Single & 1.7445 & 0.1345 & $-0.0049$ & 0.4809 & 0.4808 & 0.4446\\
+ &  & Full & 2.3865 & 0.1628 & $-0.0042$ & 0.4862 & 0.4861 & 0.4491\\
+ &  & Overlay & 1.3730 & 0.1155 & $-0.0059$ & 0.4739 & 0.4738 & 0.4384\\
+ &  & Overlay 12k & 2.6725 & 0.1684 & $-0.0048$ & 0.4879 & 0.4878 & 0.4507\\
+\midrule
+PF & 200 & Single & 1.9008 & 0.1854 & $+0.1191$ & 0.5557 & 0.5682 & 0.5236\\
+ &  & Full & 2.5975 & 0.2162 & $+0.1150$ & 0.5654 & 0.5768 & 0.5306\\
+ &  & Overlay & 1.4741 & 0.1588 & $+0.1146$ & 0.5461 & 0.5578 & 0.5142\\
+ &  & Overlay 12k & 2.8609 & 0.2224 & $+0.1151$ & 0.5669 & 0.5783 & 0.5317\\
+\midrule
+Calo & 40 & Single & 2.1165 & 0.1556 & $-0.2536$ & 0.5089 & 0.5685 & 0.5146\\
+ &  & Full & 3.0405 & 0.1957 & $-0.2589$ & 0.5264 & 0.5865 & 0.5319\\
+ &  & Overlay & 1.7863 & 0.1430 & $-0.2545$ & 0.5071 & 0.5673 & 0.5133\\
+ &  & Overlay 12k & 3.5646 & 0.2059 & $-0.2537$ & 0.5281 & 0.5857 & 0.5314\\
+\midrule
+Calo & 140 & Single & 2.2447 & 0.2401 & $+0.2678$ & 0.6148 & 0.6704 & 0.6493\\
+ &  & Full & 3.1244 & 0.2901 & $+0.2638$ & 0.6305 & 0.6833 & 0.6580\\
+ &  & Overlay & 1.7495 & 0.2038 & $+0.2661$ & 0.5987 & 0.6550 & 0.6362\\
+ &  & Overlay 12k & 3.4479 & 0.2910 & $+0.2696$ & 0.6301 & 0.6852 & 0.6609\\
+\midrule
+Calo & 200 & Single & 2.3259 & 0.2575 & $+0.2695$ & 0.6102 & 0.6669 & 0.6458\\
+ &  & Full & 3.2209 & 0.3139 & $+0.2644$ & 0.6374 & 0.6899 & 0.6653\\
+ &  & Overlay & 1.7924 & 0.2323 & $+0.2651$ & 0.5970 & 0.6531 & 0.6333\\
+ &  & Overlay 12k & 3.4844 & 0.3203 & $+0.2648$ & 0.6417 & 0.6941 & 0.6693\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Variance reduction in the response matrix.}
+For PF at pileup 200, two overlays reduce the weighted migration variance $T$ by $22.4\%$ relative to single simulations and $43.25\%$ relative to full replication. We compute the ratios from the unrounded bootstrap estimates in Table~\ref{tab:ibu_transfer}.
+Relative to single simulations, the fixed-data SD falls by 14.33\% and
+the resampled-data RMSE by 1.82\%. The latter includes fluctuations of the common 6,000-event data sample. The respective Monte Carlo standard
+errors for the three reductions relative to single simulations are 0.37,
+1.06 and 0.41 percentage points. We estimate these from the paired
+influence values of the variance or mean square ratios, taking a square
+root for SD and RMSE. At the lower cost of 12,000 overlay
+pairs, the fixed-data SD is 0.222 GeV, compared with 0.159 GeV after
+reinvesting the saved time (Table~\ref{tab:ibu_transfer}).
+The reported errors describe the conditional bootstrap on these
+pools. Independent event production would also vary the underlying
+pools and the pileup library.
+\FloatBarrier
+
+\section{Sensitivity to hadronic \texorpdfstring{$W$}{W} decays}
+\label{sec:w_followup}
+
+A narrower interval need not exclude a given reference more often.
+A shift in the center can raise the lower endpoint even if the width
+increases. We compare single and paired simulations with split FLCI at
+common generation thresholds of 180 and 210 GeV, with the 66--116 GeV
+$Z$ window. Both discriminants use
+\[
+ h=\exp[-(m-m_0)^2/(2\cdot14^2)]\,
+ \{1+\exp[(\tau_{21}-0.55)/0.08]\}^{-1}.
+\]
+
+Masses are in GeV. The groomed discriminant $h_W$ uses $(m,m_0)=(m_{\rm SD},76)$. The ungroomed discriminant uses $(m_J,80.4)$. They use different fit families. The groomed fit uses tensor interactions and a nonnegative density bound. The ungroomed fit uses an additive spline and a centered residual bound.
+
+\paragraph{Paired comparisons.}
+At each threshold, 20 independently generated nominal pools each
+provide a disjoint 2,000-event scale sample and 32,000 selected simulations
+per method. Both views must pass the nominal pool selection.
+Single and split FLCI use the first view only, with 8,000 training and
+24,000 evaluation events. Pairing uses the first 16,000 hard events
+of that ordering, with two simulations per event and a 4,000/12,000 split.
+All three use the same 3,000 training and 9,000 evaluation observations.
+The paired fit for the groomed discriminant uses the symmetrized cross-view Gram matrix.
+Its single counterpart uses the first-view least-squares Gram matrix,
+the same ridge grid and a validation penalty based on single-view
+residual variance. Split FLCI reuses the fitted single bridge.
+The calibration sample is common and excluded from the simulation budget.
+The attempted-call comparison in Fig.~1(a) uses a different selection.
+
+\paragraph{Endpoints and decision.}
+We fix $B=0.376$. For the known two-stratum design we give each
+evaluation observation in group $j$ weight $\pi_j/n_j$, with
+$\pi=(0.85,0.15)$. We use the stratified products in
+Sec.~\ref{sec:quota}. For split FLCI the center is the mean
+single-view simulation residual plus the weighted observed bridge mean.
+The estimated sampling variance adds the simulation variance of the
+mean and $\sum_j\pi_j^2 s_{g,j}^2/n_j$. We use the single residual
+sample SD times $B$ as the bias bound and the bias-aware normal critical
+value. Split FLCI is an approximate comparison.
+
+Let $[L,U]$ denote the target interval and $[L_{\rm bkg},U_{\rm bkg}]$ the pooled
+\textsc{Pythia} reference interval on 63,999 and 63,998 separate events
+at 180 and 210 GeV, respectively. We allocate 0.04 to the two-sided
+target calculation and 0.005 per reference tail. The same reference is
+used across methods and trials within a discriminant and cut. We report
+$W=U-L$, $\Delta=L-U_{\rm bkg}$ and exclusion when $\Delta>0$ or $U<L_{\rm bkg}$.
+The interval for the difference has width $U-L+U_{\rm bkg}-L_{\rm bkg}$.
+The exclusion rate measures rejection of that particular reference.
+
+\paragraph{Error probability under the background hypothesis.}
+Write $\theta_0$ for the specified $Z+$jets background mean. If the target has that mean, satisfies the stipulated discrepancy and response assumptions, and both intervals contain their respective population means, the intervals intersect at $\theta_0$. The probability of a false exclusion is therefore at most $0.04+0.01$ for the finite-sample procedures under those assumptions, over repeated target and reference sampling. This argument does not require the injected alternative to lie in the null ball. The exclusion frequencies below condition on a common estimated reference. They are not a coverage test for the injected law or a test of every background model.
+
+\subsection{Choice of working point}
+We compared the two discriminants at common generation thresholds of 180 and 210 GeV in a 66--116 GeV $Z$ window. At each threshold, 20 separately generated nominal pools were coupled to 20 background-only and 20 independent injected targets. Each target comprises 12,000 selected events. The 15\% replacement quota is enforced separately in training and evaluation. For the null, independent $Z+$jets events fill both strata. The two discriminants use the same target events and separate simulation permutations. Methods share the same target, nominal pool, calibration and reference within each comparison. We selected the groomed discriminant at 210 GeV for the independent test.
+
+\begin{table*}[!htbp]\centering
+\caption{Choice of working point. $W$ denotes the mean full width and $\Delta$ the mean signed separation in percentage points. $E$ counts exclusions in 20 trials. Each row compares the two hypotheses using a common nominal sample.}
+\label{tab:Wmatched}
+\small\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{rllrrrrrr}\toprule
+ & & &\multicolumn{3}{c}{$Z+$jets}&\multicolumn{3}{c}{15\% injection}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Cut (GeV) & Inputs & Design & $W$ & $\Delta$ & $E$ & $W$ & $\Delta$ & $E$\\\midrule
+180 & $m_{\rm SD},\tau_{21}$ & Single & 7.239 & $-3.766$ & 0/20 & 7.489 & $-0.541$ & 0/20\\
+&  & Paired & 7.515 & $-4.032$ & 0/20 & 7.531 & $-0.295$ & 1/20\\
+&  & Split FLCI & 7.147 & $-3.852$ & 0/20 & 7.280 & $-0.560$ & 0/20\\
+\midrule
+180 & $m_J,\tau_{21}$ & Single & 8.617 & $-4.543$ & 0/20 & 8.825 & $-1.441$ & 0/20\\
+&  & Paired & 7.660 & $-4.097$ & 0/20 & 7.878 & $-0.626$ & 0/20\\
+&  & Split FLCI & 8.227 & $-4.373$ & 0/20 & 8.308 & $-1.205$ & 0/20\\
+\midrule
+210 & $m_{\rm SD},\tau_{21}$ & Single & 7.591 & $-4.011$ & 0/20 & 7.853 & $-0.168$ & 7/20\\
+&  & Paired & 7.653 & $-4.172$ & 0/20 & 7.680 & $+0.298$ & 14/20\\
+&  & Split FLCI & 7.492 & $-4.079$ & 0/20 & 7.594 & $-0.151$ & 7/20\\
+\midrule
+210 & $m_J,\tau_{21}$ & Single & 9.411 & $-4.986$ & 0/20 & 9.620 & $-1.240$ & 0/20\\
+&  & Paired & 8.431 & $-4.523$ & 0/20 & 8.650 & $-0.355$ & 3/20\\
+&  & Split FLCI & 9.002 & $-4.804$ & 0/20 & 9.059 & $-0.978$ & 0/20\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\FloatBarrier
+At 210 GeV the groomed discriminant gives seven additional exclusions by pairing over either comparator, with no discordance in the other direction. The two-sided exact McNemar $p$-value of 0.015625 becomes 0.125 after Holm adjustment over eight exploratory comparisons. We kept these trials separate from the primary comparison below.
+
+\subsection{Independent test at 210 GeV}
+
+The result in Table~\ref{tab:Wmatched} motivated a separate test of pairing against single simulations. Before generating these blocks we recorded the groomed discriminant, a common 210 GeV threshold, the 66--116 GeV $Z$ window, 15\% signal fraction, $B=0.376$, sample size and test in a local analysis plan.
+
+We generated 32 blocks with disjoint generator and detector seeds. In each block the three methods use the same nominal pool, background target and injected target. Each target contains 12,000 selected observations with the training and evaluation quotas of the working-point study above. Both nominal views must pass selection. Single-simulation methods use only the first view in fitting and evaluation. Each method receives 32,000 selected simulations plus a common calibration sample of 2,000 events. All rates and tests condition on the same 63,998-event \textsc{Pythia} reference.
+
+\paragraph{Simulation counts and selection.}
+The nominal sample contains 36,000 hard events per block, each simulated twice. Of 1,152,000 events, 13 fail both reconstructions, four fail only the first and nine only the second. The 2,304,000 calls include all failures, unused events and calibration. Calibration uses the first simulation of 2,000 accepted events per block, disjoint from the 32,000 selected analysis calls. It required screening 64,001 events across the blocks. The two designs match selected analysis calls, with failures counted separately. Production includes the second simulation used for eligibility even in the single-simulation comparison.
+
+Requiring only the first simulation to pass admits nine more candidates in nine blocks. Permuting each eligible pool with its original seed changes membership and order, yielding 16 single and 15 split FLCI exclusions against 17 and 16 with the two-simulation selection. Pairing retains the original 31. To isolate eligibility we also permuted the raw candidates before filtering, reserving the same calibration events. This ordering gives 16 single and 18 split FLCI exclusions with either filter, with no decision changes and a maximum change in $\Delta$ below 0.00056 percentage points. Pairing gives 28 exclusions in this ordering. All background counts remain zero. These are dependent checks of the same samples.
+
+The maps in Fig.~\ref{fig:w_maps} pool events only for display. The maps and all three interval procedures use the same events and quotas within each block. The pooled mean $h_W$ is 0.06489 for the background targets and 0.12355 for the mixture. The displayed range contains 382,511 and 382,475 events at particle level and 382,751 and 382,684 after reconstruction, respectively. No bin or contour enters the test.
+
+The primary outcome is exclusion in either direction in the injection sample. We compare paired with single simulations using a two-sided
+exact McNemar test. Split FLCI and the background checks are secondary.
+The table gives the mean width and mean $\Delta$ in percentage points. The last
+three columns show upward and downward counts out of 32 and descriptive
+two-sided 95\% exact binomial intervals for the exclusion rate in percent.
+\begin{center}\small
+\setlength{\tabcolsep}{6pt}\begin{tabular}{llrrrrr}
+\toprule
+Sample&Design&$W$&$\Delta$&Up&Down&95\% interval\\
+\midrule
+$Z+$jets & Single & 7.600 & -3.970 & 0 & 0 & 0.0--10.9\\
+$Z+$jets & Paired & 7.669 & -4.126 & 0 & 0 & 0.0--10.9\\
+$Z+$jets & Split FLCI & 7.487 & -4.038 & 0 & 0 & 0.0--10.9\\
+15\% $WZ$ & Single & 7.875 & -0.019 & 17 & 0 & 34.7--70.9\\
+15\% $WZ$ & Paired & 7.734 & +0.402 & 31 & 0 & 83.8--99.9\\
+15\% $WZ$ & Split FLCI & 7.605 & +0.001 & 16 & 0 & 31.9--68.1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Figure~5(a) in Appendix~C of the Letter compares $\Delta$ in matched blocks. Of the 32 injection blocks, 17 exclude the reference with both single and paired simulations, 14 with pairing alone, none with single simulations alone and one with neither ($p=0.0001221$). Split FLCI gives the smallest mean width. Pairing gives the highest mean lower endpoint. Relative to single simulations, its average midpoint rises by 0.350 percentage points and its width falls by 0.141 points. The resulting increase in $\Delta$ is 0.421 points. This comparison tests a specified background at one working point.
+
+\begin{figure*}[!htbp]\centering
+\includegraphics[width=.99\linewidth]{figures/figS4.pdf}
+\caption{Samples used in Fig.~4 of the Letter. Particle-level probability per bin for (a) the $Z+$jets background controls and (b) the 15\% $WZ$ injection, on a common logarithmic color scale. Empty bins are white. The dashed curve marks $h_W=0.5$ and is not a selection cut. (c) Change in reconstructed probability per bin (injection minus $Z+$jets) on the same linear scale as the particle-level difference in Fig.~4(a). Bins are $5\,$GeV by 0.05 in $(m_{\rm SD},\tau_{21})$. Each distribution is normalized to all $32\times12,000$ selected events in that target, including events outside the displayed range.}
+\label{fig:w_maps}
+\end{figure*}
+\FloatBarrier
+
+\subsection{Contribution of the paired fit to the interval midpoint}
+For injected targets the mean midpoint error relative to the sample truth mean is $-1.655$ percentage points for single simulations and $-1.305$ for pairing. The rise is a reduction in underestimation. On background-only samples the corresponding errors are $+0.123$ and $+0.001$ points.
+
+Across blocks the SD of the midpoint rises from 0.226 to 0.316 percentage points, while the SD of its error relative to each block's own truth rises from 0.227 to 0.261. Using the average truth of the other 31 blocks for each comparison gives RMSE 1.670 and 1.342 points. Sorting each method's 32 injected lower endpoints separately, the smallest paired minus single difference at equal rank is $+0.249$ points. Thus the paired count is at least as large at every common upward threshold in these samples. Individual matched blocks can have the opposite ordering.
+
+\paragraph{Interval tuning.}
+The two primary multiplier grids each have 18 logarithmically spaced values, covering $[0.02,5]$ for single simulations and $[0.015,4.5]$ for pairs. We repeated the interval calculation on the union of the grids, with the original fitted predictions, event assignments, error allocation and reference fixed. The interval parameters were selected on training data. Changes from the primary results are in percentage points.
+\begin{center}\small
+\begin{tabular}{llrrrc}
+\toprule
+Target & Design & Change in $\Delta$ & Change in RMSE & Change in width & Exclusions\\
+\midrule
+$Z+$jets & Single & $-0.0013$ & $-0.0124$ & $-0.0315$ & 0/32\\
+ & Paired & $+0.0167$ & $-0.0014$ & $-0.0341$ & 0/32\\
+15\% $WZ$ & Single & $-0.0006$ & $+0.0175$ & $-0.0342$ & 17/32\\
+ & Paired & $+0.0321$ & $+0.0027$ & $-0.0689$ & 31/32\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only two decisions change. With the combined grid the paired analysis excludes the background in injected block 113 and retains it in block 116. The mean paired midpoint changes by $-0.0023$ points and the single midpoint by $-0.0177$ points.
+
+\paragraph{Fit at common regularization.}
+To separate a change in the fitted predictor from a change in the interval calculation, let $\phi_1,\phi_2$ denote its feature vectors for two simulations of the same event and let $\bar\phi(X)=\E[\phi_1\mid X]$. Before regularization, the within-view and cross-view matrices satisfy
+\begin{align*}
+ G_{\rm within}&=\tfrac12\E[\phi_1\phi_1^\top+\phi_2\phi_2^\top],\\
+ G_{\rm cross}&=\tfrac12\E[\phi_1\phi_2^\top+\phi_2\phi_1^\top]=\E[\bar\phi(X)\bar\phi(X)^\top],\\
+ G_{\rm within}-G_{\rm cross}&=\E[\operatorname{Cov}(\phi_1\mid X)].
+\end{align*}
+Here $\bar\phi$ is defined under the conditional response of the selected population. The identities require independent draws from that same conditional law. Thus the ordinary least-squares objective penalizes conditional prediction variance in addition to squared conditional error. The paired objective removes that penalty in expectation. It can reduce attenuation of a signal-sensitive direction. Projection of the empirical matrix onto the positive semidefinite cone, ridge regularization and the subsequent interval construction all affect the observed shift.
+
+
+\paragraph{Matched fit comparison.}
+In a post hoc comparison on the same 32 blocks, we replaced only the cross-view matrix by its within-view counterpart, retaining both simulations, the right-hand side $\tfrac12\widehat{\E}[(\phi_1+\phi_2)h_W]$, features, event assignments, evaluation rule and paired interval. Let $\lambda_C$ and $\lambda_W$ be the penalties chosen by the same validation rule with the cross-view and within-view matrices, respectively. The grid is $\{1,3\}\times\{10^{-4},10^{-3},10^{-2},10^{-1}\}$. Each matrix comparison uses 2,600 pairs for fitting, 1,400 pairs for validation and 12,000 pairs for evaluation. The Single baseline uses 5,200, 2,800 and 24,000 independent events, respectively. The validation criterion uses a centered residual product for pairs and a residual variance for singles. The first two rows hold the penalty at $\lambda_C$ within each block. The other rows show the sensitivity to using $\lambda_W$. The signed error, RMSE, width and $\Delta$ are in percentage points. The last two columns count exclusions out of 32. Columns for midpoint error, width and margin refer to the injected targets.
+
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lcrrrrrr}\toprule
+Matrix & Ridge & Mean error & RMSE & Width & $\Delta$ & Injected & $Z+$jets\\\midrule
+Cross & $\lambda_C$ & -1.305 & 1.330 & 7.734 & 0.402 & 31 & 0\\
+Within & $\lambda_C$ & -1.771 & 1.782 & 7.559 & 0.024 & 18 & 0\\
+Cross & $\lambda_W$ & -0.959 & 1.006 & 12.187 & -1.479 & 4 & 0\\
+Within & $\lambda_W$ & -1.575 & 1.590 & 8.841 & -0.421 & 6 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+At fixed $\lambda_C$, the cross-view fit raises the mean midpoint by 0.466 points (paired standard error 0.025) and narrows the gap to the injected truth. It also increases the mean width by 0.175 points. Thirteen additional blocks exclude the background. On background events the mean signed error instead changes from $+0.026$ to $+0.001$ points. For the injected targets, $\lambda_W<\lambda_C$ in 31 blocks and the penalties coincide in one. Switching from $\lambda_C$ to $\lambda_W$ widens the within-simulation interval from 7.559 to 8.841 points on average. The cross fit at $\lambda_W$ gives the smallest midpoint RMSE and the widest interval. The matrix contrasts are descriptive. The prespecified test compares exclusion counts for the nominal discriminant at 15\% injection using paired and single simulations.
+
+\subsection{Signal injection and robustness of the measurement}
+\label{sec:newinjection}
+
+We vary the injected $WZ$ event fraction without changing the collision energy, generation cuts, jet definition, simulation budget or background reference. Each block uses 32,000 selected nominal detector simulations, 2,000 common calibration events and 12,000 target events. The background-only targets and 15\% injections are the ones used for the primary comparison in Sec.~S8.2. We generated 1,860 additional background and 630 additional signal events per block. Changing the injected fraction replaces a nested subset of the appropriate events separately in the 3,000 training and 9,000 evaluation positions. The three methods use identical target events. The predictor and its regularization are refitted at each point. For fixed quotas $n_j=\pi_j n$, the individual weights $\pi_j/n_j$ are $1/n$. Only the split FLCI variance estimate uses the within-stratum sample variances. The background control uses disjoint background samples for the two strata.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{r rrr rrr rrr}
+\toprule
+&\multicolumn{3}{c}{Exclusions out of 32}&\multicolumn{3}{c}{Signed error (pp)}&\multicolumn{3}{c}{RMSE (pp)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+$f_{WZ}$ (\%) & Single & Paired & FLCI & Single & Paired & FLCI & Single & Paired & FLCI\\\midrule
+0 & 0 & 0 & 0 & +0.123 & +0.001 & -0.001 & 0.174 & 0.152 & 0.118\\
+5 & 0 & 0 & 0 & -0.404 & -0.374 & -0.524 & 0.421 & 0.398 & 0.537\\
+10 & 0 & 0 & 0 & -1.016 & -0.835 & -1.133 & 1.028 & 0.862 & 1.144\\
+12.5 & 0 & 2 & 0 & -1.320 & -1.068 & -1.436 & 1.333 & 1.093 & 1.448\\
+15 & 17 & 31 & 16 & -1.655 & -1.305 & -1.771 & 1.670 & 1.330 & 1.786\\
+17.5 & 31 & 32 & 31 & -1.967 & -1.532 & -2.082 & 1.984 & 1.559 & 2.099\\
+20 & 32 & 32 & 32 & -2.298 & -1.745 & -2.413 & 2.318 & 1.773 & 2.433\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Errors refer to the interval midpoint minus the sample mean of the particle-level discriminant. All exclusions are upward. Exact two-sided McNemar tests of paired versus single rejection decisions at the six nonzero fractions give a Holm-adjusted $p=0.000732$ at 15\%. The test at that fraction was prespecified separately. A 20,000-replicate paired bootstrap resamples complete blocks, retaining all methods and fractions. At 5\% injection the observed RMSE reduction is $5.4\%$ (95\% range $-3.6$ to $14.4\%$). At 20\% it is $23.5\%$ ($18.2$ to $28.8\%$). All sampling summaries condition on the common background reference.
+
+\paragraph{Exploratory scan of the transition region.}
+After inspecting the seven fractions above, we evaluated eight additional fractions with exactly the same replacement order. The observed crossings in Fig.~4(b) are grid points. We do not interpolate or treat these measurements as an independent confirmation.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}\toprule
+$f_{WZ}$ (\%) & 13 & 13.5 & 14 & 14.5 & 15.5 & 16 & 16.5 & 17\\\midrule
+Single & 1 & 1 & 3 & 10 & 22 & 27 & 30 & 31\\
+Paired & 4 & 19 & 20 & 24 & 32 & 32 & 32 & 32\\
+Split FLCI & 1 & 1 & 5 & 10 & 23 & 27 & 30 & 31\\
+\bottomrule\end{tabular}
+\end{center}
+
+\paragraph{Mass and substructure parameters.}
+The nominal discriminant predates the 32 confirmation blocks. Its mass factor gives substantial weight to the low-mass side of the groomed distribution. In the 37,441 geometrically merged events, the median particle-level mass changes from 84.69 to 82.15 GeV after Soft Drop. The corresponding reconstructed medians are 80.90 and 78.12 GeV. The mean groomed masses are 80.41 and 74.44 GeV, respectively. These measurements characterize the fixed choice of 76 GeV. The mass weight at 80.4 GeV is $\exp[-(80.4-76)^2/(2\cdot14^2)]=0.952$ of its maximum. The width and $\tau_{21}$ transition specify how rapidly the weights vary.
+
+At 15\% injection the prespecified discriminant gives 17, 31 and 16 exclusions for single, paired and split FLCI intervals. Replacing only the mass center by 80.4 GeV gives 26, 32 and 27. The 144 combinations in Fig.~5(b) use $m_0\in\{72,76,80.4,84\}$ GeV, $\sigma_m\in\{10,14,18\}$ GeV, $\tau_0\in\{0.45,0.50,0.55,0.60\}$ and $w_\tau\in\{0.05,0.08,0.12\}$. They use the same blocks. Each has its own target mean and reference interval. The paired width is smaller in 49 cases and the mean $\Delta$ is higher in 118 cases. All three methods give zero exclusions on the 32 background controls at every point. These are sensitivity checks on common data.
+
+\subsection{Radius dependence and the high-pileup comparison}
+\label{sec:radius}
+\paragraph{Jet radius.}
+We use common generator and detector seeds across radii. The three anti-$k_t$ algorithms share the same particle-level final state and reconstructed constituents. We change the Soft Drop reference radius together with $R$ and keep $z_{\rm cut}=0.1$, $\beta=0$ and the discriminant parameters fixed. We verify the $R=0.8$ observables against the reference sample before selecting the common intersection. There are 35,998 nominal and 63,996 reference events in this intersection. The 2,000 calibration events are removed from the nominal pool before selecting the analysis sample. The fit, truth and reference bounds are computed separately for each radius.
+
+\begin{center}\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Exclusions out of 8}&\multicolumn{2}{c}{Mean width (pp)}&\multicolumn{2}{c}{RMSE (pp)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$R$ & Merged (\%) & Single & Paired & Single & Paired & Single & Paired\\\midrule
+0.6 & 34.6 & 0 & 0 & 6.474 & 7.104 & 0.555 & 0.525\\
+0.8 & 65.2 & 8 & 8 & 8.014 & 7.290 & 1.291 & 1.651\\
+1.0 & 77.0 & 4 & 5 & 8.112 & 7.545 & 1.636 & 1.866\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here the denominator of the merged fraction is the injected signal alone. A single nominal partition serves eight target samples. At $R=0.8$ and 1.0 the paired midpoint errors are larger in this partition. To assess the dependence on that choice, we subsequently crossed 32 permutations of the same nominal pool with the eight targets. The single and paired exclusion counts among the 256 combinations were 0 and 0 at $R=0.6$, 204 and 250 at 0.8, and 37 and 224 at 1.0. The respective midpoint RMSEs in percentage points were 0.662 and 0.599, 1.460 and 1.309, and 1.817 and 1.560. The combinations reuse events. Neither these frequencies nor the first partition have the independent-block interpretation of Sec.~S8.2.
+
+To quantify the response fluctuations at each radius, we evaluate $\{\E[(h_W(Y_1)-h_W(Y_2))^2]/2\}^{1/2}$ on the 35,998 common nominal events with two successful simulations. The estimates are 5.06, 6.47 and 7.15 percentage points for $R=0.6$, 0.8 and 1.0. They refer to the reconstructed discriminant directly. At $R=0.8$, pairing gives more, equal or fewer exclusions across the eight targets in 7, 24 and 1 of the 32 permutations, respectively. At $R=1.0$ the counts are 29, 3 and 0.
+
+\clearpage
+\paragraph{High-pileup comparison.}
+In standalone \textsc{Geant4} the $Z+$jets sample has $\hat p_T^{\min}=180$ GeV and a 66--116 GeV $Z$ window. The $WZ$ sample has $\hat p_T^{\min}=210$ GeV and the generator default $Z$ mass range. This test compares simulation allocations within the same injected population. It does not isolate the effect of the hadronic decay from the harder signal kinematics. We use a separate three-sample interval for $\theta(P)-\theta_{\rm bkg}$. We use the crossed nominal simulation, 5,000 observations and 3,329 disjoint particle-level background events. In each of 100 overlapping partitions we draw signal counts independently as binomial variables with probability $f_{WZ}$ in the 1,250 training and 3,750 evaluation positions. All methods share the target and background reference within a partition. A lower limit above zero in the two-sided 95\% interval counts as an exclusion. For a fixed sign $s$ the extra reference contribution to the product of Sec.~S2.4 uses $-s\,h(X_{\rm bkg})$ on the independent reference events with the same total betting intensity divided by the reference sample size. Thus the lower limit is obtained directly for a difference, whereas the fast-simulation test subtracts endpoints of two intervals.
+
+\begin{center}\small
+\begin{tabular}{rr rrrr rrrr}
+\toprule
+&&\multicolumn{4}{c}{Mean $m_{\rm SD}$}&\multicolumn{4}{c}{Mean $h_W$}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+$\mu$ & $f_{WZ}$ (\%) & Single & Overlay & Time & Full & Single & Overlay & Time & Full\\\midrule
+140 & 15 & 0 & 28 & 33 & 55 & 0 & 0 & 0 & 0\\
+ & 17.5 & 6 & 79 & 80 & 90 & 0 & 0 & 0 & 3\\
+ & 20 & 46 & 96 & 100 & 100 & 0 & 17 & 13 & 31\\
+ & 25 & 100 & 100 & 100 & 100 & 11 & 82 & 90 & 90\\
+ & 30 & 100 & 100 & 100 & 100 & 78 & 99 & 100 & 99\\
+200 & 15 & 0 & 7 & 3 & 8 & 0 & 0 & 0 & 0\\
+ & 17.5 & 0 & 36 & 43 & 57 & 0 & 0 & 0 & 0\\
+ & 20 & 1 & 78 & 83 & 89 & 0 & 0 & 0 & 1\\
+ & 25 & 66 & 100 & 100 & 100 & 0 & 27 & 29 & 44\\
+ & 30 & 100 & 100 & 100 & 100 & 15 & 86 & 95 & 92\\
+\bottomrule
+\end{tabular}
+\end{center}
+The counts in Fig.~5(c) and the table compare allocations on 100 overlapping partitions of the same pools. The background and signal cuts differ here, unlike the common 210 GeV cut in Fig.~4. Single, overlay and full use 24,000 detector simulations. The time-matched overlay column fixes detector cost, excluding event generation. At $\mu=200$ it uses 23,281 events. The generator-inclusive comparison in Fig.~3(b) uses 23,224 events at two overlays. At $\mu=200$ the mean $h_W$ lower limit increases by 0.856 percentage points with a second overlay at 15\% injection, yet remains below zero in all 100 partitions.
+
+\paragraph{Data availability.}
+The \href{https://github.com/zhiruzheng/luoshen-prl/tree/measurement-records-20261222/followup/measurement}{analysis archive} provides input identifiers, analysis code, trial endpoints, fit controls, scans, grouped migration counts and commands for reproducing the tables and figures. Event-level detector files are excluded.
+
+\FloatBarrier
+\bibliography{refs}
+\end{document}
