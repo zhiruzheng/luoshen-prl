@@ -65,6 +65,12 @@ The time budget after the pilot is 12,000 times the cost of generation, two show
 
 At pileup 200, 5 and 6 overlays differ by 0.037 percentage points of projected migration-variance reduction. The [original aggregate draws](../../revision/ibu/aggregate_draws.npz) support the actual two-overlay comparison. The resampled binned-mean RMSE falls from 0.5682 to 0.5578 GeV. No additional overlays were simulated. The retained reconstructed records do not contain reusable shower snapshots. The projection supplies no final RMSE for b greater than two.
 
+## Cross-generator predictions
+
+[Residual moments by setting](../../verification/evidence/08/interaction_cells.csv) · [Interval retention](../../verification/evidence/07/pilot_retention.csv)
+
+For Table S1, use the 30 positive-pileup settings for each generator. The mean absolute difference between the held-out reduction and the pilot prediction falls from 9.62 to 2.36 percentage points for PYTHIA and from 8.50 to 1.49 for HERWIG when the shower–pileup interaction is included. The absolute error falls in 28 and 29 settings, respectively. The width-retention comparison in Sec. S6.1 uses the square roots of residual moments and measured interval widths.
+
 ## Other studies and restricted replay
 
 [Scan records](records/studies) include the main fractions, exploratory intermediate fractions, 144 discriminants, radius choices and permutations, depth scan, [matched single and paired fits](records/studies/controls/matched_trials.csv), high-pileup injections, plot inputs and [production identifiers](records/studies/inputs). The exploratory scans reuse events. The high-pileup injection comparison uses different background and signal generation thresholds as stated in S8.5. The primary 32-block W test uses a common threshold. The [baseline archive](../confirmation/README.md) documents the mass and tracking studies.

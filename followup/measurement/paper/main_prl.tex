@@ -42,16 +42,16 @@
 
 
 \begin{abstract}
-Simulating each collision twice separates detector noise from sensitivity to jet composition. At fixed simulation count, pairing narrows mean jet-mass intervals by 14--15\% in five boosted $Z+$jets samples. At mean pileup 200 in standalone Geant4, two overlays retain 84.5\% of the width reduction for mean Soft Drop mass at 59\% of the estimated cost of full repetition. At equal cost they reduce migration variance by 22.4\%. With 15\% $WZ$ injection, pairing lowers the root mean squared error of the mean $W$-jet discriminant by 20\% and excludes the background in 31 of 32 trials versus 17.
+We use correlations between simulations of the same collision to allocate computing time for unfolding. Pairing narrows mean jet-mass intervals by 14--15\% at fixed simulation count in boosted $Z+$jets. At pileup 200 in standalone Geant4, two overlays per shower retain 84.5\% of the width reduction for mean Soft Drop mass at 59\% of the estimated cost of full repetition. At equal cost they reduce migration variance by 22.4\%. With 15\% $WZ$ injection, pairing lowers the root mean squared error of the mean $W$-jet discriminant by 20\% and excludes the background in 31 of 32 trials versus 17.
 \end{abstract}
 
 \maketitle
 
-Two jets of equal mass and momentum can carry different fractions of their energy in charged particles and neutral hadrons. Tracking and calorimetry measure these components with different resolutions. A change in jet composition can therefore shift the inferred particle-level mass even at fixed calibration. Unfolding must distinguish this effect from fluctuations in the detector response to the same event~\cite{DAgostini1995,Hocker1996SVD,Schmitt2012TUnfold,Andreassen2020OmniFold,Huetsch2024CFM,H12022OmniFold,ATLAS2024OmniFold}.
+A fixed simulation budget can cover more collisions or more detector responses to each collision. These choices probe different sources of uncertainty in unfolding~\cite{DAgostini1995,Hocker1996SVD,Schmitt2012TUnfold,Andreassen2020OmniFold,Huetsch2024CFM,H12022OmniFold,ATLAS2024OmniFold}. Jets of equal mass and momentum can carry different neutral energy fractions. Tracking and calorimetry resolve charged and neutral particles differently, so a change in jet composition can bias the inferred mass even at fixed calibration.
 
-A fixed simulation budget can cover more collisions or more detector realizations of each collision. A second simulation reveals which prediction errors persist at fixed particle content and can bias the unfolded mean when the jet population changes. We use this distinction to decide which stage to repeat and how often, then test the gain in sensitivity to hadronic $W$ decays.
+A new collision samples the jet population. A second simulation of the same collision isolates the part of the prediction error that persists at fixed particle content and can bias an unfolded mean. We vary shower transport and pileup independently to determine which stage to repeat and how often, then test the gain in sensitivity to hadronic $W$ decays.
 
-\textit{Jet composition and detector response.---}We study $pp\to Z(\to\nu\bar\nu)+\text{jets}$ at $\sqrt{s}=14$ TeV, following the boosted $Z+$jets benchmark of Ref.~\cite{Andreassen2020OmniFold}. The invisible decay leaves a clean hadronic recoil. With the CMS Run-2 card in \textsc{Delphes}~3.5.1~\cite{Delphes3} we reconstruct the leading anti-$k_t$ jet~\cite{Cacciari2008AntiKt} with $R=0.8$ and $p_T>20$ GeV. We use $\hat p_T^{\min}=180$ or 210 GeV and $66<m_{\nu\bar\nu}<116$ GeV.
+\textit{Jet composition and detector response.---}We study the hadronic recoil in boosted $pp\to Z(\to\nu\bar\nu)+\text{jets}$ at $\sqrt{s}=14$ TeV~\cite{Andreassen2020OmniFold}. With the CMS Run-2 card in \textsc{Delphes}~3.5.1~\cite{Delphes3} we reconstruct the leading anti-$k_t$ jet~\cite{Cacciari2008AntiKt} with $R=0.8$ and $p_T>20$ GeV. We use $\hat p_T^{\min}=180$ or 210 GeV and $66<m_{\nu\bar\nu}<116$ GeV.
 
 R1 denotes nominal closure with \textsc{Pythia}~8.310~\cite{Pythia8} (Monash), R2 the A14 tune and R3 \textsc{Herwig}~7.2.3~\cite{Herwig7}. R4 injects $pp\to WZ\to q\bar q'\nu\bar\nu$ with probability $0.15$. R5 scales the reconstructed R3 jet four-momentum by $+2.5\%$, changing $p_T$ and ungroomed mass at fixed stored Soft Drop mass.
 
@@ -62,16 +62,16 @@ R1 denotes nominal closure with \textsc{Pythia}~8.310~\cite{Pythia8} (Monash), R
 \label{fig:discovery}
 \end{figure*}
 
-At 180 GeV the mean $m_{\rm rec}-m_{\rm gen}$ is $0.765\pm0.080$ GeV larger for \textsc{Herwig} than for \textsc{Pythia} with the same detector simulation (Monte Carlo standard error). Let $X$ denote the complete particle-level event, $Z(X)$ its jet kinematics and $Y$ the reconstructed observables. For a fixed detector response $\Kzero$, the response at given kinematics depends on the event law $P$,
+At 180 GeV the mean $m_{\rm rec}-m_{\rm gen}$ is $0.765\pm0.080$ GeV larger for \textsc{Herwig} than for \textsc{Pythia} (Monte Carlo standard error). Let $X$ be the complete particle-level event, $Z(X)$ its jet kinematics and $Y$ the reconstructed observables. Even for a fixed detector kernel $\Kzero$, the response at given kinematics depends on the event law $P$,
 \begin{equation}
  K_P(Y\mid Z)=\int \Kzero(Y\mid X)\,P(dX\mid Z).
  \label{eq:coarse_kernel}
 \end{equation}
 This dependence differs from regularization bias~\cite{Kuusela2015,Canelli2026PracticalGuide} and finite response statistics~\cite{Zhu2025Response}.
 
-In 179,992 pairs we reweight events by the mass residual in one simulation to favor underpredicted or overpredicted masses. We evaluate the shift with the other and average both assignments. The particle-level means, clipped at 160 GeV, differ by 4.51 GeV and the reconstructed means by only 0.34 GeV [Fig.~\ref{fig:discovery}(b)]. Redistributing weights uniformly within each 1 GeV truth bin preserves both binned spectra but raises the reconstructed difference to 4.19 GeV. The heavier population carries 1.45 GeV more neutral mass in a separate sample [Fig.~\ref{fig:discovery}(c)].
+In 179,992 pairs we reweight events by the mass residual in one simulation to favor underpredicted or overpredicted masses. We measure the resulting mass shift in the second simulation and average over both assignments. The mean masses differ by 4.51 GeV at particle level (clipped at 160 GeV) and 0.34 GeV after reconstruction [Fig.~\ref{fig:discovery}(b)]. Redistributing weights uniformly within each 1 GeV truth bin preserves both binned spectra but raises the reconstructed difference to 4.19 GeV. The heavier population carries 1.45 GeV more neutral mass in a separate sample [Fig.~\ref{fig:discovery}(c)].
 
-\textit{Separation of detector fluctuations.---}We train a predictor $g(Y)$ of an observable $h(X)$ on a disjoint sample. Its conditional error $r_g(X)=h(X)-\E_0[g(Y)\mid X]$ averages over detector simulations of the same event. If the response is common to simulation and data, the target mean satisfies
+\textit{Separation of detector fluctuations.---}For a predictor $g(Y)$ trained on a disjoint sample, let $r_g(X)=h(X)-\E_0[g(Y)\mid X]$ be its conditional error. Under a common detector response the target mean satisfies
 \begin{equation}
  \E_P h=\E_Q g+\E_P r_g,\qquad Q=P\Kzero.
 \end{equation}
@@ -80,7 +80,7 @@ Data constrain the first term. Replacing $P$ in the second term by the nominal l
 \begin{figure*}[t]
 \centering
 \includegraphics[width=.99\textwidth]{figures/fig2.pdf}
-\caption{(a) Width reduction at fixed simulation count in 75 configurations and the residual prediction of Eq.~\eqref{eq:rho_law}. (b) Residual second moment for particle-flow mean Soft Drop mass. (c) Width reductions relative to 24,000 single simulations and the fraction retained by resampling pileup alone. The 100 partitions overlap.}
+\caption{(a) Interval narrowing in 75 configurations at fixed simulation count and the residual prediction of Eq.~\eqref{eq:rho_law}. (b) Contributions to the residual second moment for particle-flow mean Soft Drop mass in the main sample. (c) Width reductions relative to 24,000 single simulations and the fraction retained by varying pileup alone, averaged over 100 overlapping partitions.}
 \label{fig:k2_principle}
 \end{figure*}
 
@@ -89,22 +89,22 @@ Write $R_j=h(X)-g(Y^{(j)})$ for the residual in detector simulation $j$. With $A
  \E_0[R_1^2]=A+V,\qquad \E_0[R_1R_2]=A.
  \label{eq:cross}
 \end{equation}
-Detector fluctuations inflate the ordinary squared error by $V$ but cancel in the cross moment. The potential gain is largest when $V$ dominates $A$. The fractional reduction in the uncentered residual bound $2B\sqrt{A+V}$ is
+Detector fluctuations cancel in the cross moment, reducing the uncentered residual bound $2B\sqrt{A+V}$ by a fraction
 \begin{equation}
  1-(1+\rho)^{-1/2},\qquad \rho=V/A,\quad A>0.
  \label{eq:rho_law}
 \end{equation}
-At fixed cost, sampling fewer independent events increases the statistical uncertainty on these moments. Across 75 configurations the mean reduction is $14.06\%$ for the residual bound and $6.94\%$ for the full interval.
+Pairing halves the independent event count. Across 75 configurations the mean reduction is $14.06\%$ for the residual bound and $6.94\%$ for the full interval.
 
 Our nominal 95\% intervals (\textsc{Luoshen}) combine simulation and observation uncertainties using bounded betting factors~\cite{WaudbySmithRamdas2024,SimulationTheory,SM}. We use jet mass, $p_T$, Soft Drop mass $m_{\rm SD}$~\cite{Larkoski2014SoftDrop} ($z_{\rm cut}=0.1$, $\beta=0$), $N$-subjettiness ratio $\tau_{21}$~\cite{Thaler2011Nsubjettiness}, multiplicity and $|\eta|$. Particle-level comparisons motivate $B=0.376$ for R1 and R2 and $0.465$ for R4. The full R4 distribution exceeds this radius. Independent checks of both signed mean-mass bias inequalities pass for all 200 predictors (Sec.~S4.2)~\cite{SM}.
 
-With 12,000 observations, we compare 32,000 single simulations with 16,000 pairs, counting failures. For R1 and R4 at both thresholds and R2 at 180 GeV, all 100 additive fits yield narrower intervals for $\langle m_J\rangle$ with pairs [Fig.~\ref{fig:discovery}(a)]. Mean widths fall by $13.97$--$15.02\%$. With fewer independent events the midpoint root mean squared error (RMSE) rises in all five settings. For R1 at 180 GeV the width falls from 7.56 to 6.50 GeV while RMSE rises from 0.151 to 0.161 GeV.
+With 12,000 observations, we compare 32,000 single simulations with 16,000 pairs, counting failures. For R1 and R4 at both thresholds and R2 at 180 GeV, all 100 additive fits yield narrower intervals for $\langle m_J\rangle$ with pairs [Fig.~\ref{fig:discovery}(a)]. Mean widths fall by $13.97$--$15.02\%$. Midpoint root mean squared error (RMSE) rises in all five settings. For R1 at 180 GeV the width falls from 7.56 to 6.50 GeV while RMSE rises from 0.151 to 0.161 GeV.
 
-\textit{Choice of simulation stage.---}Experiments use pileup presampling~\cite{ATLAS2022Presampling}, repeated decays~\cite{Muller2018ReDecay} and detector oversampling~\cite{Vaselli2024Oversampling}. We compare the contributions of successive stages to $V$. A small pileup deposit can push an entire branch across the Soft Drop threshold. The change in mass depends on the hard shower.
+\textit{Choice of simulation stage.---}Pileup presampling~\cite{ATLAS2022Presampling}, repeated decays~\cite{Muller2018ReDecay} and detector oversampling~\cite{Vaselli2024Oversampling} reuse parts of a simulated event. Jet-shape subtraction exploits the response to added soft momentum~\cite{Soyez2013Pileup}. A small pileup deposit can move an entire branch across the Soft Drop threshold. Its effect depends on the hard shower.
 
 In Phase-II fast simulation with \textsc{PUPPI}~\cite{Bertolini2014PUPPI}, $\rho$ for $\langle m_{\rm SD}\rangle$ rises from 0.23 without pileup to 0.65 at a mean of $\mu=140$ additional collisions. Across 75 configurations $\rho$ has rank correlation 0.946 with the width reduction [Fig.~\ref{fig:k2_principle}(a)].
 
-We separate detector showers from pileup in a standalone \textsc{Geant4}~11.2.0 full-shower simulation~\cite{Geant4} with a CMS-inspired detector. We superimpose energy deposits at the calorimeter cell level and apply constituent subtraction~\cite{Berta2014ConstituentSub}. We compare calorimetry alone with particle flow (PF) using simulation-assisted tracking and idealized charged pileup removal.
+In standalone \textsc{Geant4}~11.2.0~\cite{Geant4} we simulate full showers in a CMS-inspired detector, overlay cell deposits and apply constituent subtraction~\cite{Berta2014ConstituentSub}. We compare calorimetry with particle flow (PF) using simulation-assisted tracking and idealized charged pileup removal.
 
 \begin{figure*}[t]
 \centering
@@ -113,31 +113,33 @@ We separate detector showers from pileup in a standalone \textsc{Geant4}~11.2.0 
 \label{fig:info_limits}
 \end{figure*}
 
-For each particle-level event we reconstruct all four combinations of two independent detector showers $S_i$ and two pileup overlays $B_j$. The crossed design resolves the residual second moment into
+Crossing two independent showers $S_i$ with two independent overlays $B_j$ per event separates the residual second moment into
 \begin{equation}
- \E[R^2]=A+V_S+V_B+V_{SB}.
+ M=\E[R^2]=A+V_S+V_B+V_{SB}.
  \label{eq:crossed}
 \end{equation}
 For PF $\langle m_{\rm SD}\rangle$ at $\mu=200$, showers, pileup and their interaction contribute $5.4\%$, $36.0\%$ and $12.0\%$ [Fig.~\ref{fig:k2_principle}(b)].
 
-Two independent overlays on the same shower give
+Two overlays on one shower give
 \begin{equation}
  \E[R_{11}R_{12}]=\E[\E(R\mid X,S_1)^2]=A+V_S.
  \label{eq:partial}
 \end{equation}
-At fixed shower the interaction averages to zero over pileup. Removing $V_{SB}$ along with $V_B$ raises the predicted fraction of the width reduction retained at $\mu=200$ from $59.9\%$ to $87.8\%$.
+At fixed shower the interaction averages to zero over pileup. A second overlay thus removes $(V_B+V_{SB})/M$ of the residual second moment.
 
-At 24,000 detector calls, the PF widths for $\langle m_{\rm SD}\rangle$ are 14.65 GeV for single simulations, 12.06 for full repetition and 12.47 for two overlays per shower. The retained fraction rises from $43.2\%$ at $\mu=40$ to $76.7\%$ at 140 and $84.5\%$ at 200 [Fig.~\ref{fig:k2_principle}(c)]. Calorimetry alone retains $81.5\%$ at 200. In a separate sample, occupancy-dependent loss of $6.9\%$ of hard-scatter tracks changes retention from $84.2\%$ to $84.6\%$~\cite{SM}.
+We estimated both terms in a 2,000-event \textsc{Pythia} pilot. Including $V_{SB}$ improved the prediction over $V_B/M$ alone in 28 of 30 settings on held-out \textsc{Pythia} events and 29 of 30 on \textsc{Herwig}. Mean absolute errors fell from 9.62 to 2.36 and from 8.50 to 1.49 percentage points (pp), respectively (Sec.~S5.3)~\cite{SM}.
 
-At $\mu=200$, 12,000 events with an existing pileup library cost 24.3 core-hours for two overlays per shower and 46.9 for full repetition. Including a fresh 2,000-event pilot, two overlays cost 32.3 core-hours, $59\%$ of the 55.0 required for full repetition. Reinvesting the difference permits 23,224 events with two overlays and a width of 12.11 GeV. Even at equal overlay and shower cost, matching detector time gives 12.28 GeV, within $1.8\%$ of full repetition.
+For PF $\langle m_{\rm SD}\rangle$ at $\mu=200$, the pilot predicts that a second overlay retains $87.8\%$ of the full gain in the residual bound. Omitting the interaction gives $59.9\%$. At 24,000 calls the measured widths are 14.65 GeV for single simulations, 12.06 for full repetition and 12.47 for two overlays per shower. The fraction of the interval reduction retained rises from $43.2\%$ at $\mu=40$ to $76.7\%$ at 140 and $84.5\%$ at 200 [Fig.~\ref{fig:k2_principle}(c)]. Calorimetry alone retains $81.5\%$ at 200. In a separate sample, occupancy-dependent losses of $6.9\%$ of hard tracks change retention from $84.2\%$ to $84.6\%$~\cite{SM}.
 
-\textit{Number of repetitions.---}Two simulations suffice to isolate $A$. Averaging all pairs among $k$ simulations reduces noise at fixed $X$ but leaves only $N/k$ events at budget $N$. For $\langle m_J\rangle$ the minimum occurs at $k=2$ [Fig.~\ref{fig:info_limits}(a)]. At fixed predictor, moving from two to four adds 0.56 GeV (95\% bootstrap range 0.24--0.90 GeV).
+With an existing pileup library at $\mu=200$, 12,000 events cost 24.3 core-hours for two overlays and 46.9 for full repetition. Including a fresh pilot gives 32.3 versus 55.0 core-hours ($59\%$). Reinvesting the difference permits 23,224 events with two overlays and a width of 12.11 GeV. Even at equal overlay and shower cost, matching detector time gives 12.28 GeV, within $1.8\%$ of full repetition.
+
+\textit{Number of repetitions.---}Two simulations isolate $A$. Averaging over all pairs among $k$ simulations reduces noise at fixed $X$ but leaves only $N/k$ independent events for $N$ calls. For $\langle m_J\rangle$ the minimum occurs at $k=2$ [Fig.~\ref{fig:info_limits}(a)]. At fixed predictor, moving from two to four adds 0.56 GeV (95\% bootstrap range 0.24--0.90 GeV).
 
 With a dedicated fit, the $k=1$ width falls from 10.97 to 7.92 GeV, versus 6.97 GeV at $k=2$. Across 32 blocks at 210 GeV, optimizing each fit separately gives 7.92 versus 6.66 GeV on average. Every block favors pairing, with a mean saving of 1.26 GeV (95\% bootstrap range 1.20--1.32 GeV, Appendix~\ref{app:depth}).
 
-For migration probabilities, each overlay gives a new bin assignment. We minimize their weighted variance $T$ at fixed time. With $j$ showers and $b$ overlays each, generation, shower transport and overlay with reconstruction cost $C_G+j(C_S+bC_B)$ per event. The pilot selects one shower and 9, 6 and 6 overlays at $\mu=40,140,200$ [Fig.~\ref{fig:info_limits}(b)]. At $\mu=200$, increasing $C_B/C_S$ from 0.032 to 0.10, 0.25 and 0.50 reduces the preferred $b$ from six to three, two and one [Fig.~\ref{fig:info_limits}(c), Appendix~\ref{app:migration}].
+Each overlay samples a possible bin migration. We minimize the weighted migration variance $T$ at fixed computing time. With $j$ showers and $b$ overlays each, generation, shower transport and overlay with reconstruction cost $C_G+j(C_S+bC_B)$ per event. The pilot selects one shower and 9, 6 and 6 overlays at $\mu=40,140,200$ [Fig.~\ref{fig:info_limits}(b)]. At $\mu=200$, increasing $C_B/C_S$ from 0.032 to 0.10, 0.25 and 0.50 reduces the preferred $b$ from six to three, two and one [Fig.~\ref{fig:info_limits}(c), Appendix~\ref{app:migration}].
 
-At $\mu=200$, five and six overlays each project to a $32.1\%$ reduction in $T$. With two overlays we measure $22.4\%$. After four Bayesian unfolding iterations~\cite{DAgostini1995} the fixed-data standard deviation (SD) of the binned mean $m_{\rm SD}$ falls from 0.185 to 0.159 GeV. With 6,000 resampled observations, total RMSE falls by $1.8\%$ (0.568 to 0.558 GeV).
+At $\mu=200$ the model predicts a $32.1\%$ reduction in $T$ for both five and six overlays (gap 0.037 pp). With two overlays we measure a $22.4\%$ reduction. After four Bayesian unfolding iterations~\cite{DAgostini1995}, the fixed-data SD of the binned mean $m_{\rm SD}$ falls from 0.185 to 0.159 GeV. With 6,000 resampled observations the total RMSE falls by $1.8\%$ (0.568 to 0.558 GeV).
 
 Scale shifts~\cite{CMS2017JES} persist across simulations. In R5 the $\langle m_J\rangle$ width falls from 13.64 to 13.19 GeV. At $\mu=200$ a broad response model selects a constant predictor with $V=0$. Two scale templates restore a gain for $\langle m_{\rm SD}\rangle$ (15.09 to 13.79 GeV, Sec.~S5.4)~\cite{SM}.
 
@@ -148,7 +150,7 @@ Scale shifts~\cite{CMS2017JES} persist across simulations. In R5 the $\langle m_
 \label{fig:W}
 \end{figure*}
 
-\textit{Sensitivity to hadronic $W$ decays.---}A boosted $W$ decay can produce a single two-prong jet. We replace a fraction $f_{WZ}$ of selected $Z+$jets events by $WZ$ with $W\to q\bar q'$. Both samples require $Z\to\nu\bar\nu$ and use $\hat p_T^{\min}=210$ GeV. At 15\% injection both quarks lie within $\Delta R<0.8$ of the leading truth jet axis in 37,441 of 57,600 signal events, or $9.75\%$ of the full sample.
+\textit{Sensitivity to hadronic $W$ decays.---}Qjets uses the mass spread over clustering histories to identify boosted $W$ jets~\cite{Ellis2012Qjets}. We fix the clustering algorithm and vary the detector response. We replace a fraction $f_{WZ}$ of selected $Z+$jets events by $WZ$ with $W\to q\bar q'$. Both samples require $Z\to\nu\bar\nu$ and use $\hat p_T^{\min}=210$ GeV. At 15\% injection both quarks lie within $\Delta R<0.8$ of the leading truth jet axis in 37,441 of 57,600 signal events, or $9.75\%$ of the full sample.
 
 We unfold the mean particle-level $W$-jet discriminant
 \begin{equation}
@@ -156,16 +158,16 @@ We unfold the mean particle-level $W$-jet discriminant
  {1+\exp[(\tau_{21}-\tau_0)/w_\tau]}.
  \label{eq:hw}
 \end{equation}
-Small $\tau_{21}$ favors two-prong jets. For merged decays reconstruction lowers median $m_{\rm SD}$ from 82.15 to 78.12 GeV. Centering at $m_0=76$ GeV weights this region while retaining $95\%$ of the peak weight at 80.4 GeV. We fixed $m_0$, $\sigma_m=14$ GeV, $\tau_0=0.55$ and $w_\tau=0.08$ before the confirmation study [Fig.~\ref{fig:W}(a)]. In nominal closure the widths at $k=2,4,6,8$ span 6.18--6.29 percentage points (pp), within bootstrap uncertainty (Sec.~S2.6)~\cite{SM}.
+Small $\tau_{21}$ favors two-prong jets. For merged decays reconstruction shifts median $m_{\rm SD}$ from 82.15 to 78.12 GeV. Centering at $m_0=76$ GeV weights this region while retaining $95\%$ of the peak weight at 80.4 GeV. We fixed $m_0$, $\sigma_m=14$ GeV, $\tau_0=0.55$ and $w_\tau=0.08$ before the confirmation study [Fig.~\ref{fig:W}(a)]. In nominal closure the widths at $k=2,4,6,8$ span 6.18--6.29 pp, within bootstrap uncertainty (Sec.~S2.6)~\cite{SM}.
 
 For intervals $[L,U]$ on the unfolded mean and $[L_{\rm bkg},U_{\rm bkg}]$ on an independent \textsc{Pythia} $Z+$jets reference, define
 \begin{equation}
  \Delta=L-U_{\rm bkg}.
  \label{eq:test}
 \end{equation}
-Positive $\Delta$ excludes the background. Allocating errors 0.04 and 0.01 limits false exclusion to 0.05 under the response and background assumptions. The bound $B=0.376$ applies to the background. The signal may lie outside it.
+Positive $\Delta$ excludes the background. We assign error probabilities 0.04 to the mean and 0.01 to the reference. Under the assumed response and background bound $B=0.376$, the false exclusion probability is at most 0.05. All blocks share one reference. Within a block each method uses the same 12,000 observations and 32,000 selected simulations plus calibration.
 
-At 15\% injection, the paired intervals exclude the specified background in 31 of 32 blocks, compared with 17 for single simulations and 16 for split fixed-length confidence intervals (FLCI)~\cite{ArmstrongKolesar2018,ArmstrongKolesar2020}. All 14 discordant blocks favor pairing [Fig.~\ref{fig:wchecks}(a), exact McNemar $p=0.000122$]. All three methods retain the background in every one of 32 control blocks. Within a block they use the same 12,000 observations and 32,000 selected simulations per method plus calibration. The independent blocks share one background reference.
+At 15\% injection, pairing excludes the background in 31 of 32 blocks, compared with 17 for single simulations and 16 for split fixed-length confidence intervals (FLCI)~\cite{ArmstrongKolesar2018,ArmstrongKolesar2020}. All 14 discordant blocks favor pairing [Fig.~\ref{fig:wchecks}(a), exact McNemar $p=0.000122$]. No method excludes in the 32 background controls.
 
 \begin{table}[b]
 \caption{Unfolded $\langle h_W\rangle$ at 15\% injection (32 blocks, pp). Single and Paired use \textsc{Luoshen}. Bias and SD refer to errors against each block's truth. Midpoint SDs are 0.226 (Single) and 0.316 (Paired).}
@@ -182,28 +184,28 @@ Split FLCI & 7.605 & $-1.771$ & 0.234 & 1.786 & $+0.001$\\
 \end{tabular*}
 \end{table}
 
-\textit{Origin of the sensitivity gain.---}Split FLCI gives the narrowest intervals (Table~\ref{tab:decision}). Exclusion depends on $\Delta=\hat\theta-W/2-U_{\rm bkg}$, with midpoint $\hat\theta$ and width $W$. Pairing raises mean $\Delta$ by 0.421 pp over single simulations. The midpoint shift accounts for 83\% of the gain (0.350 pp) and the smaller half-width for 17\%.
+\textit{Origin of the sensitivity gain.---}Split FLCI gives the narrowest intervals (Table~\ref{tab:decision}). For midpoint $\hat\theta$ and width $W$, the exclusion criterion is $\Delta=\hat\theta-W/2-U_{\rm bkg}>0$. Pairing raises mean $\Delta$ by 0.421 pp. The midpoint shift contributes 0.350 pp (83\%) and the smaller half-width 0.070 pp (17\%).
 
-For midpoint errors $e$ in 32 blocks, $\mathrm{RMSE}^2=\bar e^2+(31/32)s_e^2$ with sample SD $s_e$. Pairing reduces underestimation enough to offset the larger SD. RMSE falls by $20.4\%$ (95\% bootstrap range $14.8$--$26.1\%$). For background alone $\bar e$ falls from $+0.123$ to $+0.001$ pp.
+For midpoint errors $e$ over 32 blocks, $\mathrm{RMSE}^2=\bar e^2+(31/32)s_e^2$ with sample SD $s_e$. Pairing reduces underestimation enough to offset the larger SD. RMSE falls by $20.4\%$ (95\% bootstrap range $14.8$--$26.1\%$). For background alone $\bar e$ falls from $+0.123$ to $+0.001$ pp.
 
-In the $h_W$ fit, individual simulations penalize features sensitive to detector noise even if they identify two-prong jets. Cross products remove this penalty in expectation. Keeping both simulations, the paired ridge penalty and interval rule fixed, we restored within-simulation products. Width fell to 7.559 pp, but the bias reached $-1.771$ pp and exclusions fell from 31 to 18. Using a common interval multiplier grid preserves the 31 and 17 exclusions. The fit depends on regularization (Appendix~\ref{app:wcheck}).
+In the $h_W$ fit, detector noise can attenuate the contribution of features sensitive to two-prong structure. Cross products remove the noise covariance in expectation. Restoring within-simulation products at fixed paired ridge penalty and interval rule narrows the interval to 7.559 pp but shifts the bias to $-1.771$ pp and reduces exclusions from 31 to 18. A common interval multiplier grid preserves the 31 and 17 exclusions. The fit comparison depends on regularization (Appendix~\ref{app:wcheck}).
 
-Neither design excludes at 10\%. At 13.5\%, pairs give 19 exclusions and singles one. The exploratory scan first reaches 90\% exclusion at 15\% and 16.5\%, respectively. Pairing lowers RMSE at all six nonzero fractions of the main scan [Fig.~\ref{fig:W}(b,c)].
+Neither design excludes at 10\% injection. At 13.5\%, pairs give 19 exclusions and singles one. In the exploratory scan they first reach 90\% exclusion at 15\% and 16.5\%, respectively. Pairing lowers RMSE at all six nonzero injection fractions in the main scan [Fig.~\ref{fig:W}(b,c)].
 
 At $m_0=80.4$ GeV and 15\% injection, pairing raises exclusions from 26 to 32 and lowers RMSE by $21.2\%$. Across 144 discriminants, paired RMSE falls by $13.3$--$27.5\%$. Exclusions rise for 77, tie for 45 and fall for 22 [Fig.~\ref{fig:wchecks}(b)].
 
-\textit{Jet containment and pileup.---}For jets passing all three selections at $R=0.6,0.8,1.0$ the merged fractions among signal events are $34.6\%$, $65.2\%$ and $77.0\%$. The signal shift rises from 3.31 to 5.84 pp, then levels off at 5.90 pp. Detector fluctuations grow from 5.06 to 6.47 to 7.15 pp. Increasing $R$ beyond 0.8 thus adds fluctuations with little gain in signal (Appendix~\ref{app:radius}).
+\textit{Jet containment and pileup.---}For events selected at all three radii $R=0.6,0.8,1.0$, the merged fractions among signal events are $34.6\%$, $65.2\%$ and $77.0\%$. The signal shift rises from 3.31 to 5.84 pp, then levels off at 5.90 pp. Detector fluctuations grow from 5.06 to 6.47 to 7.15 pp. Increasing $R$ beyond 0.8 adds noise with little signal gain (Appendix~\ref{app:radius}).
 
 Eight targets and 32 permutations of one nominal pool give 256 overlapping comparisons. Neither design excludes at $R=0.6$. Pairing raises exclusions from 204 to 250 at $R=0.8$ and from 37 to 224 at $R=1.0$.
 
-At $\mu=200$ all designs share event pools generated with thresholds of 180 GeV for background and 210 GeV for signal. With 20\% injection the $\langle m_{\rm SD}\rangle$ test excludes in 1 of 100 overlapping partitions for singles, 78 for two overlays (83 at matched detector time) and 89 for full repetition. For $\langle h_W\rangle$ neither singles nor overlays exclude at 20\%. At 25\% the counts are 0, 27 and 44 for singles, overlays and full repetition.
+At $\mu=200$ the background and signal pools use thresholds of 180 and 210 GeV, respectively. At 20\% injection, $\langle m_{\rm SD}\rangle$ excludes in 1, 78 and 89 of 100 overlapping partitions for singles, two overlays and full repetition (83 for overlays at matched detector time). For $\langle h_W\rangle$ singles and overlays give no exclusions at 20\%. At 25\% the three counts are 0, 27 and 44.
 
-\textit{Conclusions.---}Pairing limits sensitivity to jet composition and reduces the observed bias for hadronic $W$ decays. At high pileup a second overlay captures most of the gain by resampling the shower--pileup interaction. The model favors five or six overlays for estimating migration probabilities at $\mu=200$.
+\textit{Conclusions.---}Two simulations per event isolate the persistent prediction error and give the narrowest mean jet-mass intervals in our scan. For hadronic $W$ decays, the gain in sensitivity comes mainly from reduced bias. At high pileup, a second overlay captures most of the interval gain by resampling the shower--pileup interaction. Reusing each shower then allows nearly twice as many hard events at fixed cost.
 
 \begin{acknowledgments}
 Computations used the SJTU INPAC cluster. Generative AI assisted with code development, numerical checks, figure preparation and manuscript editing.
 
-\textit{Data availability.---}Code, scans and trial records are in the \href{https://github.com/zhiruzheng/luoshen-prl/tree/measurement-records-20261222/followup/measurement}{public analysis archive}~\cite{SM}.
+\textit{Data availability.---}\href{https://github.com/zhiruzheng/luoshen-prl/tree/c2d8440b09c224169e5d7b5088cfa470c6570740/followup/measurement/analysis}{Analysis code} and \href{https://github.com/zhiruzheng/luoshen-prl/tree/c2d8440b09c224169e5d7b5088cfa470c6570740/followup/measurement/records}{trial records} accompany this Letter~\cite{SM}.
 \end{acknowledgments}
 \clearpage
 \bibliography{refs}

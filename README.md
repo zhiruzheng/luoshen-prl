@@ -1,10 +1,16 @@
-# What Should Be Simulated Twice in Collider Unfolding?
+# Optimizing Detector Simulation for Unfolding Collider Data
 
-**Revised manuscript and matched-cost Bayesian unfolding study**
+[Letter](followup/measurement/paper/main_prl.pdf) · [Supplemental Material](followup/measurement/paper/supplement.pdf) · [LaTeX and figures](followup/measurement/paper) · [Analysis and reproduction instructions](followup/measurement/README.md)
 
-[Read the Letter](revision/paper/main_prl.pdf) · [Read the supplement](revision/paper/supplement.pdf) · [Reproduce the results](revision/README.md)
+The [public measurement records](followup/measurement/records) accompany the two manuscripts. The [crossed shower and pileup predictions](verification/evidence/08/interaction_cells.csv) and [retention estimates](verification/evidence/07/pilot_retention.csv) give the inputs to Secs. S5.3 and S6.1.
 
-This branch contains the revised analysis in [revision/](revision/). The original [V11.2 manuscript](https://github.com/zhiruzheng/luoshen-prl/tree/fb101e7dde8e9c13232e8f8deb654628190c24b2/paper) and [issue #1 verification record](https://github.com/zhiruzheng/luoshen-prl/tree/f8c73a83cd9c3023f3406ca1fb04f296c157588c/verification) remain available at their original commits. Files under the root-level paper and verification directories preserve those earlier analyses.
+Run the public check from the repository root with NumPy, SciPy and pandas.
+
+    python -B followup/measurement/verify.py
+
+## Related analyses
+
+[Matched-cost Bayesian unfolding](revision/README.md) · [Verification records](verification/README.md) · [Original study](https://github.com/zhiruzheng/luoshen-prl/tree/fb101e7dde8e9c13232e8f8deb654628190c24b2/paper)
 
 ## W sensitivity follow-up
 
