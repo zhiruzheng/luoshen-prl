@@ -115,9 +115,7 @@ The six truth variables $Z(X)$ are summaries. The corresponding reconstructed ve
 jet mass $m_J$, transverse momentum $p_T$, $N$-subjettiness ratio $\tau_{21}$~\cite{Thaler2011Nsubjettiness},
 Soft Drop mass $m_{\rm SD}$ ($z_{\rm cut}=0.1,\beta=0$)~\cite{Larkoski2014SoftDrop},
 constituent multiplicity and absolute pseudorapidity.
-A paired simulation holds $X$ fixed and changes the detector random stream.
-We assume independent simulations with the same conditional distribution given $X$.
-Paired designs use half as many particle-level events at equal simulation counts.
+Vaselli \emph{et al.}~\cite{Vaselli2024Oversampling} found that oversampling reduced the relative statistical uncertainty more for the reconstructed $W$ mass and transverse momentum distributions than for the angular separation of the two jets (their Fig.~18). We hold the total number of detector simulations fixed in the paired comparison. Each pair contains two independent responses conditional on the same $X$, so pairing halves the number of independent particle-level events.
 
 \paragraph{Run-2 fast simulation.}
 We generate $pp\to Z(\to\nu\bar\nu)+\mathrm{jets}$ at 14 TeV with

@@ -47,9 +47,9 @@ We use correlations between simulations of the same collision to allocate comput
 
 \maketitle
 
-A fixed simulation budget can cover more collisions or more detector responses to each collision. These choices probe different sources of uncertainty in unfolding~\cite{DAgostini1995,Hocker1996SVD,Schmitt2012TUnfold,Andreassen2020OmniFold,Huetsch2024CFM,H12022OmniFold,ATLAS2024OmniFold}. Jets of equal mass and momentum can carry different neutral energy fractions. Tracking and calorimetry resolve charged and neutral particles differently, so a change in jet composition can bias the inferred mass even at fixed calibration.
+Collider unfolding relies on detector simulation~\cite{DAgostini1995,Hocker1996SVD,Schmitt2012TUnfold}. Vaselli \emph{et al.}~\cite{Vaselli2024Oversampling} showed that repeated sampling of the detector response to a fixed generator event (oversampling) can reduce statistical uncertainties in simulated distributions. Here we investigate how repeated simulation affects unfolded observables and their confidence intervals, and how to allocate a fixed computing budget among independent collisions, detector showers, and pileup overlays.
 
-A new collision samples the jet population. A second simulation of the same collision isolates the part of the prediction error that persists at fixed particle content and can bias an unfolded mean. We vary shower transport and pileup independently to determine which stage to repeat and how often, then test the gain in sensitivity to hadronic $W$ decays.
+For jet substructure~\cite{Andreassen2020OmniFold,Huetsch2024CFM,H12022OmniFold,ATLAS2024OmniFold}, a change in the neutral energy fraction can bias the unfolded mass because tracking and calorimetry have different resolutions. A second simulation isolates the prediction error that persists at fixed particle content. We test the gain in sensitivity to hadronic $W$ decays.
 
 \textit{Jet composition and detector response.---}We study the hadronic recoil in boosted $pp\to Z(\to\nu\bar\nu)+\text{jets}$ at $\sqrt{s}=14$ TeV~\cite{Andreassen2020OmniFold}. With the CMS Run-2 card in \textsc{Delphes}~3.5.1~\cite{Delphes3} we reconstruct the leading anti-$k_t$ jet~\cite{Cacciari2008AntiKt} with $R=0.8$ and $p_T>20$ GeV. We use $\hat p_T^{\min}=180$ or 210 GeV and $66<m_{\nu\bar\nu}<116$ GeV.
 
@@ -67,7 +67,7 @@ At 180 GeV the mean $m_{\rm rec}-m_{\rm gen}$ is $0.765\pm0.080$ GeV larger for 
  K_P(Y\mid Z)=\int \Kzero(Y\mid X)\,P(dX\mid Z).
  \label{eq:coarse_kernel}
 \end{equation}
-This dependence differs from regularization bias~\cite{Kuusela2015,Canelli2026PracticalGuide} and finite response statistics~\cite{Zhu2025Response}.
+This dependence differs from regularization bias~\cite{Kuusela2015,Canelli2026PracticalGuide} and finite response statistics~\cite{Zhu2026Response}.
 
 In 179,992 pairs we reweight events by the mass residual in one simulation to favor underpredicted or overpredicted masses. We measure the resulting mass shift in the second simulation and average over both assignments. The mean masses differ by 4.51 GeV at particle level (clipped at 160 GeV) and 0.34 GeV after reconstruction [Fig.~\ref{fig:discovery}(b)]. Redistributing weights uniformly within each 1 GeV truth bin preserves both binned spectra but raises the reconstructed difference to 4.19 GeV. The heavier population carries 1.45 GeV more neutral mass in a separate sample [Fig.~\ref{fig:discovery}(c)].
 
@@ -100,7 +100,7 @@ Our nominal 95\% intervals (\textsc{Luoshen}) combine simulation and observation
 
 With 12,000 observations, we compare 32,000 single simulations with 16,000 pairs, counting failures. For R1 and R4 at both thresholds and R2 at 180 GeV, all 100 additive fits yield narrower intervals for $\langle m_J\rangle$ with pairs [Fig.~\ref{fig:discovery}(a)]. Mean widths fall by $13.97$--$15.02\%$. Midpoint root mean squared error (RMSE) rises in all five settings. For R1 at 180 GeV the width falls from 7.56 to 6.50 GeV while RMSE rises from 0.151 to 0.161 GeV.
 
-\textit{Choice of simulation stage.---}Pileup presampling~\cite{ATLAS2022Presampling}, repeated decays~\cite{Muller2018ReDecay} and detector oversampling~\cite{Vaselli2024Oversampling} reuse parts of a simulated event. Jet-shape subtraction exploits the response to added soft momentum~\cite{Soyez2013Pileup}. A small pileup deposit can move an entire branch across the Soft Drop threshold. Its effect depends on the hard shower.
+\textit{Choice of simulation stage.---}Pileup presampling~\cite{ATLAS2022Presampling} and repeated decays~\cite{Muller2018ReDecay} reuse different parts of an event. Jet-shape subtraction exploits the response to added soft momentum~\cite{Soyez2013Pileup}. A small pileup deposit can move an entire branch across the Soft Drop threshold. Its effect depends on the hard shower.
 
 In Phase-II fast simulation with \textsc{PUPPI}~\cite{Bertolini2014PUPPI}, $\rho$ for $\langle m_{\rm SD}\rangle$ rises from 0.23 without pileup to 0.65 at a mean of $\mu=140$ additional collisions. Across 75 configurations $\rho$ has rank correlation 0.946 with the width reduction [Fig.~\ref{fig:k2_principle}(a)].
 
@@ -165,7 +165,7 @@ For intervals $[L,U]$ on the unfolded mean and $[L_{\rm bkg},U_{\rm bkg}]$ on an
  \Delta=L-U_{\rm bkg}.
  \label{eq:test}
 \end{equation}
-Positive $\Delta$ excludes the background. We assign error probabilities 0.04 to the mean and 0.01 to the reference. Under the assumed response and background bound $B=0.376$, the false exclusion probability is at most 0.05. All blocks share one reference. Within a block each method uses the same 12,000 observations and 32,000 selected simulations plus calibration.
+Positive $\Delta$ excludes the background. We assign error probabilities 0.04 to the mean and 0.01 to the reference. Under the assumed response and background bound $B=0.376$, the false exclusion probability is at most 0.05. This bound applies under the null hypothesis. The injected population may lie outside the assumed radius. All blocks share one reference. Within a block each method uses the same 12,000 observations and 32,000 selected simulations plus calibration.
 
 At 15\% injection, pairing excludes the background in 31 of 32 blocks, compared with 17 for single simulations and 16 for split fixed-length confidence intervals (FLCI)~\cite{ArmstrongKolesar2018,ArmstrongKolesar2020}. All 14 discordant blocks favor pairing [Fig.~\ref{fig:wchecks}(a), exact McNemar $p=0.000122$]. No method excludes in the 32 background controls.
 
