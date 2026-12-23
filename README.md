@@ -1,39 +1,48 @@
 # Optimizing Detector Simulation for Unfolding Collider Data
 
-[Letter](followup/measurement/paper/main_prl.pdf) · [Supplemental Material](followup/measurement/paper/supplement.pdf) · [LaTeX and figures](followup/measurement/paper) · [Analysis and reproduction instructions](followup/measurement/README.md)
+[Letter](followup/cms-unfolding/Letter.pdf) · [Supplemental Material](followup/cms-unfolding/Supplemental_Material.pdf) · [Source and figures](followup/cms-unfolding/source) · [Analysis records and checksums](https://github.com/zhiruzheng/luoshen-prl/releases/tag/prl-cms-unfolding)
 
-The [public measurement records](followup/measurement/records) accompany the two manuscripts. The [crossed shower and pileup predictions](verification/evidence/08/interaction_cells.csv) and [retention estimates](verification/evidence/07/pilot_retention.csv) give the inputs to Secs. S5.3 and S6.1.
+When detector fluctuations change the leading jet, fitting a reconstructed observable can attenuate a genuine signal. We study the use of independent detector simulations of the same collision to estimate persistent errors and to recover the change in a particle-level mean. We then compare the value of another collision, a new shower and a new pileup overlay.
 
-Run the public check from the repository root with NumPy, SciPy and pandas.
+## Reading the results
 
-    python -B followup/measurement/verify.py
+- Figures 1 and 2 compare interval widths, midpoint errors and background exclusions in simulated boosted Z + jets events. The independent reference is shared across the 32 signal blocks.
+- Figure 3 combines a controlled signal shift in simulation with a measurement of jet substructure in CMS Open Data. Known-truth errors refer to simulation. The data comparison measures a difference between selected samples.
+- Figures 4 and 5 study the shower and pileup contributions to uncertainty. The overlay multiplicity depends on the variance components and local reconstruction price.
+- Figure 6 compares paired fitting and independent calibration. Section S9.9 reports sensitivity to jet energy scale, resolution, pileup and tagging variations using public CMS 2016 corrections.
+- Figure 7 gives the penalty scan at 15% WZ injection. The error of the corrected point estimate and the performance of the interval are evaluated separately.
 
-## Related analyses
+## Verification
 
-[Matched-cost Bayesian unfolding](revision/README.md) · [Verification records](verification/README.md) · [Original study](https://github.com/zhiruzheng/luoshen-prl/tree/fb101e7dde8e9c13232e8f8deb654628190c24b2/paper)
+Download [Analysis_Records.zip](https://github.com/zhiruzheng/luoshen-prl/releases/download/prl-cms-unfolding/Analysis_Records.zip) and [SHA256SUMS.txt](https://github.com/zhiruzheng/luoshen-prl/releases/download/prl-cms-unfolding/SHA256SUMS.txt) from the same release. Run the checks below in a POSIX shell with Python and the packages listed in the archive. The main check reads the archived values. The second check tests fit allocation, calibration and the response contributions. No cluster access is needed for either.
 
-## W sensitivity follow-up
+~~~sh
+grep '  Analysis_Records.zip$' SHA256SUMS.txt | sha256sum -c -
+unzip -q Analysis_Records.zip -d records
+cd records
+python -B check_release.py
+export CMSBIG="$PWD" PYTHONPATH="$PWD/CMS_CMSSW_256"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+cd design
+python -B verify_design.py
+~~~
 
-[Trial records, commands and full comparison](followup/w/README.md) · [Matched replay](followup/w/results/matched_summary.csv) · [New pseudo-data](followup/w/results/power_summary.csv) · [Baseline tracker stability](followup/w/results/baseline_summary.csv)
+The archive includes input identifiers, grouped results, numerical inputs, code and production templates. See the two README files in the archive for commands and sample definitions. The penalty scan uses CMS_PRL_validation/results/w_response.csv. The size of the known signal shift is defined in the Supplemental Material. Local raw detector output and conditions caches are excluded.
 
-The follow-up compares equal-budget single, paired and split FLCI intervals for fixed W scores. For the Soft Drop score at 210 GeV, 14 of 20 paired intervals on new targets exclude the specified reference, compared with 7 single and 7 split FLCI intervals. Table S25 gives both scores and thresholds. The pileup retention headline applies to the original simulation-assisted tracker. The [prior draft](https://github.com/zhiruzheng/luoshen-prl/tree/e04b20826d64a18c0139019d95ea04d0f8e534d7) remains available.
+[Check outputs](followup/cms-unfolding/validation.txt) · [Benchmark controls](followup/measurement/README.md) · [Original verification](verification/README.md) · [CMS SingleMuon record](https://opendata.cern.ch/record/30530) · [CMS correction tables](https://opendata.cern.ch/record/12508)
 
-## What changes when we reuse a shower?
+This is an independent study using CMS Open Data. It has not been reviewed by the CMS Collaboration.
 
-At mean pileup 200 in our standalone Geant4 simulation, redrawing only pileup retained 84.5% of the reduction in interval width for mean Soft Drop mass with particle flow and 81.5% with calorimetry alone. These comparisons fixed the number of readouts. The [24-setting cost comparison](revision/expected/s19_comparison.csv) separately tests what happens when the saved time buys additional hard events.
+## Typesetting
 
-In a four-iteration Bayesian unfolding study at the same estimated cost as single readouts, two pileup overlays per shower reduced the weighted response-matrix variance by 22.4% for particle flow at pileup 200. With the observed histogram held fixed, the standard deviation of the unfolded binned mean decreased by 14.3%. Resampling 6,000 observations as well reduced RMSE by 1.8%. These are conditional bootstrap comparisons on existing simulated samples.
+In followup/cms-unfolding/source use a TeX installation with REVTeX 4.2, newtx, booktabs and the standard LaTeX packages. Run the following commands for each of main_prl and supplement.
 
-[Analysis plan](revision/audit/ibu_design.md) · [Budget](revision/ibu/budget.csv) · [Results](revision/ibu/summary.csv) · [Paired comparisons](revision/ibu/comparisons.csv) · [Figure S7](revision/paper/figures/figS7.png)
-
-## Check the numbers
-
-From the repository root, with Python, NumPy and Matplotlib installed, run
-
-```bash
-python revision/verify_revision.py
-```
-
-The check reads the supplied aggregate draws, verifies the file hashes and rebuilds the summary tables and panels in a temporary directory. The original event caches and worker logs are restricted. The [reproduction instructions](revision/README.md) include the event-level replay commands for authorized users.
-
-[Original repository guide](https://github.com/zhiruzheng/luoshen-prl/blob/fb101e7dde8e9c13232e8f8deb654628190c24b2/README.md) · [Issue #1](https://github.com/zhiruzheng/luoshen-prl/issues/1)
+~~~sh
+for name in main_prl supplement
+do
+  pdflatex -halt-on-error "$name.tex"
+  bibtex "$name"
+  pdflatex -halt-on-error "$name.tex"
+  pdflatex -halt-on-error "$name.tex"
+done
+~~~
