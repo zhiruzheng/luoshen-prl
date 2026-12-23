@@ -1,0 +1,30 @@
+Checked 297 file hashes
+Mean mass width reduction (%) [14.099 15.023 13.971 14.369 14.217]
+Cross 0/2048, one-sided 95% upper (%) 0.14616905873806596
+Single 0/2048, one-sided 95% upper (%) 0.14616905873806596
+Within 0/2048, one-sided 95% upper (%) 0.14616905873806596
+W shift, paired fits lower point RMSE 48
+Direct allocation minima [6, 5, 6, 4, 3, 2, 2, 1]
+Recorded tag / control 8775 15436
+Cross restored % / RMSE pp / full width pp [78.9213  0.8915 15.0088]
+Mixed restored % / RMSE pp / full width pp [78.9213  0.8925 18.3285]
+Single restored % / RMSE pp / full width pp [64.8589  1.2512 17.1195]
+Within restored % / RMSE pp / full width pp [64.9334  1.2702 15.7427]
+time_report ratio 0.3881
+process ratio 0.5336
+Checks passed
+
+8192 prior nominal fits reproduce the point error, variance and both increments
+Reproduced all 32 data fits at equal train and calibration budget
+No lost bootstrap replicates; identical predictors in Cross and Mixed
+Training and calibration charge the full attempted budget and use disjoint hard collisions
+Generator control has zero mean over all cyclic assignments
+Chosen designs verified, selected particle-level difference and target errors verified
+All response shifts and uncorrected anchors verified
+Checks passed
+
+CMS data counts 24211 2036 1762 matched pp 6.220591176393922
+200 mass predictors, both signed checks pass, minimum GeV 0.3742542274985109 matched radii lower bounds [0.566207130900456, 0.6934749916556389]
+All 24 precision rows and tagged truth contrasts verified 245760 simulation rows
+Held-out response diagnostic checked 10240 bootstrapped fits
+All WZ held-out choices maximize their development objective
